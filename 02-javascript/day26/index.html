@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第 26 天 · 异步：Promise 与 async/await</title>
+  <style>
+    :root {
+      --c-text: #1f2328; --c-muted: #59636e; --c-border: #d1d9e0;
+      --c-surface: #f6f8fa; --c-accent: #0969da;
+      --radius: 8px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+    }
+    body { max-width: 920px; margin: 40px auto; padding: 0 20px;
+           font-family: system-ui, sans-serif; line-height: 1.85; color: var(--c-text); }
+    header { border-bottom: 2px solid var(--c-border); padding-bottom: var(--sp-4); }
+    section { margin: 40px 0; }
+    pre { background: var(--c-surface); padding: 14px 16px; border-radius: var(--radius);
+          overflow-x: auto; border: 1px solid var(--c-border); margin: 8px 0 12px; }
+    code { font-family: Consolas, monospace; font-size: 14px; }
+    table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+    td, th { border: 1px solid var(--c-border); padding: 8px 12px; text-align: left; vertical-align: top; }
+    thead th { background: var(--c-surface); }
+    .hint { color: var(--c-muted); font-size: 14px; }
+    .note { background: #fffbe6; border-left: 3px solid #e0b400; padding: 10px 14px; margin: 14px 0; }
+    .bad  { background: #ffebe9; border-left: 3px solid #d1242f; padding: 10px 14px; margin: 14px 0; }
+    .good { background: #dafbe1; border-left: 3px solid #1a7f37; padding: 10px 14px; margin: 14px 0; }
+    .err  { background: #0d1117; color: #ff7b72; padding: 8px 12px; border-radius: 6px;
+            font-family: Consolas, monospace; font-size: 13px; margin: 6px 0 16px; }
+    .err::before { content: "报错  "; color: #8b949e; }
+    .out  { background: #0d1117; color: #7ee787; padding: 8px 12px; border-radius: 6px;
+            font-family: Consolas, monospace; font-size: 13px; margin: 6px 0 16px; white-space: pre; }
+    .out::before { content: "输出  "; color: #8b949e; }
+    ol li, ul li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>第 26 天：异步 · Promise 与 async/await</h1>
+    <p>W5 收官。今天讲清楚一件事：<b>结果不是立刻就能拿到的，代码该怎么写。</b></p>
+  </header>
+
+  <main>
+
+    <section id="why">
+      <h2>一、为什么需要异步</h2>
+
+      <p><b>JS 是单线程的——同一时刻只能做一件事。</b></p>
+
+      <p>如果请求一个接口要等 2 秒，而这 2 秒里 JS 一直卡着，整个页面就死了：按钮点不动、动画停住、滚动没反应。</p>
+
+      <p><b>异步的意思</b>：这件事我先交出去，等结果回来再通知我，中间我继续干别的。</p>
+
+      <table>
+        <thead><tr><th scope="col">场景</th><th scope="col">为什么慢</th></tr></thead>
+        <tbody>
+          <tr><td>请求接口</td><td>要跨网络，几十毫秒到几秒</td></tr>
+          <tr><td>定时器</td><td>本来就要等</td></tr>
+          <tr><td>读文件（node）</td><td>磁盘 IO</td></tr>
+          <tr><td>用户点击</td><td>不知道什么时候发生</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="order">
+      <h2>二、执行顺序：谁先谁后</h2>
+
+<pre><code>console.log("① 开始");
+setTimeout(() => console.log("⑤ setTimeout 0ms"), 0);
+Promise.resolve().then(() => console.log("④ Promise.then"));
+console.log("② 中间");
+console.log("③ 结束");</code></pre>
+
+      <div class="out">① 开始
+② 中间
+③ 结束
+④ Promise.then
+⑤ setTimeout 0ms</div>
+
+      <div class="note">
+        <b>规则：同步代码全部跑完，才开始处理异步的。</b><br>
+        <code>setTimeout(..., 0)</code> 写 0 毫秒也不是立刻执行——它要等到<b>同步代码跑完</b>。<br><br>
+        <b>异步队列有两个：</b><br>
+        · <b>微任务</b>（Promise 的 then）：同步代码后<b>马上</b>执行<br>
+        · <b>宏任务</b>（setTimeout、事件）：微任务清空后才执行<br>
+        所以 ④ 在 ⑤ 前面。
+      </div>
+    </section>
+
+    <section id="hell">
+      <h2>三、回调地狱</h2>
+
+      <p>假设要先拿用户、再拿他的订单、再拿订单详情，每个都要等：</p>
+
+<pre><code>getUser(function (user) {
+  getOrders(user.id, function (orders) {
+    getDetail(orders[0].id, function (detail) {
+      console.log(detail);
+      // 再往下还要回调……
+    });
+  });
+});</code></pre>
+
+      <p><b>三个问题：</b></p>
+
+      <ul>
+        <li><b>越写越往右</b>——四五个依赖就变成箭头形状</li>
+        <li><b>错误没法统一处理</b>——每层都要写一遍判断</li>
+        <li><b>不能 return</b>——结果是回调的参数，函数本身早就返回了</li>
+      </ul>
+
+      <p>Promise 就是为了解决这三件事。</p>
+    </section>
+
+    <section id="promise">
+      <h2>四、Promise：一个"结果的容器"</h2>
+
+      <p><b>Promise 是一个对象，它代表"将来会有的一个值"。</b></p>
+
+      <p>下单后拿到的那张取餐单——不是饭，但凭它以后能拿到饭。</p>
+
+      <h3>三种状态（一旦确定就不能改）</h3>
+
+      <table>
+        <thead><tr><th scope="col">状态</th><th scope="col">意思</th></tr></thead>
+        <tbody>
+          <tr><td><code>pending</code></td><td>进行中，还没结果</td></tr>
+          <tr><td><code>fulfilled</code></td><td>成功了，有值</td></tr>
+          <tr><td><code>rejected</code></td><td>失败了，有原因</td></tr>
+        </tbody>
+      </table>
+
+<pre><code>const p = new Promise((resolve) => {
+  resolve("第一个");
+  resolve("第二个");     // 被忽略，状态已经定了
+});
+console.log(await p);     // "第一个"</code></pre>
+      <div class="out">第一个</div>
+
+      <h3>拿结果的两个方法</h3>
+
+<pre><code>fetchData()
+  .then(result => console.log("成功", result))
+  .catch(err => console.log("失败", err.message))
+  .finally(() => console.log("不管成功失败都执行"));</code></pre>
+
+      <div class="good">
+        <b><code>.catch</code> 能接住链上任何一环的错误</b>——这就是回调地狱做不到的事。
+      </div>
+    </section>
+
+    <section id="await">
+      <h2>五、async / await：把异步写得像同步</h2>
+
+      <p>同一段逻辑，两种写法：</p>
+
+      <p><b>Promise 链：</b></p>
+
+<pre><code>getUser()
+  .then(user => getOrders(user.id))
+  .then(orders => getDetail(orders[0].id))
+  .then(detail => console.log(detail))
+  .catch(err => console.log(err));</code></pre>
+
+      <p><b>async/await：</b></p>
+
+<pre><code>async function show() {
+  try {
+    const user = await getUser();
+    const orders = await getOrders(user.id);
+    const detail = await getDetail(orders[0].id);
+    console.log(detail);
+  } catch (err) {
+    console.log(err);
+  }
+}</code></pre>
+
+      <div class="note">
+        <b>两条规则：</b><br>
+        1. <code>await</code> 只能写在 <code>async</code> 函数里<br>
+        2. <code>await</code> 后面必须是一个 Promise，它会"暂停"等结果
+      </div>
+
+      <p><b><code>await</code> 做的事情</b>：把 <code>.then</code> 里那个回调的写法，变成了"赋值给变量"。读起来和同步代码一模一样，这是它最大的价值。</p>
+
+      <p><b>错误处理</b>：用 <code>try / catch</code>，和普通代码一样。</p>
+    </section>
+
+    <section id="fetch">
+      <h2>六、fetch：真实请求接口</h2>
+
+<pre><code>async function loadRepo() {
+  const res = await fetch("https://api.github.com/repos/YuiLcake/frontend-study");
+
+  console.log(res.status);     // 200
+  console.log(res.ok);         // true
+
+  const data = await res.json();   // 把响应体解析成对象，也要 await
+  console.log(data.full_name);     // "YuiLcake/frontend-study"
+}</code></pre>
+
+      <p><b>两个 await 的原因</b>：</p>
+
+      <table>
+        <thead><tr><th scope="col">步骤</th><th scope="col">拿到什么</th></tr></thead>
+        <tbody>
+          <tr><td><code>await fetch(url)</code></td><td>响应对象（状态码、头信息）——<b>还没有正文</b></td></tr>
+          <tr><td><code>await res.json()</code></td><td>正文解析后的 JS 对象</td></tr>
+        </tbody>
+      </table>
+
+      <div class="bad">
+        <b>容易踩的坑：404 不会让 fetch 报错。</b><br>
+        实测请求一个不存在的仓库：<code>状态码: 404 | ok: false</code>，<b>但没有抛异常</b>。<br><br>
+        <code>fetch</code> 只在<b>网络层失败</b>时 reject（断网、域名不存在）。
+        HTTP 的 4xx / 5xx 都算"请求成功返回了"，要自己判断：<br>
+        <code>if (!res.ok) throw new Error(`HTTP ${res.status}`);</code>
+      </div>
+
+      <p><b>完整的写法：</b></p>
+
+<pre><code>async function loadData(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`请求失败：${res.status}`);
+  }
+  return res.json();
+}
+
+try {
+  const data = await loadData("https://api.github.com/users/YuiLcake/repos");
+  console.log(data);
+} catch (err) {
+  console.log("出错了：", err.message);
+}</code></pre>
+    </section>
+
+    <section id="parallel">
+      <h2>七、串行 vs 并行：Promise.all</h2>
+
+      <p>三个各自要 100ms 的任务：</p>
+
+<pre><code>// 串行：一个等一个
+await delay(100);
+await delay(100);
+await delay(100);</code></pre>
+      <div class="out">串行 3 个 100ms 任务耗时: 327 ms</div>
+
+<pre><code>// 并行：三个同时开始
+await Promise.all([delay(100), delay(100), delay(100)]);</code></pre>
+      <div class="out">并行 Promise.all 耗时: 107 ms</div>
+
+      <div class="note">
+        <b>三个请求互不依赖时，一定要并行。</b><br>
+        串行是"一个做完再做下一个"，并行是"同时发出去，等全部回来"。<br>
+        真实项目里 5 个接口串行可能要 2 秒，并行只要 400ms。
+      </div>
+
+      <p><b>注意</b>：<code>Promise.all</code> 里只要有一个失败，整体就失败（fail fast）。要"不管成败都等"用 <code>Promise.allSettled</code>。</p>
+    </section>
+
+    <section id="errors">
+      <h2>八、五个常见错误</h2>
+
+      <p><b>① 忘记 await，拿到的是 Promise 不是值</b></p>
+
+<pre><code>const data = fetch(url);          // ✗ 这是 Promise
+console.log(data.full_name);      // undefined</code></pre>
+      <div class="err">不报错，拿到 undefined</div>
+
+      <p><b>② 在非 async 函数里用 await</b></p>
+
+<pre><code>function load() {
+  const data = await fetch(url);   // ✗
+}</code></pre>
+      <div class="err">SyntaxError: await is only valid in async functions</div>
+
+      <p><b>③ 以为 forEach 里 await 会等</b></p>
+
+<pre><code>items.forEach(async (item) => {
+  await save(item);          // ✗ forEach 不等，全部同时开始
+});
+console.log("全部完成");     // ← 这句会先执行</code></pre>
+      <div class="err">不报错，但顺序乱了</div>
+
+      <div class="bad">
+        <b>要按顺序等，用 <code>for...of</code>：</b>
+<pre style="margin:6px 0"><code>for (const item of items) {
+  await save(item);
+}</code></pre>
+        要并行，用 <code>await Promise.all(items.map(save))</code>。
+      </div>
+
+      <p><b>④ 以为 res.json() 不用 await</b></p>
+
+<pre><code>const data = res.json();          // ✗ 也是 Promise</code></pre>
+      <div class="err">不报错，拿到 undefined</div>
+
+      <p><b>⑤ 忘了 try/catch</b></p>
+
+<pre><code>const data = await fetch(url).then(r => r.json());
+// 网络失败时抛在这里，没人接</code></pre>
+      <div class="err">UnhandledPromiseRejection</div>
+    </section>
+
+    <section id="exercise">
+      <h2>九、练习（6 题）</h2>
+
+      <p>写在 <code>02-javascript/practice/day26.mjs</code>（<b>扩展名用 .mjs</b>，才能用顶层 await）。</p>
+
+      <ol>
+        <li><b>写一个延时函数</b> <code>delay(ms)</code>，返回一个在 ms 毫秒后完成的 Promise，用 <code>await delay(1000)</code> 验证</li>
+        <li><b>观察顺序</b>：写出下面代码的输出顺序，再跑一次验证
+          <pre><code>console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");</code></pre>
+        </li>
+        <li><b>fetch 真实数据</b>：请求 <code>https://api.github.com/users/YuiLcake/repos</code>，
+          打印每个仓库的 <code>name</code> 和 <code>stargazers_count</code></li>
+        <li><b>加错误处理</b>：把第 3 题包进 <code>try/catch</code>，并判断 <code>res.ok</code>。
+          然后用一个不存在的地址（如 <code>.../repos/YuiLcake/不存在的仓库</code>）测试 catch 能不能接住</li>
+        <li><b>串行 vs 并行</b>：用 <code>delay</code> 做三个 200ms 的任务，分别用串行和 <code>Promise.all</code> 跑，
+          用 <code>Date.now()</code> 打印两者耗时</li>
+        <li><b>挑战</b>：写 <code>loadAll(urls)</code>，接收一个地址数组，
+          并行请求全部地址，返回每个地址的 <code>{ url, status, ok }</code>。
+          提示：<code>Promise.all(urls.map(async (u) => {...}))</code>
+        </li>
+      </ol>
+
+      <div class="note">
+        <b>第 6 题是真实工作中最常见的写法</b>：一个页面要同时拿好几份数据，
+        用 <code>Promise.all</code> 一次发出去。写出这个就算掌握异步了。
+      </div>
+    </section>
+
+    <section id="next">
+      <h2>十、明天：W6 开始</h2>
+
+      <p>
+        W6 进入 DOM 与浏览器：把今天拿到的数据渲染到页面上。
+        <b>今天你只会 <code>console.log</code>，明天开始让页面上真的出现东西。</b>
+      </p>
+    </section>
+
+  </main>
+
+  <footer style="border-top:1px solid var(--c-border);padding-top:16px;margin-top:40px">
+    <p class="hint">第 26 天 · 2026-11-22</p>
+  </footer>
+
+</body>
+</html>

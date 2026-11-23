@@ -856,6 +856,275 @@
     {
       "type": "paragraph",
       "text": "W5 收尾：异步入门——回调地狱、Promise、async/await、fetch 调真实接口。今天已经见过 setTimeout 的「先登记、稍后执行」，明天讲为什么需要 Promise 来管这些「稍后才有结果」的事情。"
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "text": "第 26 天 · 2026-11-22",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "text": "一、今天的错误与疑问",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "错误 / 疑问",
+        "发生了什么",
+        "以后怎么办"
+      ],
+      "rows": [
+        [
+          "delay 漏了 return",
+          "写成 function delay(ms) { new Promise(...) }，没有 return。函数返回 undefined，await undefined 立刻返回，等于没写 await。表现是「等了1000ms」排在整个输出的第一行，而且后面所有依赖它的耗时统计全部失效。",
+          "任何「返回 Promise」的函数都必须真的 return 那个 Promise。验证方法：单独跑一次，看总耗时有没有真的增加（实测补上 return 后是 1012ms）。"
+        ],
+        [
+          "第 2 题预测 A C D B，实际 A D C B",
+          "以为 Promise.then 写在前面就会先执行。实际是：同步代码（A、D）全部跑完，才开始处理异步队列；微任务（then）先于宏任务（setTimeout），所以 C 在 B 前面，但都在 D 后面。",
+          "判断执行顺序只看两件事：这行是不是同步的、它在微任务还是宏任务队列。写在哪一行不决定顺序。"
+        ],
+        [
+          "loadRepo 定义了但没调用",
+          "函数写完了，输出里一个仓库都没有。犯的是同一类错：定义 ≠ 执行。",
+          "写完函数立刻问一句「谁调用它」。顶层验证脚本里要显式写 await loadRepo()。"
+        ],
+        [
+          "webs 写成对象数组，fetch 收到 [object Object]",
+          "const webs = [{ url: '...' }]，而 loadAll 里是 fetch(u)，u 是对象。报错 Failed to parse URL from [object Object]，返回值也变成 url: { url: '...' } 嵌套两层。",
+          "先确认函数的参数类型：要地址数组就给字符串数组。如果坚持用对象，取的时候必须写 u.url。"
+        ],
+        [
+          "Date.now() 单独写一句",
+          "写成 Date.now(); 一行，返回值被丢掉，测不出耗时。",
+          "用法固定两步：开头 const t = Date.now() 记下起点，结尾 Date.now() - t 得到毫秒差。"
+        ],
+        [
+          "Promise 那一整节一开始完全看不懂",
+          "课件从「Promise 是一个结果的容器」直接进 .then，缺少「为什么需要它」的过渡，学员表示从这里往后都看不懂。",
+          "讲 Promise 前必须先演示回调方式的痛点：函数立刻返回 undefined，结果只能塞进回调参数里，没法 return。有了这个对比，容器这个概念才有落脚点。"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "二、新词与生词",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "英文",
+        "中文",
+        "用大白话说"
+      ],
+      "rows": [
+        [
+          "asynchronous",
+          "异步",
+          "交出去，等结果回来再通知我"
+        ],
+        [
+          "single-threaded",
+          "单线程",
+          "同一时刻只能做一件事"
+        ],
+        [
+          "Promise",
+          "（不翻译）",
+          "一个将来会有的值的容器"
+        ],
+        [
+          "pending",
+          "进行中",
+          "还没结果"
+        ],
+        [
+          "fulfilled",
+          "已兑现",
+          "成功了，有值"
+        ],
+        [
+          "rejected",
+          "已拒绝",
+          "失败了，有原因"
+        ],
+        [
+          "resolve",
+          "兑现",
+          "成功时调用的函数，把值装进去"
+        ],
+        [
+          "reject",
+          "拒绝",
+          "失败时调用的函数，把原因装进去"
+        ],
+        [
+          "executor",
+          "执行器",
+          "new Promise 时传进去的那个函数"
+        ],
+        [
+          "then / catch / finally",
+          "然后 / 接住 / 最后",
+          "成功分支 / 失败分支 / 都要执行"
+        ],
+        [
+          "async",
+          "异步标记",
+          "让函数里能用 await，且返回 Promise"
+        ],
+        [
+          "await",
+          "等待",
+          "打开 Promise 取出里面的值"
+        ],
+        [
+          "microtask",
+          "微任务",
+          "Promise.then，同步代码后马上执行"
+        ],
+        [
+          "macrotask",
+          "宏任务",
+          "setTimeout、事件，微任务清空后执行"
+        ],
+        [
+          "fetch",
+          "抓取",
+          "浏览器/node 自带的请求函数"
+        ],
+        [
+          "Promise.all",
+          "全部等待",
+          "同时等一批，有一个失败整体失败"
+        ],
+        [
+          "callback hell",
+          "回调地狱",
+          "回调一层套一层，越写越往右"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "三、今天学到的新知识",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "JS 是单线程的，请求接口、定时器、用户点击都要等，等的时候不能让页面卡死，所以要异步。",
+        "执行顺序：同步代码全部跑完才处理异步队列。异步分两级——微任务（Promise.then）先于宏任务（setTimeout/事件）。实测 A、D（同步）→ C（微任务）→ B（宏任务）。",
+        "回调的三个痛点：越写越往右、错误没法统一处理、没法 return 出结果。",
+        "Promise 是「将来会有的一个值的容器」，三种状态 pending / fulfilled / rejected，一旦确定不能改（第二次 resolve 被忽略）。",
+        "Promise 存在的意义不是存数据，而是让一件事变得可以被等待：setTimeout 没有「完成」这个概念，await 不认它；包成 Promise 才有 fulfilled 状态可等。",
+        "async 标记做两件事：① 函数里可以用 await；② 返回值一定被包成 Promise（return 值 → resolve，throw 错误 → reject）。",
+        "await 打开 Promise 取出值。后面是 Promise 就等它完成，不是 Promise 就原样返回（等于没写 await）。",
+        "await 只暂停当前函数，整个程序照常运行（实测两个 async 函数交错执行的顺序是 A、X、Y、B、C）。",
+        "await 后面跟 rejected 的 Promise 会当场抛错，所以要用 try/catch 或 .catch 接住。一个 try/catch 可以管住连续多个 await。",
+        "fetch 要两层 await：await fetch() 拿响应对象（status、ok），await res.json() 才拿正文解析后的数据。",
+        "fetch 只在网络层失败时 reject（断网、域名不存在）。HTTP 的 4xx/5xx 算请求成功返回，必须自己 if (!res.ok) throw。",
+        "串行 await 会累加时间（三个 200ms 实测 608ms），Promise.all 同时等只要一个的时间（203ms）。互不依赖的请求一定要并行。",
+        "Promise.all 是 fail fast：一个失败整体失败。要「不管成败都等」用 Promise.allSettled；要「每个都自己处理」就在每个里面 try/catch。",
+        "delay(ms) 只是制造一段可等待的时间，resolve 不传值时 await 拿到 undefined。node 22+ 自带 node:timers/promises 的 sleep，内部实现一样。",
+        "文件开头的 node:assert / node:inspector import 是编辑器自动补全塞进来的，没用就要删，否则会误导后面读代码的人。"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "四、今天的产出",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "02-javascript/day26/index.html 课件：为什么异步、执行顺序、回调地狱、Promise 三状态、async/await、fetch、串并行",
+        "02-javascript/day26/fetch-demo.html：真实请求演示页，点按钮拉 GitHub 数据并渲染成卡片，含 404 错误处理演示",
+        "02-javascript/day26/demo-async.mjs：async / throw / try-catch 的完整可运行演示",
+        "02-javascript/day26/demo-await.mjs：有 await 与没 await 的对比，含两个 async 函数交错执行的实测",
+        "02-javascript/day26/demo-delay.mjs：delay 的时间线（3ms 返回、118ms resolve、119ms await 结束）",
+        "02-javascript/day26/demo-why-promise.mjs：证明不用 Promise 就没法 await（实测 2ms 就跳过了等待）",
+        "02-javascript/practice/day26.mjs：6 道题全部完成（delay、执行顺序、fetch 仓库列表、错误处理、串并行耗时、loadAll）"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "五、W5 周复盘（第 21–26 天）",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "text": "W5 从 HTML/CSS 转到 JavaScript，六天里完成的内容："
+    },
+    {
+      "type": "table",
+      "header": [
+        "天",
+        "主题",
+        "当天最大的坑"
+      ],
+      "rows": [
+        [
+          "第 21 天",
+          "变量与类型",
+          "console.log 的写法、浮点数精度、const/let"
+        ],
+        [
+          "第 22 天",
+          "条件与循环",
+          "for 循环的计数器必须用 let"
+        ],
+        [
+          "第 23 天",
+          "函数",
+          "打印和返回是两件事；箭头函数隐式返回"
+        ],
+        [
+          "第 24 天",
+          "数组与对象",
+          "回调里把数组写成当前元素；对象不能直接比大小"
+        ],
+        [
+          "第 25 天",
+          "作用域 / 闭包 / this",
+          "变量保留还是销毁看 return 交出去的是什么"
+        ],
+        [
+          "第 26 天",
+          "异步 / Promise / async-await",
+          "忘写 return 导致 await 全部失效"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "六天里反复出现的同一类错误："
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "把「定义」当成「执行」——函数写了没调用、只贴了函数定义没有调用行（第 25 天和第 26 天各犯一次）。",
+        "忘记「产出要有出口」——打印代替 return（第 23 天）、漏写 return 让 await 失效（第 26 天）。",
+        "怀疑结论而不验证——好几处都是自己跑一遍才发现和预期不同（第 2 题的 A D C B、setTimeout 的 this）。这个习惯要保留。"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "W5 的硬性产出：一个能真实请求 GitHub 接口、把数据渲染成卡片的演示页，以及一套用 node 跑通的 JS 练习文件。"
+    },
+    {
+      "type": "heading",
+      "text": "六、明天要做的",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "text": "W6 进入 DOM 与浏览器：查元素、改内容、加事件、动态创建节点。今天只会 console.log 出数据，明天开始让页面上真的出现东西。"
     }
   ]
 }
