@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM 一步一步（每个都能跑）</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 820px;
+        margin: 30px auto;
+        padding: 0 20px;
+        line-height: 1.8;
+        color: #1f2328;
+      }
+      h1 {
+        font-size: 22px;
+        border-bottom: 2px solid #d1d9e0;
+        padding-bottom: 10px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 36px 0 8px;
+        padding: 6px 10px;
+        background: #0969da;
+        color: #fff;
+        border-radius: 6px;
+        display: inline-block;
+      }
+      .box {
+        border: 1px solid #d1d9e0;
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin: 10px 0;
+      }
+      .result {
+        background: #f6f8fa;
+        border-left: 3px solid #1a7f37;
+        padding: 8px 12px;
+        margin: 8px 0;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+      }
+      .note {
+        background: #fffbe6;
+        border-left: 3px solid #e0b400;
+        padding: 8px 12px;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      ul {
+        margin: 6px 0;
+        padding-left: 22px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      .item.highlight {
+        background: #dafbe1;
+        font-weight: 700;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 6px 14px;
+        cursor: pointer;
+        border: 1px solid #d1d9e0;
+        border-radius: 6px;
+        background: #f6f8fa;
+      }
+      code {
+        background: #f6f8fa;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+      }
+      .clicks {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0969da;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>DOM 一步一步</h1>
+    <p>
+      这个文件是<b>一个完整的网页</b>。上半部分是 HTML（你现在已经会了），
+      最下面有一个 <code>&lt;script&gt;</code>，里面就是 JS。
+    </p>
+    <div class="note">
+      <b
+        >关键：JS 写在 <code>&lt;script&gt;</code> 标签里，放在
+        <code>&lt;/body&gt;</code> 前面。</b
+      ><br />
+      放在这个位置的原因是：浏览器从上往下解析，走到 script 时， 上面的 HTML
+      已经全部变成元素了，JS 才能找到它们。
+    </div>
+
+    <!-- ============================================================
+       演示 1
+       ============================================================ -->
+    <h2>演示 1：找到一个元素</h2>
+
+    <div class="box">
+      <!-- 这是 HTML。页面上会显示一个 ul，里面有 3 个 li -->
+      <ul id="list">
+        <li class="item">第一项</li>
+        <li class="item">第二项</li>
+        <li class="item">第三项</li>
+      </ul>
+    </div>
+
+    <p id="r1" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 2
+       ============================================================ -->
+    <h2>演示 2：找到全部元素</h2>
+
+    <p id="r2" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 3
+       ============================================================ -->
+    <h2>演示 3：改文字（textContent）</h2>
+
+    <div class="box">
+      <p id="target3">我原来的内容</p>
+    </div>
+
+    <p id="r3" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 4
+       ============================================================ -->
+    <h2>演示 4：改文字 和 插入标签 的区别</h2>
+
+    <div class="box">
+      <p>用 textContent 写：<span id="by-text"></span></p>
+      <p>用 innerHTML 写：<span id="by-html"></span></p>
+    </div>
+
+    <p id="r4" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 5
+       ============================================================ -->
+    <h2>演示 5：加类名（换样式）</h2>
+
+    <div class="box">
+      <ul id="list5">
+        <li class="item">这一项会被加 highlight 类</li>
+        <li class="item">这一项不动</li>
+      </ul>
+    </div>
+
+    <p id="r5" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 6
+       ============================================================ -->
+    <h2>演示 6：造一个新元素插进去</h2>
+
+    <div class="box">
+      <ul id="list6">
+        <li>原来就有的项</li>
+      </ul>
+    </div>
+
+    <p id="r6" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 7
+       ============================================================ -->
+    <h2>演示 7：删掉一个元素</h2>
+
+    <div class="box">
+      <ul id="list7">
+        <li id="will-remove">这一项等下会被删掉</li>
+        <li>这一项留在原地</li>
+      </ul>
+    </div>
+
+    <p id="r7" class="result">（等 JS 填结果）</p>
+
+    <!-- ============================================================
+       演示 8
+       ============================================================ -->
+    <h2>演示 8：等用户点了才反应（事件监听）</h2>
+
+    <div class="box">
+      <button id="btn8">点我试试</button>
+      <p>被点了 <span id="clicks" class="clicks">0</span> 次</p>
+    </div>
+
+    <p id="r8" class="result">（点上面的按钮，这里会有东西）</p>
+
+    <!-- ============================================================
+       ===== 下面是 JS，全部写在这一个 script 里 =====
+       ============================================================ -->
+    <script>
+      /* =====================================================================
+       演示 1：找到一个元素
+
+       document         = 整个页面（浏览器给你的入口对象）
+       .querySelector   = 方法：按 CSS 选择器找第一个匹配的元素
+       "#list"          = 选择器，和你在 CSS 里写的一模一样
+     ===================================================================== */
+
+      const list = document.querySelector("#list");
+
+      // list 现在就是页面上那个 <ul> 对象。先看看它是什么：
+      document.querySelector("#r1").textContent =
+        "找到的元素标签名是 " +
+        list.tagName +
+        "，它里面有几个子元素：" +
+        list.children.length +
+        " 个";
+
+      /* =====================================================================
+       演示 2：找到全部元素
+
+       querySelectorAll 返回的是一个"一组元素"的东西，叫 NodeList
+       它像数组（有长度、能遍历），但不是真数组（没有 map）
+     ===================================================================== */
+
+      const allItems = document.querySelectorAll("#list .item");
+
+      // 转成真数组：前面加三个点（展开运算符，第 24 天学的）
+      const itemArray = [...allItems];
+
+      // 现在能用 map 了
+      const texts = itemArray.map(function (el) {
+        return el.textContent;
+      });
+
+      document.querySelector("#r2").textContent =
+        "用 '#list .item' 找到 " +
+        allItems.length +
+        " 个，" +
+        "是数组吗：" +
+        Array.isArray(allItems) +
+        "，" +
+        "转成数组后 map 出来：" +
+        texts.join(" / ");
+
+      // 注意：如果只写 ".item"（不加 #list），下面演示 5 的列表也会被选中。
+      // 选择器是"在整个页面里找"，所以要写清楚范围。
+
+      /* =====================================================================
+       演示 3：改文字
+
+       拿到元素之后，改它的 textContent 属性，页面上立刻变
+     ===================================================================== */
+
+      const target3 = document.querySelector("#target3");
+      target3.textContent = "我的内容被 JS 改了";
+
+      document.querySelector("#r3").textContent =
+        "改动已完成，看上面那个 box 里的文字";
+
+      /* =====================================================================
+       演示 4：textContent 和 innerHTML 的区别
+
+       textContent：写什么就显示什么，标签也是文字
+       innerHTML  ：把字符串当 HTML 解析，标签会变成真的元素
+     ===================================================================== */
+
+      const 故意的内容 = "<b>我是粗体</b>";
+
+      // 用 textContent：<b> 会原样显示成文字
+      document.querySelector("#by-text").textContent = 故意的内容;
+
+      // 用 innerHTML：<b> 变真的粗体
+      document.querySelector("#by-html").innerHTML = 故意的内容;
+
+      document.querySelector("#r4").textContent =
+        "上面两行用的是同一段字符串 '" +
+        故意的内容 +
+        "'，" +
+        "但显示结果不同：" +
+        "textContent 里有 " +
+        document.querySelectorAll("#by-text b").length +
+        " 个 b 标签，" +
+        "innerHTML 里有 " +
+        document.querySelectorAll("#by-html b").length +
+        " 个 b 标签";
+
+      /* =====================================================================
+       演示 5：加类名
+
+       样式写在 CSS 里（上面 <style> 里的 .item.highlight），
+       JS 只负责"加这个类"，不负责颜色。这叫 JS 管状态、CSS 管长相。
+     ===================================================================== */
+
+      /*const items5 = document.querySelectorAll("#list5 .item");
+
+      items5.forEach(function (el) {
+        el.classList.add("highlight");
+      });*/
+      const firstItem5 = document.querySelector("#list5 .item");
+      firstItem5.classList.add("highlight");
+      document.querySelector("#r5").textContent =
+        "第一个 .item 现在有这些类名：" +
+        [...firstItem5.classList].join("、") +
+        "（往上看，这一项变绿加粗了）";
+
+      /* =====================================================================
+       演示 6：造一个新元素插进去
+
+       四步：创建 → 填内容 → 找到父元素 → 插进去
+     ===================================================================== */
+
+      // ① 创建一个空的 li
+      const newLi = document.createElement("li");
+
+      // ② 填内容
+      newLi.textContent = "我是 JS 新造出来的项";
+
+      // ③④ 找到父级 ul，把新 li 插到末尾
+      document.querySelector("#list6").appendChild(newLi);
+
+      document.querySelector("#r6").textContent =
+        "现在 #list6 里有 " +
+        document.querySelector("#list6").children.length +
+        " 项";
+
+      /* =====================================================================
+       演示 7：删掉元素
+
+       拿到元素，调它的 remove() 方法
+     ===================================================================== */
+
+      const willRemove = document.querySelector("#will-remove");
+      willRemove.remove();
+
+      document.querySelector("#r7").textContent =
+        "删掉后 #list7 里还剩 " +
+        document.querySelector("#list7").children.length +
+        " 项";
+
+      /* =====================================================================
+       演示 8：事件监听
+
+       addEventListener(事件名, 函数)
+       这个函数现在不会执行，等用户点击时才由浏览器调用
+     ===================================================================== */
+
+      const btn8 = document.querySelector("#btn8");
+      const clicksEl = document.querySelector("#clicks");
+      const r8 = document.querySelector("#r8");
+
+      let 次数 = 0; // 这个变量会被下面的函数闭包记住
+
+      btn8.addEventListener("click", function (e) {
+        次数 = 次数 + 1;
+        clicksEl.textContent = 次数;
+        r8.textContent =
+          "你点了第 " + 次数 + " 次，点到的元素是 " + e.target.tagName;
+      });
+
+      // 这一行立刻执行，证明上面的回调此刻还没跑
+      console.log("script 执行完毕。按钮的回调一个字都没执行，只是登记好了。");
+    </script>
+  </body>
+</html>

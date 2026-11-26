@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>第 27 天 · DOM 查询修改 + 事件监听</title>
+    <style>
+      .frame {
+        max-width: 200px;
+        display: flex;
+        gap: 12px;
+        flex-direction: column;
+        background: #c4eeeb;
+        padding: 4px;
+        border: 1px solid #8dd7c0;
+        border-radius: 4px;
+      }
+      .frame__content {
+        background: #63c3bd;
+        margin: 0 auto;
+        padding: 4px;
+        border: 1px solid #000000;
+        border-radius: 4px;
+      }
+      .btn {
+        background: #63c3bd;
+        margin: 0 auto;
+        padding: 4px;
+        border: 1px solid #000000;
+        border-radius: 4px;
+        transition:
+          background-color 0.2s ease,
+          transform 0.12s ease;
+      }
+      .btn:hover {
+        background: #3b819c;
+      }
+      .btn:active {
+        transform: scale(0.96);
+      }
+      body.dark {
+        background: #111;
+        color: #eee;
+      }
+      .done span {
+        text-decoration: line-through;
+        color: #888;
+      }
+    </style>
+  </head>
+
+  <body id="body">
+    <div>
+      <ul id="list">
+        <li class="card">数字1</li>
+        <li class="card">数字2</li>
+        <li class="card">数字3</li>
+      </ul>
+      <p id="card1"></p>
+    </div>
+    <div id="frameP" class="frame">
+      <input id="card2" class="frame__content" type="text" />
+      <button id="btn1" class="btn">点我点我</button>
+      <p id="r1"></p>
+      <p id="card3" class="frame__content">点击后会变</p>
+    </div>
+    <div>
+      <button id="btn2" class="btn">点我变深色模式</button>
+    </div>
+
+    <div>
+      <ul id="list2"></ul>
+      <input id="card4" class="frame__content" type="text" />
+      <p id="inputNum"></p>
+      <button id="btn3" class="btn">点我添加到list里</button>
+    </div>
+
+    <div id="targetBox">
+      <button>一</button>
+      <button><b>二</b></button>
+      <button><span>三</span></button>
+    </div>
+    <p id="r7"></p>
+
+    <script>
+      const listCards = document.querySelectorAll("#list .card");
+      const arrayCards = [...listCards];
+      const textCards = arrayCards.map(function (el) {
+        return el.textContent;
+      });
+      document.querySelector("#card1").textContent = textCards.join(",");
+
+      const card2Content = document.querySelector("#card2");
+      const btn1 = document.querySelector("#btn1");
+      const card3Content = document.querySelector("#card3");
+
+      btn1.addEventListener("click", function () {
+        card3Content.textContent = card2Content.value;
+      });
+
+      btn2.addEventListener("click", function () {
+        document.body.classList.toggle("dark");
+      });
+
+      //list2-------------------------------//
+      const list2 = document.querySelector("#list2");
+      const card4 = document.querySelector("#card4");
+      const btn3 = document.querySelector("#btn3");
+      let dataId = 0;
+
+      function createItem(text) {
+        const li = document.createElement("li");
+        li.className = "card3";
+        li.dataset.id = String(dataId++);
+
+        const span = document.createElement("span");
+        span.textContent = text; // 安全写法
+
+        const del = document.createElement("button");
+        del.className = "btn";
+        del.textContent = "×";
+
+        li.appendChild(span);
+        li.appendChild(del);
+        return li;
+      }
+      list2.addEventListener("click", function (e) {
+        const liContent = e.target.closest("li");
+        if (!liContent) return;
+        if (e.target.tagName === "BUTTON") {
+          liContent.remove();
+        } else {
+          liContent.classList.toggle("done");
+        }
+      });
+      // 初始三项（和新增走同一套代码）
+      ["一些内容", "一些内容", "一些内容"].forEach(function (t) {
+        list2.appendChild(createItem(t));
+      });
+
+      // 添加
+      btn3.addEventListener("click", function () {
+        const text = card4.value.trim();
+
+        if (text === "") return; // 空的就不加
+        list2.appendChild(createItem(text));
+        card4.value = ""; // 清空输入框
+        card4.focus(); // 光标回到输入框
+      });
+      const inputNum = document.querySelector("#inputNum");
+      card4.addEventListener("input", function (e) {
+        inputNum.textContent = "已输入 " + e.target.value.length + " 个字";
+      });
+
+      const targetBox = document.querySelector("#targetBox");
+      const r7 = document.querySelector("#r7");
+
+      targetBox.querySelectorAll("button").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          r7.textContent =
+            "e.target 是 " +
+            e.target.tagName +
+            '："' +
+            e.target.textContent +
+            '"' +
+            "  |  e.currentTarget 是 " +
+            e.currentTarget.tagName +
+            '："' +
+            e.currentTarget.textContent +
+            '"';
+        });
+      });
+    </script>
+  </body>
+</html>

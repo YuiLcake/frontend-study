@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM 与事件 · 可操作演示</title>
+  <style>
+    :root {
+      --c-bg: #ffffff; --c-text: #1f2328; --c-muted: #59636e;
+      --c-border: #d1d9e0; --c-surface: #f6f8fa; --c-accent: #0969da;
+    }
+    body.dark {
+      --c-bg: #0d1117; --c-text: #f0f6fc; --c-muted: #9198a1;
+      --c-border: #3d444d; --c-surface: #151b23; --c-accent: #4493f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif; line-height: 1.7; margin: 0;
+      padding: 32px 20px; background: var(--c-bg); color: var(--c-text);
+      transition: background-color .2s, color .2s;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-top: 0; }
+    h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 6px;
+         border-bottom: 1px solid var(--c-border); }
+    button { font: inherit; font-size: 14px; padding: 7px 14px; cursor: pointer;
+             border: 1px solid var(--c-border); border-radius: 6px;
+             background: var(--c-surface); color: var(--c-text); }
+    button:hover { border-color: var(--c-accent); }
+    input { font: inherit; font-size: 14px; padding: 7px 10px;
+            border: 1px solid var(--c-border); border-radius: 6px;
+            background: var(--c-bg); color: var(--c-text); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .out { background: var(--c-surface); border: 1px solid var(--c-border);
+           border-radius: 6px; padding: 10px 12px; margin-top: 10px;
+           font-family: Consolas, monospace; font-size: 13px;
+           white-space: pre-wrap; min-height: 40px; }
+    .cards { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .card { border: 1px solid var(--c-border); border-radius: 8px;
+            padding: 12px 16px; background: var(--c-surface); }
+    .card.hit { border-color: var(--c-accent); box-shadow: 0 0 0 2px var(--c-accent); }
+    ul.todo { list-style: none; padding: 0; margin: 10px 0 0; }
+    ul.todo li { display: flex; align-items: center; gap: 10px;
+                 padding: 8px 12px; border: 1px solid var(--c-border);
+                 border-radius: 6px; margin-bottom: 8px; background: var(--c-surface); }
+    .del { margin-left: auto; padding: 2px 9px; font-size: 13px; }
+    .count { margin-top: 8px; font-size: 14px; color: var(--c-muted); }
+    .hint { font-size: 13px; color: var(--c-muted); margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>DOM 与事件 · 可操作演示</h1>
+    <p class="hint">每一块对应课件里的一节。打开 F12 控制台能看到更多细节。</p>
+
+    <h2>1. 查询元素（querySelector / querySelectorAll）</h2>
+    <div class="cards" id="cards">
+      <div class="card">卡片 A</div>
+      <div class="card">卡片 B</div>
+      <div class="card">卡片 C</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button data-act="first">只选第一个（querySelector）</button>
+      <button data-act="all">选全部（querySelectorAll）</button>
+      <button data-act="clear">清除高亮</button>
+    </div>
+    <div class="out" id="q-out">点上面的按钮看结果</div>
+
+    <h2>2. textContent 和 innerHTML 的区别</h2>
+    <div class="row">
+      <input id="safe-inp" type="text" value="<b>我是标签</b>" size="26">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button data-act="textcontent">用 textContent 写入</button>
+      <button data-act="innerhtml">用 innerHTML 写入</button>
+    </div>
+    <div class="out" id="content-out">还没写入</div>
+    <p class="hint">输入框里故意放了标签，看两种写法的差别——这就是 XSS 的入口。</p>
+
+    <h2>3. classList 开关（JS 只加类，样式全交给 CSS）</h2>
+    <div class="row">
+      <button id="theme-btn">切换深色</button>
+      <span class="hint" id="theme-state">当前：浅色</span>
+    </div>
+
+    <h2>4. 动态列表：创建 / 插入 / 删除</h2>
+    <div class="row">
+      <input id="todo-inp" type="text" placeholder="输入内容后回车或点添加" size="26">
+      <button id="add-btn">添加</button>
+    </div>
+    <ul class="todo" id="todo-list"></ul>
+    <div class="count" id="count">共 0 项</div>
+
+    <h2>5. input 事件：实时计数</h2>
+    <div class="row">
+      <input id="live-inp" type="text" placeholder="随便打点字" size="26">
+    </div>
+    <div class="count" id="live-count">已输入 0 个字</div>
+
+    <h2>6. e.target 和 e.currentTarget</h2>
+    <div class="row" id="target-box">
+      <button><span>按钮里的 span</span> 一</button>
+      <button>二</button>
+      <button><b>粗体</b> 三</button>
+    </div>
+    <div class="out" id="target-out">点上面的按钮，看两者分别指谁</div>
+    <p class="hint">点到 span 或 b 时，e.target 是它们，e.currentTarget 永远是按钮。</p>
+
+  </div>
+
+  <script>
+    /* ========== 1. 查询 ========== */
+    const qOut = document.getElementById("q-out");
+
+    document.querySelectorAll("[data-act]").forEach(function (btn) {
+      if (btn.dataset.act === "first") {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".card").forEach(function (c) { c.classList.remove("hit"); });
+          const first = document.querySelector(".card");
+          first.classList.add("hit");
+          qOut.textContent =
+            "querySelector('.card') 只拿到一个：\n" +
+            "  textContent = " + first.textContent + "\n" +
+            "  它是数组吗 = " + Array.isArray(first);
+        });
+      }
+
+      if (btn.dataset.act === "all") {
+        btn.addEventListener("click", function () {
+          const nodes = document.querySelectorAll(".card");
+          nodes.forEach(function (c) { c.classList.add("hit"); });
+
+          const arr = [...nodes];                       // 转成真数组
+          const texts = arr.map(function (c) { return c.textContent; });
+
+          qOut.textContent =
+            "querySelectorAll('.card')：\n" +
+            "  数量 = " + nodes.length + "\n" +
+            "  是数组吗 = " + Array.isArray(nodes) + "  ← NodeList 不是数组\n" +
+            "  有 forEach 吗 = " + (typeof nodes.forEach) + "\n" +
+            "  有 map 吗 = " + (typeof nodes.map) + "  ← 没有\n" +
+            "  转成数组后 map = " + JSON.stringify(texts);
+        });
+      }
+
+      if (btn.dataset.act === "clear") {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".card").forEach(function (c) { c.classList.remove("hit"); });
+          qOut.textContent = "已清除高亮";
+        });
+      }
+
+      /* ========== 2. textContent vs innerHTML ========== */
+      if (btn.dataset.act === "textcontent") {
+        btn.addEventListener("click", function () {
+          const val = document.getElementById("safe-inp").value;
+          const box = document.getElementById("content-out");
+          box.textContent = val;
+          box.dataset.rendered = val;
+        });
+      }
+
+      if (btn.dataset.act === "innerhtml") {
+        btn.addEventListener("click", function () {
+          const val = document.getElementById("safe-inp").value;
+          const box = document.getElementById("content-out");
+          box.innerHTML = val;
+        });
+      }
+    });
+
+    /* ========== 3. classList ========== */
+    const themeBtn = document.getElementById("theme-btn");
+    const themeState = document.getElementById("theme-state");
+
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      themeState.textContent = "当前：" + (isDark ? "深色" : "浅色");
+    });
+
+    /* ========== 4. 动态列表 ========== */
+    const todoList = document.getElementById("todo-list");
+    const todoInp = document.getElementById("todo-inp");
+    const countEl = document.getElementById("count");
+
+    function updateCount() {
+      countEl.textContent = "共 " + todoList.children.length + " 项";
+    }
+
+    function addTodo() {
+      const text = todoInp.value.trim();
+      if (!text) return;                     // 空的不加
+
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = text;               // 安全写法
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "×";
+      del.addEventListener("click", function () {
+        li.remove();
+        updateCount();
+      });
+
+      li.appendChild(span);
+      li.appendChild(del);
+      todoList.appendChild(li);
+
+      todoInp.value = "";
+      todoInp.focus();
+      updateCount();
+    }
+
+    document.getElementById("add-btn").addEventListener("click", addTodo);
+    todoInp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") addTodo();
+    });
+
+    /* ========== 5. input 事件 ========== */
+    const liveInp = document.getElementById("live-inp");
+    const liveCount = document.getElementById("live-count");
+
+    liveInp.addEventListener("input", function (e) {
+      liveCount.textContent = "已输入 " + e.target.value.length + " 个字";
+    });
+
+    /* ========== 6. e.target vs e.currentTarget ========== */
+    const targetBox = document.getElementById("target-box");
+    const targetOut = document.getElementById("target-out");
+
+    // 三个按钮各绑一次（明天会学"只绑一次"的做法：事件委托）
+    targetBox.querySelectorAll("button").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        targetOut.textContent =
+          "e.target.textContent        = " + JSON.stringify(e.target.textContent) + "\n" +
+          "e.target.tagName            = " + e.target.tagName + "\n" +
+          "e.currentTarget.textContent = " + JSON.stringify(e.currentTarget.textContent) + "\n" +
+          "e.currentTarget.tagName     = " + e.currentTarget.tagName + "\n" +
+          "this === e.currentTarget    = " + (this === e.currentTarget);
+      });
+    });
+
+    console.log("脚本执行完了。DOM 已经就绪（script 在 </body> 前）。");
+  </script>
+</body>
+</html>

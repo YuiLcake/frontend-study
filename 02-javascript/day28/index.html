@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>第 28 天 · 事件冒泡与事件委托</title>
+    <style>
+      :root {
+        --c-text: #1f2328;
+        --c-muted: #59636e;
+        --c-border: #d1d9e0;
+        --c-surface: #f6f8fa;
+        --c-accent: #0969da;
+        --radius: 8px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+      }
+      body {
+        max-width: 920px;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: system-ui, sans-serif;
+        line-height: 1.85;
+        color: var(--c-text);
+      }
+      header {
+        border-bottom: 2px solid var(--c-border);
+        padding-bottom: var(--sp-4);
+      }
+      section {
+        margin: 40px 0;
+      }
+      pre {
+        background: var(--c-surface);
+        padding: 14px 16px;
+        border-radius: var(--radius);
+        overflow-x: auto;
+        border: 1px solid var(--c-border);
+        margin: 8px 0 12px;
+      }
+      code {
+        font-family: Consolas, monospace;
+        font-size: 14px;
+      }
+      table {
+        border-collapse: collapse;
+        margin: 12px 0;
+        width: 100%;
+      }
+      td,
+      th {
+        border: 1px solid var(--c-border);
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: var(--c-surface);
+      }
+      .hint {
+        color: var(--c-muted);
+        font-size: 14px;
+      }
+      .note {
+        background: #fffbe6;
+        border-left: 3px solid #e0b400;
+        padding: 10px 14px;
+        margin: 14px 0;
+      }
+      .bad {
+        background: #ffebe9;
+        border-left: 3px solid #d1242f;
+        padding: 10px 14px;
+        margin: 14px 0;
+      }
+      .good {
+        background: #dafbe1;
+        border-left: 3px solid #1a7f37;
+        padding: 10px 14px;
+        margin: 14px 0;
+      }
+      .err {
+        background: #0d1117;
+        color: #ff7b72;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        margin: 6px 0 16px;
+      }
+      .err::before {
+        content: "报错  ";
+        color: #8b949e;
+      }
+      .out {
+        background: #0d1117;
+        color: #7ee787;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        margin: 6px 0 16px;
+        white-space: pre-wrap;
+      }
+      .out::before {
+        content: "实测  ";
+        color: #8b949e;
+      }
+      ol li,
+      ul li {
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>第 28 天：事件冒泡与事件委托</h1>
+      <p>
+        今天只讲一件事：<b
+          >为什么"点一下"会惊动一整条链上的元素，以及怎么利用这件事。</b
+        >
+      </p>
+      <p class="hint">本页所有"实测"都是真实浏览器跑出来的输出。</p>
+      <p class="hint">
+        配套可操作页面：<code>demo.html</code>（8 个演示，建议先玩一遍再读本页）
+      </p>
+    </header>
+
+    <main>
+      <section id="flow">
+        <h2>一、一次点击，走三段路</h2>
+
+        <p>假设页面是这样嵌套的：</p>
+
+        <pre><code>&lt;div id="L1"&gt;           最外层
+  &lt;div id="L2"&gt;         中间层
+    &lt;div id="L3"&gt;       内层
+      &lt;button id="L4"&gt;点我&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+        <p>你点了最里面的按钮。浏览器处理这个点击，分三个阶段：</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">阶段</th>
+              <th scope="col">英文</th>
+              <th scope="col">走的方向</th>
+              <th scope="col">谁先收到</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>捕获</td>
+              <td>capture</td>
+              <td>从外往里</td>
+              <td><code>html</code> → … → <code>L1</code> → <code>L2</code></td>
+            </tr>
+            <tr>
+              <td>目标</td>
+              <td>target</td>
+              <td>到达被点的元素</td>
+              <td><code>L4</code></td>
+            </tr>
+            <tr>
+              <td><b>冒泡</b></td>
+              <td><b>bubble</b></td>
+              <td><b>从里往外</b></td>
+              <td>
+                <code>L4</code> → <code>L3</code> → <code>L2</code> →
+                <code>L1</code> → … → <code>html</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <b
+            >我们平时写的
+            <code>addEventListener("click", 函数)</code
+            >，默认工作在"冒泡"阶段。</b
+          ><br />
+          也就是说：<b
+            >你点一个子元素，它所有祖先元素的 click 监听都会被触发。</b
+          >
+        </div>
+      </section>
+
+      <section id="bubble">
+        <h2>二、冒泡：点一下，四层都收到</h2>
+
+        <p>给 L1、L2、L3、L4 各绑一个 click 监听，然后只点 L4：</p>
+
+        <div class="out">
+          监听在 L4 → e.target=L4 e.currentTarget=L4 相同=true 监听在 L3 →
+          e.target=L4 e.currentTarget=L3 相同=false 监听在 L2 → e.target=L4
+          e.currentTarget=L2 相同=false 监听在 L1 → e.target=L4
+          e.currentTarget=L1 相同=false
+        </div>
+
+        <p><b>四次输出，只点了一次。</b> 顺序是从里往外：L4 → L3 → L2 → L1。</p>
+
+        <p>
+          这就是冒泡（bubbling）——<b>事件像气泡一样从水里往上浮</b>。这个比喻就是它的名字来源。
+        </p>
+
+        <h3>不信的话，把 capture 打开看反方向</h3>
+
+        <p>
+          给同一批元素再加一组监听，第三个参数写
+          <code>{ capture: true }</code>：
+        </p>
+
+        <pre><code>el.addEventListener("click", 函数, { capture: true });</code></pre>
+
+        <p>点一次最里面的按钮，实测输出：</p>
+
+        <div class="out">
+          [捕获阶段] A1 [捕获阶段] A2 [捕获阶段] A3 [冒泡阶段] A3 [冒泡阶段] A2
+          [冒泡阶段] A1
+        </div>
+
+        <p class="hint">
+          <b>捕获从外到内，冒泡从内到外，同一个点击走了个来回。</b><br />
+          捕获平时几乎不用，今天只要知道它存在、并且<b>比冒泡先执行</b>就够了。
+        </p>
+      </section>
+
+      <section id="target">
+        <h2>三、e.target 和 e.currentTarget</h2>
+
+        <p>上面那四条输出里，两列值的对比就是今天的核心：</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">指向</th>
+              <th scope="col">会变吗</th>
+              <th scope="col">用在哪</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>e.target</code></td>
+              <td><b>事件最初发生的地方</b>（被点的那个元素）</td>
+              <td><b>不变</b>，四层全是 L4</td>
+              <td>想知道用户到底点到了什么</td>
+            </tr>
+            <tr>
+              <td><code>e.currentTarget</code></td>
+              <td><b>当前正在执行代码的那个元素</b>（绑了监听的那个）</td>
+              <td><b>每层都变</b></td>
+              <td>想操作监听所在的元素本身</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <b>一个类比：</b><br />
+          <code>e.target</code> = 快递上写的收件地址，<b>写死了不会变</b><br />
+          <code>e.currentTarget</code> = 现在正拿着这个包裹转手的人，<b
+            >每经过一个人换一次</b
+          >
+        </div>
+
+        <h3>为什么第 27 天两者看起来一样</h3>
+
+        <p>第 27 天第 7 题里，按钮是这样的：</p>
+
+        <pre><code>&lt;button&gt;一&lt;/button&gt;</code></pre>
+
+        <p>
+          <b>按钮里没有子元素</b>，所以你点到的就是按钮本身，<code
+            >e.target === e.currentTarget</code
+          >。
+        </p>
+
+        <p>但一旦按钮里有东西：</p>
+
+        <pre><code>&lt;button id="btn"&gt;删除&lt;b&gt;×&lt;/b&gt;&lt;/button&gt;</code></pre>
+
+        <p>你点那个 <code>×</code> 时：</p>
+
+        <div class="out">
+          e.target.tagName = B ← 你点到的是那个 &lt;b&gt;
+          e.currentTarget.tagName = BUTTON ← 但监听绑在按钮上
+        </div>
+
+        <div class="bad">
+          <b>这是最常见的 bug 来源。</b><br />
+          你想"点按钮就删掉这一项"，写了 <code>e.target.remove()</code>——
+          结果用户点在 × 上时，<b>只删掉了那个 ×，按钮还在</b>。<br /><br />
+          应该写 <code>e.currentTarget.remove()</code>，或者用后面要讲的
+          <code>closest()</code>。
+        </div>
+      </section>
+
+      <section id="stop">
+        <h2>四、让它别往上冒：stopPropagation</h2>
+
+        <p>
+          有时候你不想让外层知道这件事。比如卡片上有"删除"按钮，而点卡片本身会打开详情页——
+          点删除时不该同时打开详情页。
+        </p>
+
+        <pre><code>按钮.addEventListener("click", function (e) {
+  e.stopPropagation();        // 到此为止，别往上冒
+  删掉这一项();
+});</code></pre>
+
+        <p>实测（在 A2 上调用，A1 就收不到了）：</p>
+
+        <div class="out">
+          [捕获阶段] A1 [捕获阶段] A2 [捕获阶段] A3 [冒泡阶段] A3 [冒泡阶段] A2
+          A2 收到，调用 stopPropagation() （A1 的冒泡没有出现）
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">方法</th>
+              <th scope="col">中文叫法</th>
+              <th scope="col">拦的是什么</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>e.preventDefault()</code></td>
+              <td>阻止默认行为</td>
+              <td>浏览器自带动作：表单提交、链接跳转</td>
+            </tr>
+            <tr>
+              <td><code>e.stopPropagation()</code></td>
+              <td>停止传播</td>
+              <td>事件继续往上下传</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="bad">
+          <b>这两个完全不是一回事，别混。</b><br />
+          <code>preventDefault</code> 管"浏览器本来要做什么"，<code
+            >stopPropagation</code
+          >
+          管"事件还能传给谁"。<br />
+          点了链接要拦跳转 → 前者；点删除不想触发卡片的点击 → 后者。
+        </div>
+      </section>
+
+      <section id="delegation">
+        <h2>五、事件委托：一个监听管一百项</h2>
+
+        <h3>先看第 27 天的写法有什么问题</h3>
+
+        <pre><code>// 每建一项，就给它绑一个监听
+items.forEach(function (item) {
+  const li = createItem(item);
+  li.querySelector("button").addEventListener("click", function () {
+    li.remove();
+  });
+  list.appendChild(li);
+});</code></pre>
+
+        <p>问题有三个：</p>
+
+        <ul>
+          <li><b>数量多就慢</b>：一百项就是一百个监听，每个都占内存</li>
+          <li><b>新增的要重新绑</b>：忘了绑就是"点了没反应"</li>
+          <li><b>删了要解绑</b>：否则监听残留在内存里</li>
+        </ul>
+
+        <h3>委托的做法：只绑在父容器上</h3>
+
+        <pre><code>const ul = document.querySelector("#list");
+
+ul.addEventListener("click", function (e) {
+  // ① 先找到"被点的元素属于哪一项"
+  const li = e.target.closest("li");
+  if (!li) return;               // 点到了列表空白处，不管
+
+  // ② 判断点的是不是删除按钮
+  if (e.target.tagName === "BUTTON") {
+    li.remove();
+  }
+});
+</code></pre>
+
+        <p><b>实测（点第一项的 ×）：</b></p>
+
+        <div class="out">
+          ul 收到点击 → e.target = BUTTON ("×") closest(li) 找到 → data-id = 1
+          点的是删除按钮，删掉这一项
+        </div>
+
+        <p><b>实测（点文字部分，不是 ×）：</b></p>
+
+        <div class="out">
+          ul 收到点击 → e.target = LI ("第二项 ×") closest(li) 找到 → data-id =
+          2 （没有删除，因为点的不是按钮）
+        </div>
+
+        <p><b>实测（动态加一项后点它的 ×）：</b></p>
+
+        <div class="out">
+          动态加了第 4 项（没有为它单独绑监听） ul 收到点击 → e.target = BUTTON
+          ("×") closest(li) 找到 → data-id = 4 点的是删除按钮，删掉这一项
+          剩余项: ["2","3"]
+        </div>
+
+        <div class="good">
+          <b>这就是委托的价值：新加的项一个监听都不用绑，点它照样能删。</b
+          ><br />
+          因为点击冒泡到 <code>ul</code>，<code>ul</code>
+          上的那一个监听帮所有子孙接住了。
+        </div>
+
+        <h3>为什么必须用 closest</h3>
+
+        <p>因为 <code>e.target</code> 可能是列表里任何一个元素：</p>
+
+        <pre><code>点 li 的文字    → e.target 是 &lt;li&gt;
+点 × 按钮      → e.target 是 &lt;button&gt;
+点按钮里的图标   → e.target 是 &lt;svg&gt; 或 &lt;i&gt;</code></pre>
+
+        <p>
+          <code>closest("li")</code> 的作用是：<b
+            >从被点的元素开始往上找，返回最近的 <code>li</code> 祖先。</b
+          >
+          不管点到了哪一层，都能归到"这是第几项"。
+        </p>
+
+        <div class="out">
+          e.target.closest("li") 找到那一项，找不到返回 null
+          e.target.matches("button") 判断被点的是不是按钮，返回 true/false
+        </div>
+
+        <p class="hint">
+          两个都是<b>从 <code>e.target</code> 出发</b>的。<code>closest</code>
+          往上找祖先， <code>matches</code> 判断自己。
+        </p>
+      </section>
+
+      <section id="dataid">
+        <h2>六、委托里怎么"认人"：data-id</h2>
+
+        <p>委托时你只拿到一个元素对象，怎么知道它对应哪条数据？</p>
+
+        <p><b>做法：在 HTML 上挂一个自定义编号。</b></p>
+
+        <pre><code>&lt;li data-id="3"&gt;第三项&lt;/li&gt;</code></pre>
+
+        <pre><code>li.dataset.id            // "3"（注意是字符串）
+li.getAttribute("data-id")  // "3"</code></pre>
+
+        <p>实测委托里读到的值：</p>
+
+        <div class="out">
+          closest(li) 找到 → data-id = 1 closest(li) 找到 → data-id = 4
+        </div>
+
+        <div class="bad">
+          <b><code>dataset.id</code> 一定是字符串。</b><br />
+          要和数字比较就得转换：<code>Number(li.dataset.id) === 3</code>。<br />
+          直接写 <code>li.dataset.id === 3</code> 永远是
+          <code>false</code>，而且不报错。
+        </div>
+      </section>
+
+      <section id="third-arg">
+        <h2>七、addEventListener 的第三个参数</h2>
+
+        <p>之前你只用了前两个参数。第三个是一个配置对象，今天只用两个键：</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">写法</th>
+              <th scope="col">效果</th>
+              <th scope="col">用在哪</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>{ once: true }</code></td>
+              <td>触发<b>一次</b>后自动移除监听</td>
+              <td>"第一次点击才做某事"</td>
+            </tr>
+            <tr>
+              <td><code>{ capture: true }</code></td>
+              <td>改成在<b>捕获阶段</b>触发（比冒泡早）</td>
+              <td>演示用，实战少用</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p><b>once 实测（点三次）：</b></p>
+
+        <div class="out">once 按钮被点了第 1 次（但监听只算一次）</div>
+
+        <p class="hint">
+          连点三次，只有第一次有输出。等价于旧的
+          <code>el.onclick = fn</code> 里再手动置空，但
+          <code>once</code> 干净得多。
+        </p>
+      </section>
+
+      <section id="key">
+        <h2>八、键盘：e.key</h2>
+
+        <p>
+          键盘事件（<code>keydown</code> / <code>keyup</code>）的事件对象里多了
+          <code>key</code>：
+        </p>
+
+        <pre><code>input.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") {
+    提交();
+  }
+});</code></pre>
+
+        <p><b>实测（按回车）：</b></p>
+
+        <div class="out">keydown → e.key = "Enter"</div>
+
+        <p>常用的值：</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">按键</th>
+              <th scope="col">e.key 的值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>回车</td>
+              <td><code>"Enter"</code></td>
+            </tr>
+            <tr>
+              <td>Esc</td>
+              <td><code>"Escape"</code></td>
+            </tr>
+            <tr>
+              <td>空格</td>
+              <td><code>" "</code>（一个空格字符）</td>
+            </tr>
+            <tr>
+              <td>字母 a</td>
+              <td><code>"a"</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="hint">
+          <b>注意大小写和拼写</b>：是 <code>"Enter"</code> 不是
+          <code>"enter"</code>，是 <code>"Escape"</code> 不是
+          <code>"Esc"</code>。<br />
+          记不住就打印一次：<code>console.log(e.key)</code>。
+        </p>
+      </section>
+
+      <section id="formbtn">
+        <h2>九、form 里的按钮有两种</h2>
+
+        <div class="bad">
+          <b
+            ><code>&lt;form&gt;</code> 里的 <code>&lt;button&gt;</code> 默认是
+            <code>type="submit"</code>。</b
+          ><br />
+          点它会<b>提交表单并刷新页面</b>——你辛苦加的东西全没了。
+        </div>
+
+        <p>实测：</p>
+
+        <div class="out">
+          点 type="button" 后: (没触发 submit，正确) 点默认按钮后: submit 触发了
+          1 次（已被 preventDefault 拦住）
+        </div>
+
+        <p><b>规矩：</b></p>
+
+        <pre><code>&lt;form&gt;
+  &lt;button&gt;保存&lt;/button&gt;                 默认 type=submit，正常
+  &lt;button type="button"&gt;删除&lt;/button&gt;  非提交用途必须写 type="button"
+&lt;/form&gt;</code></pre>
+
+        <p class="hint">
+          不在 <code>form</code> 里的按钮（比如第 27
+          天你写的那些）没有这个问题， 默认
+          <code>type="submit"</code>
+          但因为没有表单，什么都不会发生。明天学表单校验时这条会咬人。
+        </p>
+      </section>
+
+      <section id="errors">
+        <h2>十、五个必踩的坑</h2>
+
+        <p><b>① 用 e.target 操作元素，点到子元素就出错</b></p>
+
+        <pre><code>btn.addEventListener("click", function (e) {
+  e.target.remove();          // ✗ 点到按钮里的 × 时，只删了 ×
+});</code></pre>
+        <div class="err">不报错，行为不对：按钮还在，只是里面空了</div>
+        <p class="hint">改成 <code>e.currentTarget.remove()</code>。</p>
+
+        <p><b>② 在委托里直接用 e.target 当那一条</b></p>
+
+        <pre><code>ul.addEventListener("click", function (e) {
+  e.target.remove();          // ✗ 点到 li 的文字时删的是 li，点到 × 时只删 ×
+});</code></pre>
+        <div class="err">不报错，删的位置取决于用户点在哪一层</div>
+        <p class="hint">
+          必须先 <code>const li = e.target.closest("li")</code>。
+        </p>
+
+        <p><b>③ 忘了 closest 可能返回 null</b></p>
+
+        <pre><code>ul.addEventListener("click", function (e) {
+  const li = e.target.closest("li");
+  li.remove();                // ✗ 点到 ul 的空白处时 li 是 null
+});</code></pre>
+        <div class="err">
+          TypeError: Cannot read properties of null (reading 'remove')
+        </div>
+        <p class="hint">加一行 <code>if (!li) return;</code>。</p>
+
+        <p><b>④ dataset 是字符串，和数字比较永远 false</b></p>
+
+        <pre><code>if (li.dataset.id === 3) { ... }        // ✗ "3" === 3 是 false</code></pre>
+        <div class="err">不报错，条件永远不成立</div>
+
+        <p><b>⑤ 用 stopPropagation 代替 preventDefault（或反过来）</b></p>
+
+        <pre><code>a.addEventListener("click", function (e) {
+  e.stopPropagation();        // ✗ 这不能阻止链接跳转
+});</code></pre>
+        <div class="err">不报错，页面照样跳走</div>
+      </section>
+
+      <section id="exercise">
+        <h2>十一、练习</h2>
+
+        <p>
+          这一课分两步。<b
+            >第一步照着 demo.html 改着玩，第二步改你自己的第 27 天作业。</b
+          >
+        </p>
+
+        <h3>第一步：在 demo.html 里动手（4 题）</h3>
+
+        <ol>
+          <li>
+            <b>看冒泡</b>：打开 demo.html 第 1
+            块，点最里面的按钮，把日志读一遍，
+            然后用一句话说出"为什么点一下会有四行日志"
+          </li>
+          <li>
+            <b>停冒泡</b>：在第 3 层加一行
+            <code>e.stopPropagation()</code>，再点按钮， 看日志少了哪几行
+          </li>
+          <li>
+            <b>找回到自己</b>：在第 4 块的列表里，故意点"文字"而不是"×"， 观察
+            <code>e.target</code> 打印的是什么标签
+          </li>
+          <li>
+            <b>once</b>：把第 6 块按钮的
+            <code>{ once: true }</code> 删掉，点三次，看输出变化
+          </li>
+        </ol>
+
+        <h3>第二步：改造你的待办清单（3 题，重点）</h3>
+
+        <p>
+          <b
+            >把你第 27 天写的
+            <code>practice/index.html</code> 里的删除逻辑，改成事件委托。</b
+          >
+        </p>
+
+        <ol start="5">
+          <li>
+            <b>加 data-id</b>：<code>createItem</code> 里给每个 li 加上
+            <code>li.dataset.id = ...</code>（用一个递增的数字，或者直接存文字）
+          </li>
+          <li>
+            <b>删掉逐个绑定的监听</b>：把
+            <code>del.addEventListener(...)</code> 那几行删掉， 改成在
+            <code>list2</code> 上绑<b>一个</b>监听，用
+            <code>e.target.closest("li")</code> 找到要删的项
+          </li>
+          <li>
+            <b>验证效果</b>：先加三项，删中间一项；再加一项，删掉新加的。
+            <b>要求：代码里只有一个 <code>addEventListener</code> 负责删除</b>，
+            而不是每建一项就绑一次
+          </li>
+        </ol>
+
+        <div class="note">
+          <b>第 7 题的验收标准</b>：删除功能正常 + 代码里删除相关的
+          <code>addEventListener</code> 只有一处。
+          <b>"能删"不算过，"只绑一次还能删"才算过。</b>
+        </div>
+
+        <h3>挑战（可选）</h3>
+
+        <ol start="8">
+          <li>
+            在委托的监听里加一个功能：点 li 的文字部分时给这一项加
+            <code>done</code> 类（划掉）， 点 × 时删除。两种情况走同一个监听，用
+            <code>e.target.tagName</code> 区分。
+            <b>这是明天待办清单的核心逻辑</b>
+          </li>
+        </ol>
+      </section>
+
+      <section id="next">
+        <h2>十二、明天</h2>
+
+        <p>
+          表单校验：<code>required</code>、<code>type="email"</code>、<code>validity</code>、
+          <code>setCustomValidity</code>、以及为什么校验不能只靠 HTML。
+          <b
+            >今天学的 <code>submit</code> +
+            <code>preventDefault</code> 是明天的基础。</b
+          >
+        </p>
+      </section>
+    </main>
+
+    <footer
+      style="
+        border-top: 1px solid var(--c-border);
+        padding-top: 16px;
+        margin-top: 40px;
+      "
+    >
+      <p class="hint">第 28 天 · 2026-11-25</p>
+    </footer>
+  </body>
+</html>

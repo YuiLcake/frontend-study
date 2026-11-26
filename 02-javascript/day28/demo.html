@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>事件冒泡与委托 · 可操作演示</title>
+    <style>
+      :root {
+        --c-text: #1f2328;
+        --c-muted: #59636e;
+        --c-border: #d1d9e0;
+        --c-surface: #f6f8fa;
+        --c-accent: #0969da;
+        --c-danger: #d1242f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+        color: var(--c-text);
+        line-height: 1.7;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 34px 0 10px;
+        padding: 6px 10px;
+        background: #0969da;
+        color: #fff;
+        border-radius: 6px;
+        display: inline-block;
+      }
+      h2 small {
+        font-weight: 400;
+        opacity: 0.8;
+      }
+      .log {
+        background: #0d1117;
+        color: #7ee787;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-family: Consolas, monospace;
+        font-size: 12.5px;
+        white-space: pre-wrap;
+        min-height: 46px;
+        margin-top: 10px;
+      }
+      .log:empty::before {
+        content: "（这里会显示日志）";
+        color: #6e7681;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 7px 14px;
+        cursor: pointer;
+        border: 1px solid var(--c-border);
+        border-radius: 6px;
+        background: var(--c-surface);
+      }
+      button:hover {
+        border-color: var(--c-accent);
+      }
+      input {
+        font: inherit;
+        font-size: 14px;
+        padding: 7px 10px;
+        border: 1px solid var(--c-border);
+        border-radius: 6px;
+        width: 200px;
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--c-muted);
+        margin: 6px 0;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      ul.todo {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0;
+      }
+      ul.todo li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--c-border);
+        border-radius: 6px;
+        margin-bottom: 8px;
+        background: var(--c-surface);
+        cursor: pointer;
+      }
+      ul.todo li.done span {
+        text-decoration: line-through;
+        color: var(--c-muted);
+      }
+      ul.todo li .del {
+        margin-left: auto;
+      }
+      /* 嵌套演示用的框 */
+      .nest {
+        border: 2px solid;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      #L1 {
+        border-color: #0969da;
+      }
+      #L2 {
+        border-color: #1a7f37;
+        margin-top: 8px;
+      }
+      #L3 {
+        border-color: #d1242f;
+        margin-top: 8px;
+      }
+      #L4 {
+        display: block;
+        margin-top: 8px;
+      }
+      #C1 {
+        border-color: #0969da;
+      }
+      #C2 {
+        border-color: #1a7f37;
+        margin-top: 8px;
+      }
+      #C3 {
+        border-color: #d1242f;
+        margin-top: 8px;
+      }
+      #C4 {
+        display: block;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>事件冒泡与委托 · 可操作演示</h1>
+    <p class="hint">
+      8 个演示，对应课件里的小节。建议从第 1 个按顺序玩下去，每块都有日志。
+    </p>
+
+    <!-- ================= 1. 冒泡 ================= -->
+    <h2>1. 冒泡：点一下，四层都收到</h2>
+    <p class="hint">点最里面的按钮，看日志有多少行。</p>
+
+    <div class="nest" id="L1">
+      L1 最外层
+      <div class="nest" id="L2">
+        L2 中间层
+        <div class="nest" id="L3">
+          L3 内层
+          <button id="L4">点我（最里面）</button>
+        </div>
+      </div>
+    </div>
+    <div class="log" id="log1"></div>
+
+    <!-- ================= 2. 捕获 vs 冒泡 ================= -->
+    <h2>2. 捕获 vs 冒泡</h2>
+    <p class="hint">
+      这里给同样的四层又绑了一组
+      <code>{ capture: true }</code> 的监听，点按钮看两组顺序反过来。
+    </p>
+
+    <div class="nest" id="C1">
+      C1 最外层
+      <div class="nest" id="C2">
+        C2 中间层
+        <div class="nest" id="C3">
+          C3 内层
+          <button id="C4">点我看顺序</button>
+        </div>
+      </div>
+    </div>
+    <div class="log" id="log2"></div>
+
+    <!-- ================= 3. target vs currentTarget ================= -->
+    <h2>3. e.target 和 e.currentTarget</h2>
+    <p class="hint">
+      三个按钮，每个里面都有一个子元素。<b>点里面的字</b>，看两者分别指谁。
+    </p>
+
+    <div class="row">
+      <button class="t3"><span>按钮里的 span</span></button>
+      <button class="t3"><b>按钮里的 b</b></button>
+      <button class="t3">没有子元素的按钮</button>
+    </div>
+    <div class="log" id="log3"></div>
+
+    <!-- ================= 4. stopPropagation ================= -->
+    <h2>4. stopPropagation：让事件别往上冒</h2>
+    <p class="hint">
+      外层是一个"卡片"，点了显示"打开详情"；卡片里有个"删除"按钮。
+      点按钮时先看日志，再点卡片空白处对比。
+    </p>
+
+    <div
+      id="card"
+      style="
+        border: 2px solid #d1242f;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+      "
+    >
+      我是卡片（点我会显示"打开详情"）
+      <div style="margin-top: 8px">
+        <button id="delBtn">删除（会阻止冒泡）</button>
+        <button id="delBtn2">删除（不阻止冒泡）</button>
+      </div>
+    </div>
+    <div class="log" id="log4"></div>
+
+    <!-- ================= 5. 事件委托 ================= -->
+    <h2>5. 事件委托：一个监听管全部</h2>
+    <p class="hint">
+      整个列表只绑了<b>一个</b> click 监听。<br />
+      点文字 = 打勾；点 × = 删除；新加的那些项<b>没有单独绑过监听</b>。
+    </p>
+
+    <ul class="todo" id="list5">
+      <li data-id="1">
+        <span>买菜</span><button class="del" type="button">×</button>
+      </li>
+      <li data-id="2">
+        <span>写作业</span><button class="del" type="button">×</button>
+      </li>
+      <li data-id="3">
+        <span>看书</span><button class="del" type="button">×</button>
+      </li>
+    </ul>
+    <div class="row">
+      <input id="inp5" type="text" placeholder="新的一项" />
+      <button id="add5">添加（不绑监听）</button>
+    </div>
+    <div class="log" id="log5"></div>
+
+    <!-- ================= 6. closest / matches ================= -->
+    <h2>6. closest 和 matches 查询器</h2>
+    <p class="hint">
+      点下面这个框里任何位置，实时显示 <code>e.target</code> 是谁、<code
+        >closest</code
+      >
+      找到什么。
+    </p>
+
+    <div
+      id="box6"
+      style="border: 1px dashed #888; padding: 12px; border-radius: 8px"
+    >
+      <p>一段文字 <b>加粗的</b> <span>span 里的</span></p>
+      <ul style="padding-left: 20px">
+        <li data-id="a">列表项 A <button type="button">按钮</button></li>
+        <li data-id="b">列表项 B <em>斜体</em></li>
+      </ul>
+    </div>
+    <div class="log" id="log6"></div>
+
+    <!-- ================= 7. once ================= -->
+    <h2>7. once：只生效一次</h2>
+    <p class="hint">点三次，只有第一次有日志。</p>
+
+    <div class="row">
+      <button id="once1">带 once 的按钮</button>
+      <button id="once2">不带 once 的按钮</button>
+    </div>
+    <div class="log" id="log7"></div>
+
+    <!-- ================= 8. e.key ================= -->
+    <h2>8. 键盘事件：e.key</h2>
+    <p class="hint">在输入框里按各种键（试试回车、Esc、空格），不要按 F12。</p>
+
+    <div class="row">
+      <input id="inp8" type="text" placeholder="在这里按键" />
+    </div>
+    <div class="log" id="log8"></div>
+
+    <script>
+      // 小工具：往指定日志框追加一行
+      function logTo(id, text) {
+        const el = document.getElementById(id);
+        el.textContent += (el.textContent ? "\n" : "") + text;
+      }
+      function clearLog(id) {
+        document.getElementById(id).textContent = "";
+      }
+
+      /* ================= 1. 冒泡 ================= */
+      ["L1", "L2", "L3", "L4"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function (e) {
+          logTo(
+            "log1",
+            "监听在 " +
+              e.currentTarget.id +
+              "  →  e.target=" +
+              e.target.id +
+              "   e.currentTarget=" +
+              e.currentTarget.id +
+              "   相同=" +
+              (e.target === e.currentTarget),
+          );
+        });
+      }); //因为冒泡，这个在L4的click会触发所有祖先元素的click
+
+      /* ================= 2. 捕获 vs 冒泡 ================= */
+      ["C1", "C2", "C3", "C4"].forEach(function (id) {
+        const el = document.getElementById(id);
+        el.addEventListener(
+          "click",
+          function () {
+            logTo("log2", "[捕获] " + id);
+          },
+          { capture: true },
+        );
+        el.addEventListener("click", function () {
+          logTo("log2", "[冒泡] " + id);
+        });
+      });
+      document.getElementById("C1").addEventListener("click", function () {
+        // 一轮结束后清空，方便下次重新看
+        setTimeout(function () {
+          clearLog("log2");
+        }, 1200);
+      });
+
+      /* ================= 3. target vs currentTarget ================= */
+      document.querySelectorAll(".t3").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          clearLog("log3");
+          logTo(
+            "log3",
+            "e.target.tagName        = " +
+              e.target.tagName +
+              "\n" +
+              "e.target.textContent    = " +
+              JSON.stringify(e.target.textContent) +
+              "\n" +
+              "e.currentTarget.tagName = " +
+              e.currentTarget.tagName +
+              "\n" +
+              "e.currentTarget.textContent = " +
+              JSON.stringify(e.currentTarget.textContent) +
+              "\n" +
+              "两者相同吗 = " +
+              (e.target === e.currentTarget),
+          );
+        });
+      });
+
+      /* ================= 4. stopPropagation ================= */
+      document.getElementById("card").addEventListener("click", function (e) {
+        logTo(
+          "log4",
+          "卡片收到点击（e.target 是 " + e.target.tagName + "）→ 打开详情",
+        );
+      });
+      document.getElementById("delBtn").addEventListener("click", function (e) {
+        e.stopPropagation();
+        logTo("log4", "【阻止冒泡】删除按钮被点，卡片不会收到");
+      });
+      document
+        .getElementById("delBtn2")
+        .addEventListener("click", function (e) {
+          logTo("log4", "【不阻止】删除按钮被点，接下来卡片也会收到");
+        });
+
+      /* ================= 5. 事件委托 ================= */
+      const list5 = document.getElementById("list5");
+      let nextId = 4;
+
+      // 整个列表只有这一个监听
+      list5.addEventListener("click", function (e) {
+        const li = e.target.closest("li");
+        if (!li) {
+          logTo("log5", "点到列表空白处，closest 返回 null，忽略");
+          return;
+        }
+
+        logTo(
+          "log5",
+          "e.target = " +
+            e.target.tagName +
+            "  |  closest(li) → data-id = " +
+            li.dataset.id,
+        );
+
+        if (e.target.tagName === "BUTTON") {
+          logTo("log5", "  → 点的是 × ，删掉这一项");
+          li.remove();
+        } else {
+          li.classList.toggle("done");
+          logTo(
+            "log5",
+            "  → 点的是文字，切换 done 类：" +
+              (li.classList.contains("done") ? "已划掉" : "恢复"),
+          );
+        }
+      });
+
+      document.getElementById("add5").addEventListener("click", function () {
+        const text = document.getElementById("inp5").value.trim();
+        if (text === "") {
+          logTo("log5", "输入是空的，不加");
+          return;
+        }
+
+        const li = document.createElement("li");
+        li.dataset.id = String(nextId++);
+
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        const del = document.createElement("button");
+        del.className = "del";
+        del.type = "button";
+        del.textContent = "×";
+
+        li.appendChild(span);
+        li.appendChild(del);
+        list5.appendChild(li);
+
+        logTo("log5", "新加一项（没有为它绑监听），data-id = " + li.dataset.id);
+        document.getElementById("inp5").value = "";
+        document.getElementById("inp5").focus();
+      });
+
+      /* ================= 6. closest / matches ================= */
+      document.getElementById("box6").addEventListener("click", function (e) {
+        const t = e.target;
+        const li = t.closest("li");
+        clearLog("log6");
+        logTo(
+          "log6",
+          "e.target          = " +
+            t.tagName +
+            " " +
+            JSON.stringify(t.textContent.slice(0, 12)) +
+            "\n" +
+            "matches('button') = " +
+            t.matches("button") +
+            "\n" +
+            "closest('li')     = " +
+            (li ? "找到 data-id=" + li.dataset.id : "null（没找到 li 祖先）") +
+            "\n" +
+            "closest('ul')     = " +
+            (t.closest("ul") ? "找到了 ul" : "null"),
+        );
+      });
+
+      /* ================= 7. once ================= */
+      let c1 = 0,
+        c2 = 0;
+      document.getElementById("once1").addEventListener(
+        "click",
+        function () {
+          c1++;
+          logTo("log7", "once 按钮：第 " + c1 + " 次（只会出现这一次）");
+        },
+        { once: true }, //删除后能发现：多次点击带once的按钮的时候会出现不止一次的值
+      );
+
+      document.getElementById("once2").addEventListener("click", function () {
+        c2++;
+        logTo("log7", "普通按钮：第 " + c2 + " 次");
+      });
+
+      /* ================= 8. e.key ================= */
+      document.getElementById("inp8").addEventListener("keydown", function (e) {
+        logTo("log8", "keydown → e.key = " + JSON.stringify(e.key));
+        if (e.key === "Enter") {
+          logTo("log8", "  检测到回车！这里通常写提交逻辑");
+        }
+      });
+
+      console.log("8 个演示已就绪。每个演示的日志会显示在各自的黑框里。");
+    </script>
+  </body>
+</html>

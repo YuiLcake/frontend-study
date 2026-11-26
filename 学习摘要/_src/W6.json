@@ -1,0 +1,382 @@
+{
+  "title": "W6 学习摘要",
+  "blocks": [
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "text": "第 27 天 · 2026-11-25",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "text": "一、今天的错误与疑问",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "错误 / 疑问",
+        "发生了什么",
+        "以后怎么办"
+      ],
+      "rows": [
+        [
+          "三个 li 用了同一个 id，三个按钮也是",
+          "HTML 里写了三个 id=\"cardLi\" 和三个 id=\"btn4\"。document.querySelector(\"#btn4\") 只返回第一个，所以只有第一个 × 绑上了监听，点第 2、3 个完全没反应。",
+          "id 必须全页唯一。要操作「一组同类元素」就用 class，取的时候 querySelectorAll + 遍历；要认「具体是哪一条」用 data-id。"
+        ],
+        [
+          "新建 li 时只写了文字，没建删除按钮",
+          "createItem 里用 textContent 把 li 的内容整个设成输入的文字，之后没有 appendChild 一个 button，于是新加的项没有 ×。",
+          "「初始项」和「新增项」必须走同一个工厂函数。只要两条代码路径，就一定有一条会漏东西。"
+        ],
+        [
+          "用 if (newLi != null) 判断能不能加",
+          "newLi 是刚 createElement 出来的元素，永远不是 null，这个条件永远成立，等于没判断——空输入也会加一项。",
+          "判据要指向「用户输入」而不是「刚造出来的对象」：const text = input.value.trim(); if (text === \"\") return;"
+        ],
+        [
+          "空输入也能加（没做 trim 判断）",
+          "输入框为空或只有空格时点添加，会插入一个内容为空的 li。",
+          "先 trim() 再判断是不是空字符串；trim 同时解决「只打了空格」这种情况。"
+        ],
+        [
+          "classList.add(\"body.dark\") —— 传了选择器",
+          "add() 要的是「类名」，写 \"body.dark\" 会被当成一个名叫 body.dark 的类加进去，class 属性变成 class=\"body.dark\"，CSS 选择器 body.dark 永远匹配不上（那是「body 标签且类名是 dark」）。",
+          "类名就是类名，不带点、不带标签名。\"dark\" 对，\".dark\" 和 \"body.dark\" 都错。"
+        ],
+        [
+          "body 变深了但卡片没跟着变",
+          "body.dark { background; color } 只管 body 自己。子元素各自写了 background，比父元素的规则更具体，不会被覆盖。",
+          "颜色抽成 CSS 变量，深色模式下只改变量的值；子元素全部写 var(--xxx)。变量会继承，普通属性不会。"
+        ],
+        [
+          "text.value —— 把字符串当元素用",
+          "const text = card4.value.trim() 之后写 text.value，字符串没有 value 属性，得到 undefined，页面显示「输入了undefined个字」。",
+          "字符串用 .length 取长度；只有 input / textarea / select 这类表单元素才有 .value。"
+        ],
+        [
+          "btn1.target —— 元素上没有 target",
+          "写了 document.querySelector(\"#r1\").textContent = btn1.target.textContent。btn1 是元素，target 只在「事件对象 e」上。报 TypeError 后整个 script 停止，后面 btn2 和列表全部失效。",
+          "target 只能在事件回调里用（参数 e）。顶层一报错，后面的代码一行都不执行——这是排查「为什么后面都没反应」的第一步。"
+        ],
+        [
+          "拼写错 </butston>",
+          "闭合标签写错，浏览器会容错，但后面的结构可能错位。",
+          "HTML 不报错是常态，改完用浏览器 Elements 面板看一眼实际结构。"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "二、新词与生词",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "英文",
+        "中文",
+        "用大白话说"
+      ],
+      "rows": [
+        [
+          "DOM",
+          "文档对象模型",
+          "浏览器把 HTML 解析成的一棵对象树"
+        ],
+        [
+          "document",
+          "文档对象",
+          "整棵树的入口，所有查询都从它开始"
+        ],
+        [
+          "querySelector",
+          "查第一个",
+          "按 CSS 选择器返回第一个匹配的元素"
+        ],
+        [
+          "querySelectorAll",
+          "查全部",
+          "返回 NodeList（像数组但不是数组）"
+        ],
+        [
+          "NodeList",
+          "节点列表",
+          "有 length 和 forEach，没有 map/filter"
+        ],
+        [
+          "createElement",
+          "创建元素",
+          "在内存里造一个还没插进页面的元素"
+        ],
+        [
+          "appendChild",
+          "追加子元素",
+          "把元素作为最后一个子元素插进父元素"
+        ],
+        [
+          "remove()",
+          "移除",
+          "把元素从页面里删掉"
+        ],
+        [
+          "textContent",
+          "文本内容",
+          "只认文字，标签会被转义"
+        ],
+        [
+          "innerHTML",
+          "内部 HTML",
+          "会把字符串当 HTML 解析，有 XSS 风险"
+        ],
+        [
+          "classList",
+          "类名列表",
+          "带 add/remove/toggle/contains 的对象"
+        ],
+        [
+          "dataset",
+          "数据集",
+          "读 HTML 上的 data-* 自定义属性"
+        ],
+        [
+          "addEventListener",
+          "添加监听",
+          "登记一个回调，事件发生时由浏览器调用"
+        ],
+        [
+          "e.target",
+          "事件目标",
+          "事件最初发生的元素"
+        ],
+        [
+          "preventDefault",
+          "阻止默认行为",
+          "别让浏览器做它本来要做的事"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "三、今天学到的新知识",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "代码写在 HTML 里的 <script> 标签中；放在 </body> 前，因为浏览器从上往下解析，放前面时元素还不存在（Cannot set properties of null）。",
+        "选择器语法和 CSS 完全一样：#id、.class、标签名、.item:nth-child(2)、[data-id=\"3\"] 都能用。",
+        "querySelector 找不到返回 null，直接改属性会 TypeError；querySelectorAll 找不到返回空 NodeList（长度为 0），不会报错。",
+        "NodeList 不是数组：Array.isArray 为 false，有 forEach，没有 map。要转真数组用 [...nodeList] 或 Array.from。",
+        "textContent 与 innerHTML 的实测差异：同一个字符串 \"<b>我是标签</b>\"，textContent 写入后没有 b 标签，innerHTML 写入后 b 标签真的生成、字体变粗（fontWeight 700）。",
+        "XSS 实测：在输入框写 <img src=x onerror=\"window.__xss=1\">，用 innerHTML 插入后 window.__xss 真的变成 1——脚本执行了。",
+        "textContent 与 innerText 的差别：textContent 连 display:none 里的文字也读出来，innerText 只读看得见的；textContent 不加换行，innerText 会把 <br> 变成 \\n。取值统一用 textContent。",
+        "classList 四件套：add / remove / toggle / contains。不要写 className = \"active\"，那会冲掉原有类名且不报错。",
+        "样式属性要驼峰：el.style.fontSize 对，el.style.font-size 是 SyntaxError。而且 el.style 只能读到行内样式，CSS 文件里的规则要 getComputedStyle。",
+        "创建插入四步：createElement → 填内容 → appendChild → （删除时）remove()。",
+        "拼 HTML 字符串 vs createElement 的取舍：字符串快但用户内容会变 HTML；createElement 慢但用 textContent 就安全。内容来自用户或接口一律用后者。",
+        "input 与 change 的区别：input 每敲一个字都触发（实时搜索、字数统计），change 敲完失去焦点才触发（表单校验）。",
+        "e.target 与 e.currentTarget：按钮里没有子元素时两者相等；有子元素时点它，target 是子元素、currentTarget 才是按钮。",
+        "委托里读到的 id 是字符串：li.dataset.id === 3 永远 false，要比数字用 Number()。"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "四、今天的产出",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "02-javascript/day27/index.html 课件：DOM 概念、查询、改内容、属性与类名、创建插入删除、事件监听、六个坑",
+        "02-javascript/day27/step-by-step.html：8 个编号小节的完整可运行文件（找元素 / 找全部 / 改文字 / textContent vs innerHTML / classList / createElement / remove / addEventListener）",
+        "02-javascript/day27/demo.html：可操作演示页（查询、XSS 对比、深色开关、动态列表、实时计数、target 对比）",
+        "02-javascript/practice/index.html：第 1–7 题完成（查询转数组 map、textContent 安全写入、classList toggle + CSS 变量、createItem 动态列表、删除、实时字数、target 对比）",
+        "第 8 题（待办清单骨架）延后到第 28 天用事件委托完成"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "五、明天要做的",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "text": "事件冒泡与事件委托：为什么点一个子元素会惊动整条链上的元素，以及如何用一个监听管住所有子元素。"
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "text": "第 28 天 · 2026-11-26",
+      "level": 2
+    },
+    {
+      "type": "heading",
+      "text": "一、今天的错误与疑问",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "错误 / 疑问",
+        "发生了什么",
+        "以后怎么办"
+      ],
+      "rows": [
+        [
+          "addEventListener 写在 createItem 函数体内",
+          "每调用一次 createItem 就往 list2 上多绑一个监听。3 项时是 3 个监听，toggle 执行 3 次（奇数次，看起来正常）；加到 4 项后变成 4 个监听，toggle 执行 4 次互相抵消，类名永远不变——学员以为「写了没效果」。删除功能则侥幸正常，因为 remove() 对已移除的元素无副作用。",
+          "绑监听的代码必须放在「只执行一次」的位置。函数里只造元素，绑定放在函数外。判断标准：这个 addEventListener 会被执行几次？只要答案不是 1，就有问题。"
+        ],
+        [
+          "加了 done 类但没有对应 CSS",
+          "类名确实加上了（className 变成 \"card3 done\"），但样式表里没有 .done 的规则，页面上看不出任何变化。",
+          "凡是「加了类名却看不到变化」，先查样式表里有没有这个类。类名是钩子，没规则就是死代码。"
+        ],
+        [
+          "误解事件委托的目的",
+          "学员问「如果只是想预防冒泡，用 stopPropagation 不就好了吗」。他把委托理解成「防止冒泡」，而实际上委托是「利用冒泡」——外层故意收下事件，替所有子孙处理。stopPropagation 解决的是「父元素也有用、子元素的点击不该冒上去」，比如卡片可点击打开详情、卡片里的删除按钮不该触发它。",
+          "讲委托时先把方向说清：stopPropagation 是阻止，委托是利用，两者方向相反。再给「逐个绑定 vs 委托」的三条对比：监听数量、新增项要不要重绑、删除后是否残留。"
+        ],
+        [
+          "不知道 if (!liContent) return 的作用",
+          "closest(\"li\") 在点到列表空白处时返回 null（实测 ul 有 padding-left: 40px，点那里 e.target 就是 ul），不判断就会 TypeError: Cannot read properties of null (reading 'remove')。学员不知道 ! 在这里是把 null 变成 true。",
+          "讲 closest 必须同时讲「它可能返回 null」，并给一个能亲手触发 null 的点击位置（列表的 padding 区域）。"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "二、新词与生词",
+      "level": 3
+    },
+    {
+      "type": "table",
+      "header": [
+        "英文",
+        "中文",
+        "用大白话说"
+      ],
+      "rows": [
+        [
+          "event flow",
+          "事件流",
+          "一次点击在元素间传播的整个过程"
+        ],
+        [
+          "capture phase",
+          "捕获阶段",
+          "从最外层往里传到被点元素"
+        ],
+        [
+          "target phase",
+          "目标阶段",
+          "到达被点的那个元素"
+        ],
+        [
+          "bubble phase",
+          "冒泡阶段",
+          "从被点元素往外冒回最外层"
+        ],
+        [
+          "bubbling",
+          "冒泡",
+          "事件像气泡一样往上浮，名字由此而来"
+        ],
+        [
+          "event delegation",
+          "事件委托",
+          "只给父容器绑一个监听，替所有子元素处理"
+        ],
+        [
+          "closest()",
+          "最近匹配祖先",
+          "从自己往上找最近的符合条件的祖先"
+        ],
+        [
+          "matches()",
+          "是否匹配",
+          "判断这个元素本身是否符合选择器"
+        ],
+        [
+          "stopPropagation",
+          "停止传播",
+          "别再把事件往上（下）传了"
+        ],
+        [
+          "preventDefault",
+          "阻止默认行为",
+          "别做浏览器本来要做的事（提交、跳转）"
+        ],
+        [
+          "once",
+          "只一次",
+          "监听触发一次后自动移除"
+        ],
+        [
+          "e.key",
+          "按键名",
+          "键盘事件里表示按了哪个键，如 \"Enter\""
+        ],
+        [
+          "data-id",
+          "数据编号",
+          "在 HTML 上挂自定义编号，JS 用 dataset.id 读，值是字符串"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "三、今天学到的新知识",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "一次点击走三段：捕获（外→内）→ 目标 → 冒泡（内→外）。默认的 addEventListener 工作在冒泡阶段。",
+        "冒泡的实测：给 L1–L4 四层各绑一个 click，只点 L4，四行日志依次出现，顺序 L4 → L3 → L2 → L1。",
+        "打开 { capture: true } 后顺序反过来：捕获 C1→C2→C3→C4，冒泡 C4→C3→C2→C1。同一个点击走了个来回。",
+        "e.target 是事件最初发生的元素，一路冒泡都不变；e.currentTarget 是当前执行代码的那个元素，每层都不同。",
+        "按钮里没有子元素时两者相等；一旦按钮里有 <b> 或 <span>，点它时 e.target 是那个子元素，e.currentTarget 才是按钮。写 e.target.remove() 会只删掉图标。",
+        "stopPropagation 实测：在 A2 上调用后，A1 的冒泡监听不再触发。",
+        "preventDefault 与 stopPropagation 不是一回事：前者拦浏览器默认动作，后者拦事件传播。",
+        "事件委托：ul 绑一个监听，e.target.closest(\"li\") 归到具体项，再用 e.target.tagName 区分点的是文字还是按钮。",
+        "委托的价值实测：动态新增的第 4 项没有单独绑过监听，点它的 × 照样能删。",
+        "closest 找不到时返回 null（点到列表 padding 区域就会发生），所以必须 if (!li) return。",
+        "dataset 的值一定是字符串：li.dataset.id === 3 永远 false，要比数字用 Number(li.dataset.id)。",
+        "{ once: true } 实测点三次只有第一次有输出。",
+        "e.key 实测：按 a 得 \"a\"，回车得 \"Enter\"，Esc 得 \"Escape\"。注意大小写，\"enter\" 不匹配。",
+        "form 里的 <button> 默认 type=\"submit\"，点了会提交并刷新页面；实测 type=\"button\" 不触发 submit，默认按钮触发。",
+        "toggle 是「有就删、没有就加」，执行偶数次等于什么都没做——这是排查今天那个 bug 的关键线索。"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "四、今天的产出",
+      "level": 3
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "02-javascript/day28/index.html 课件：事件流三阶段、冒泡实测、target 对比、stopPropagation、事件委托、closest/matches、once、e.key、form 按钮类型、五个坑",
+        "02-javascript/day28/demo.html：8 个可操作演示，逐个真实点击验证通过",
+        "02-javascript/practice/index.html：待办清单改为事件委托实现——createItem 只负责造元素，list2 上绑唯一一个监听，点文字划掉、点 × 删除，加 data-id，补 .done 的 CSS",
+        "同时完成了第 27 天第 8 题（待办清单骨架）"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "五、明天要做的",
+      "level": 3
+    },
+    {
+      "type": "paragraph",
+      "text": "表单校验：required、type=\"email\"、validity 对象、setCustomValidity、submit + preventDefault，以及为什么前端校验不能替代后端校验。"
+    }
+  ]
+}
