@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>day29</title>
+    <style>
+      #email-error,
+      #passwd1-error,
+      #passwd2-error,
+      #tel-error {
+        color: #c0392b;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="newForm" novalidate>
+      <label
+        >邮箱
+        <input type="email" name="email" required />
+        <div id="email-error"></div>
+      </label>
+      <label
+        >密码
+        <input
+          type="password"
+          name="passwd1"
+          id="pwd1"
+          required
+          minlength="6"
+        />
+        <div id="passwd1-error"></div>
+      </label>
+      <label
+        >确认密码
+        <input type="password" name="passwd2" id="pwd2" required />
+        <div id="passwd2-error"></div>
+      </label>
+      <label
+        >电话号码
+        <input
+          type="text"
+          name="tel"
+          required
+          pattern="1[3-9]\d{9}"
+          minlength="11"
+          maxlength="11"
+        />
+        <div id="tel-error"></div>
+      </label>
+      <button id="btn" type="submit">提交</button>
+      <div>
+        <input type="text" id="username" placeholder="输入你的名字吧" />
+        <button type="button" id="btnUserName">点我保存</button>
+        <button type="button" id="deletebtnUserName">点我删除</button>
+      </div>
+    </form>
+  </body>
+  <script>
+    //每一个input的name属性和对应的错误提示
+    const MESSAGE = {
+      email: {
+        empty: "邮箱不能为空",
+        short: "邮箱太短了",
+        bad: "邮箱格式不正确,缺少@",
+      },
+      passwd1: {
+        empty: "密码不能为空",
+        short: "密码至少 6 位",
+        bad: "密码至少 6 位",
+      },
+      passwd2: {
+        short: "密码至少 6 位",
+        empty: "密码不能为空",
+
+        bad: "密码至少 6 位",
+      },
+      tel: {
+        empty: "电话不能为空",
+        short: "电话应为 11 位",
+        bad: "这不是合格的手机号（应以 1 开头，第二位 3~9）",
+      },
+    };
+
+    //用于单独判断passwd2是否与passwd1一致
+    const CUSTOM = {
+      passwd2: function (el) {
+        const p1 = el.form.elements["passwd1"]; // 找到另一个密码框
+        if (p1.value === "") return ""; // 前面还没填，先不报"不一致"
+        return el.value === p1.value ? "" : "两次输入的密码不一致";
+      },
+    };
+
+    const form = document.querySelector("#newForm");
+
+    //一个用于检查input的函数，并返回错误提示
+    function checkField(el) {
+      const formContent = el.value.trim();
+      const message = MESSAGE[el.name];
+      const custom = CUSTOM[el.name];
+      let customMsg = "";
+      if (custom) {
+        customMsg = custom(el);
+      }
+      el.setCustomValidity(customMsg);
+      if (el.validity.valueMissing) return message.empty;
+      if (el.validity.customError) return el.validationMessage;
+      if (el.validity.tooShort)
+        return message.short + "，现在是 " + formContent.length + " 位";
+      if (!el.validity.valid) return message.bad;
+      return "";
+    }
+
+    //输出错误提示到div中
+    function showError(el, msg) {
+      const divError = document.querySelector("#" + el.name + "-error");
+      divError.textContent = msg;
+    }
+
+    const inputs = form.querySelectorAll("input");
+
+    // 失去焦点时检查
+    inputs.forEach(function (el) {
+      el.addEventListener("blur", function () {
+        showError(el, checkField(el));
+      });
+    });
+
+    //输入时检查
+    inputs.forEach(function (el) {
+      el.addEventListener("input", function () {
+        if (checkField(el) === "") {
+          showError(el, "");
+        }
+      });
+    });
+
+    //在提交时检查所有input
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      let badCount = 0;
+      inputs.forEach(function (el) {
+        const msg = checkField(el);
+        showError(el, msg);
+        if (msg) badCount++;
+      });
+      if (badCount != 0) {
+        console.log("有" + badCount + "处不合格");
+        return;
+      }
+      console.log("全部通过，这里以后要发请求给后端");
+    });
+
+    const btnUserName = document.querySelector("#btnUserName");
+    const deletebtnUserName = document.querySelector("#deletebtnUserName");
+    const username = document.querySelector("#username");
+
+    const saved = localStorage.getItem("username");
+    if (saved !== null) {
+      username.value = saved;
+    }
+    btnUserName.addEventListener("click", function () {
+      const usernameInput = username.value.trim();
+      if (usernameInput === "") {
+        console.log("用户名不能为空");
+        return;
+      }
+      localStorage.setItem("username", usernameInput);
+      console.log("用户名已保存到本地存储:" + usernameInput);
+    });
+
+    deletebtnUserName.addEventListener("click", function () {
+      localStorage.removeItem("username");
+      username.value = "";
+      console.log("用户名已从本地存储中删除");
+    });
+  </script>
+</html>

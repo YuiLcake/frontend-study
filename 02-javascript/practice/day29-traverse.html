@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>遍历表单：三种方式对比</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", sans-serif;
+        max-width: 760px;
+        margin: 34px auto;
+        padding: 0 18px;
+        line-height: 1.8;
+        color: #1c1f24;
+        background: #f6f7f9;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: #5f6772;
+        font-size: 14px;
+        margin: 0 0 22px;
+      }
+      .box {
+        background: #fff;
+        border: 1px solid #e3e7ec;
+        border-radius: 9px;
+        padding: 18px 22px;
+        margin-bottom: 16px;
+      }
+      .box h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      code {
+        background: #f2f4f7;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        color: #b5325c;
+      }
+      pre {
+        background: #101720;
+        color: #dfe6f0;
+        padding: 12px 15px;
+        border-radius: 7px;
+        overflow-x: auto;
+        font-family: Consolas, monospace;
+        font-size: 12.8px;
+        line-height: 1.7;
+      }
+      pre code {
+        background: none;
+        color: inherit;
+        padding: 0;
+      }
+
+      form.demo {
+        background: #fafbfc;
+        border: 1px dashed #ccd2da;
+        border-radius: 7px;
+        padding: 14px 16px;
+        margin: 12px 0;
+      }
+      form.demo label {
+        display: block;
+        margin: 7px 0;
+        font-size: 14px;
+      }
+      form.demo input {
+        padding: 6px 9px;
+        font-size: 14px;
+        border: 1px solid #ccd2da;
+        border-radius: 5px;
+        width: 220px;
+      }
+      form.demo button {
+        padding: 6px 14px;
+        font-size: 14px;
+        cursor: pointer;
+        border-radius: 5px;
+        border: 1px solid #ccd2da;
+        background: #fff;
+      }
+
+      button.act {
+        padding: 6px 14px;
+        font-size: 13.5px;
+        cursor: pointer;
+        border-radius: 5px;
+        border: 1px solid #ccd2da;
+        background: #fff;
+        margin: 4px 6px 4px 0;
+        font-family: inherit;
+      }
+      button.act:hover {
+        background: #f2f4f7;
+      }
+      button.act.pri {
+        background: #1f6feb;
+        color: #fff;
+        border-color: #1f6feb;
+      }
+
+      .out {
+        background: #0f1a14;
+        color: #b9f0cb;
+        border-radius: 7px;
+        padding: 11px 14px;
+        font-family: Consolas, monospace;
+        font-size: 12.8px;
+        white-space: pre-wrap;
+        min-height: 40px;
+        margin-top: 10px;
+        line-height: 1.7;
+      }
+      .out:empty::before {
+        content: "（点上面的按钮）";
+        color: #5b6b7d;
+      }
+      .note {
+        background: #eef5ff;
+        border-left: 4px solid #1f6feb;
+        padding: 10px 14px;
+        border-radius: 0 6px 6px 0;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      .warn {
+        background: #fff6e5;
+        border-left: 4px solid #d99b00;
+        padding: 10px 14px;
+        border-radius: 0 6px 6px 0;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>遍历表单：三种方式对比</h1>
+    <p class="lead">
+      用一个真实的表单，看清
+      <code>form.elements</code>、<code>querySelectorAll</code>、<code
+        >FormData</code
+      >
+      各拿到什么。
+    </p>
+
+    <h2 style="font-size: 16px; margin: 0 0 8px">
+      下面这个表单就是你要遍历的对象
+    </h2>
+    <form class="demo" id="demoForm">
+      <label
+        >邮箱 <input type="email" name="email" id="email" required
+      /></label>
+      <label>密码 <input type="password" name="pwd" id="pwd" required /></label>
+      <label
+        >电话
+        <input type="text" name="tel" id="tel" required pattern="1[3-9]\d{9}"
+      /></label>
+      <button type="submit">提交</button>
+    </form>
+
+    <div class="box">
+      <h2>方式 1：<code>form.elements</code></h2>
+      <p style="font-size: 14px; margin: 0 0 8px">
+        表单专用的集合。它把表单里所有<b>带 name 的控件</b
+        >都算进来，<b>连提交按钮也算</b>。
+      </p>
+      <button class="act pri" onclick="demo1()">运行 form.elements</button>
+      <div class="out" id="out1"></div>
+      <div class="warn">
+        <b>它没有 forEach</b>，但有
+        <code>length</code> 和下标，而且能用展开运算符 <code>[...]</code> 或
+        <code>Array.from()</code> 转成真数组。<br />
+        所以它是"<b>像数组但不是数组</b>"。
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>方式 2：<code>form.querySelectorAll("input")</code></h2>
+      <p style="font-size: 14px; margin: 0 0 8px">
+        用 CSS 选择器拿。写 <code>"input"</code> 就只要输入框，<b>不含按钮</b>。
+      </p>
+      <button class="act pri" onclick="demo2()">运行 querySelectorAll</button>
+      <div class="out" id="out2"></div>
+      <div class="note">
+        <b>它有 forEach，但没有 map / filter</b>。返回的是
+        <code>NodeList</code>——和第 27 天学的
+        <code>querySelectorAll</code> 是同一个东西。
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>方式 3：<code>new FormData(form)</code></h2>
+      <p style="font-size: 14px; margin: 0 0 8px">
+        拿的是"<b>名字 → 值</b>"的键值对，<b>拿不到元素本身</b>。
+      </p>
+      <button class="act pri" onclick="demo3()">运行 FormData</button>
+      <div class="out" id="out3"></div>
+      <div class="warn">
+        <b>为什么它不能用来校验</b>：校验需要元素本身（要读
+        <code>el.validity</code>、要改
+        <code>el.classList</code>、要把错误写进对应的 div）。<code
+          >FormData</code
+        >
+        只给字符串值，拿不到元素。<br />
+        <b>它的用途</b>：提交时一次性收集所有值发给后端，或者上传文件。
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>关键：怎么让每个框找到"自己的"错误容器</h2>
+      <p style="font-size: 14px; margin: 0 0 8px">
+        遍历到 <code>email</code> 时，错误要显示在 email 下面，不能都堆到同一个
+        div。
+      </p>
+      <pre><code>// 约定 1：input 的 name 对应 div 的 id
+&lt;input name="email"&gt;          →  &lt;div id="email-error"&gt;&lt;/div&gt;
+&lt;input name="pwd"&gt;            →  &lt;div id="pwd-error"&gt;&lt;/div&gt;
+
+// 遍历时用 name 拼出 id
+const box = document.getElementById(el.name + "-error");
+box.textContent = "邮箱不能为空";</code></pre>
+      <button class="act pri" onclick="demo4()">
+        运行：给三个框各写一条错误
+      </button>
+      <div class="out" id="out4"></div>
+    </div>
+
+    <h2 style="font-size: 16px; margin: 22px 0 8px">
+      把三个框的规则写成一张表，遍历时查表
+    </h2>
+    <pre><code>const RULES = {
+  email: { empty: "邮箱不能为空", bad: "邮箱格式不正确", test: v =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+  pwd:   { empty: "密码不能为空", bad: "密码至少 6 位",   test: v =&gt; v.length &gt;= 6 },
+  tel:   { empty: "电话不能为空", bad: "电话应为 11 位",  test: v =&gt; /^1[3-9]\d{9}$/.test(v) }
+};
+
+// 遍历一次，三个框全部查完，一条错误都不漏
+let badCount = 0;
+form.querySelectorAll("input").forEach(function (el) {
+  const rule = RULES[el.name];        // 按 name 取到自己的规则
+  const v = el.value.trim();
+  let msg = "";
+
+  if (v === "") msg = rule.empty;     // 空 → 说"不能为空"
+  else if (!rule.test(v)) msg = rule.bad;   // 不空但格式错 → 说"格式不对"
+
+  document.getElementById(el.name + "-error").textContent = msg;
+  if (msg) badCount++;                // 只计数，不 return！
+});
+if (badCount &gt; 0) return;            // 全部查完了才决定要不要拦</code></pre>
+
+    <div class="note">
+      <b>为什么不能在每个框里 <code>return</code></b
+      ><br />
+      <code>return</code> 会<b>立刻结束整个函数</b>。你在邮箱那里一
+      <code>return</code
+      >，密码和电话的代码就永远不执行了——这就是"一次只报一个错"的根本原因。<br />
+      正确做法：<b>先把三个全查完，用计数器记下有几个错，最后统一判断。</b>
+    </div>
+
+    <script>
+      function log(id, lines) {
+        const box = document.getElementById(id);
+        box.textContent = lines.join("\n");
+      }
+
+      function demo1() {
+        const form = document.getElementById("demoForm");
+        const els = form.elements;
+        const lines = [];
+        lines.push("类型: " + Object.prototype.toString.call(els));
+        lines.push("长度: " + els.length + "   ← 注意是 4，按钮也算进来了");
+        lines.push("");
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          lines.push(
+            "  [" +
+              i +
+              "] " +
+              el.tagName +
+              "  name=" +
+              (el.name || "(无)") +
+              "  valueMissing=" +
+              (el.validity ? el.validity.valueMissing : "—"),
+          );
+        }
+        lines.push("");
+        lines.push(
+          "typeof els.forEach  → " + typeof els.forEach + "   （没有 forEach）",
+        );
+        lines.push(
+          "typeof els.map      → " + typeof els.map + "       （也没有 map）",
+        );
+        lines.push(
+          "[...els].length     → " +
+            [...els].length +
+            "   （展开成真数组，可以用数组方法了）",
+        );
+        log("out1", lines);
+      }
+
+      function demo2() {
+        const form = document.getElementById("demoForm");
+        const inputs = form.querySelectorAll("input");
+        const lines = [];
+        lines.push("类型: " + Object.prototype.toString.call(inputs));
+        lines.push("长度: " + inputs.length + "   ← 只有 3，不含按钮");
+        lines.push("");
+        inputs.forEach(function (el, i) {
+          lines.push(
+            "  [" +
+              i +
+              "] " +
+              el.name +
+              "  valueMissing=" +
+              el.validity.valueMissing,
+          );
+        });
+        lines.push("");
+        lines.push(
+          "typeof inputs.forEach → " + typeof inputs.forEach + "   （有）",
+        );
+        lines.push(
+          "typeof inputs.map     → " + typeof inputs.map + "       （没有）",
+        );
+        log("out2", lines);
+      }
+
+      function demo3() {
+        const form = document.getElementById("demoForm");
+        const fd = new FormData(form);
+        const lines = [];
+        lines.push("new FormData(form) 得到的是键值对，不是元素：");
+        lines.push("");
+        for (const pair of fd.entries()) {
+          lines.push(
+            '  "' +
+              pair[0] +
+              '"  →  "' +
+              pair[1] +
+              '"   (类型 ' +
+              typeof pair[1] +
+              ")",
+          );
+        }
+        lines.push("");
+        lines.push(
+          "拿不到元素 → 读不到 validity、改不了 classList → 不能用来校验",
+        );
+        log("out3", lines);
+      }
+
+      function demo4() {
+        const form = document.getElementById("demoForm");
+        const inputs = form.querySelectorAll("input");
+        const lines = [];
+
+        inputs.forEach(function (el) {
+          // 用 name 拼出对应的错误容器 id
+          let box = document.getElementById(el.name + "-error");
+          if (!box) {
+            box = document.createElement("div");
+            box.id = el.name + "-error";
+            box.style.color = "#c0392b";
+            box.style.fontSize = "13px";
+            el.parentNode.appendChild(box);
+          }
+          const v = el.value.trim();
+          let msg = "";
+          if (v === "") msg = el.name + "：不能为空";
+          box.textContent = msg;
+          lines.push(
+            "处理 " +
+              el.name +
+              " → 写入 #" +
+              el.name +
+              "-error：" +
+              (msg || "(已通过，清空)"),
+          );
+        });
+
+        log("out4", lines);
+      }
+
+      // 表单别真的提交
+      document
+        .getElementById("demoForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+        });
+    </script>
+  </body>
+</html>

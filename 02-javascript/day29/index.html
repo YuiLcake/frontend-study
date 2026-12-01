@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 29 天 · 表单校验与 localStorage</title>
+<style>
+  :root {
+    --page-bg: #f6f7f9;
+    --panel-bg: #ffffff;
+    --inner-bg: #f2f4f7;
+    --code-bg: #1e2430;
+    --text: #1c1f24;
+    --muted: #5f6772;
+    --line: #e3e7ec;
+    --accent: #1f6feb;
+    --green: #1a7f4b;
+    --red: #c0392b;
+    --amber: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px;
+    background: var(--page-bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 15.5px; line-height: 1.85;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.04);
+  }
+  h2 {
+    font-size: 20px; margin: 0 0 14px; padding-bottom: 9px;
+    border-bottom: 2px solid var(--line);
+  }
+  h2 .num {
+    display: inline-block; min-width: 30px; height: 30px; line-height: 30px;
+    text-align: center; background: var(--accent); color: #fff;
+    border-radius: 7px; font-size: 15px; margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: #111; }
+  h3:first-of-type { margin-top: 6px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 9px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+
+  code {
+    background: var(--inner-bg); padding: 1.5px 6px; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #b5325c;
+  }
+  pre {
+    background: var(--code-bg); color: #dfe6f0; padding: 15px 17px;
+    border-radius: 8px; overflow-x: auto; margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.2px; line-height: 1.72;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c { color: #7d8b9e; }   /* 注释 */
+  .k { color: #ff8072; }   /* 关键字 */
+  .s { color: #9ee493; }   /* 字符串 */
+  .n { color: #ffcc66; }   /* 数字 / 布尔 */
+  .f { color: #7ec8ff; }   /* 函数名 */
+
+  .analogy {
+    background: #eef5ff; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .analogy b { color: var(--accent); }
+  .warn {
+    background: #fff6e5; border-left: 4px solid #d99b00;
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .warn b { color: var(--amber); }
+  .danger {
+    background: #fdeeec; border-left: 4px solid var(--red);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .danger b { color: var(--red); }
+  .out {
+    background: #0f1a14; color: #b9f0cb; border-left: 4px solid var(--green);
+    padding: 11px 15px; border-radius: 0 7px 7px 0; margin: 10px 0;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap;
+    line-height: 1.7;
+  }
+  .out::before {
+    content: "实测输出"; display: block; color: #6f9d80;
+    font-size: 11.5px; letter-spacing: 1px; margin-bottom: 6px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px;
+  }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--inner-bg); font-weight: 700; }
+  td code { font-size: 12.8px; }
+
+  .toc { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 24px; margin-bottom: 22px; }
+  .toc ol { margin: 6px 0; padding-left: 22px; }
+  .toc li { margin: 3px 0; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .tag {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px;
+    border-radius: 20px; margin-left: 8px; vertical-align: middle;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .tag.new { background: #e7f5ec; color: var(--green); }
+  .tag.old { background: #eef1f5; color: var(--muted); }
+  .tag.hot { background: #fdeeec; color: var(--red); }
+
+  .kicker {
+    display: inline-block; background: var(--inner-bg); color: var(--muted);
+    font-size: 12.5px; padding: 2px 10px; border-radius: 5px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>第 29 天 · 表单校验与 localStorage</h1>
+<p class="lead">今天解决两个问题：<b>用户输错了怎么办</b>、<b>刷新页面数据没了怎么办</b>。</p>
+<p class="meta">2026-11-27 · 承接第 27 天 DOM、第 28 天事件 · 配套演示：<code>demo.html</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">为什么表单必须校验</a></li>
+    <li><a href="#s2">第一层：HTML 属性，不写一行 JS 就能校验</a> <span class="tag new">新</span></li>
+    <li><a href="#s3">浏览器默认提示的三个问题</a></li>
+    <li><a href="#s4">拦下提交：form 的 submit + preventDefault</a> <span class="tag new">新</span></li>
+    <li><a href="#s5">精确知道错在哪：validity 对象</a> <span class="tag new">新</span></li>
+    <li><a href="#s6">自定义错误：setCustomValidity 的坑</a> <span class="tag new">新</span></li>
+    <li><a href="#s7">什么时候校验：input / blur / submit</a></li>
+    <li><a href="#s8">三个伪类：:invalid / :valid / :user-invalid</a> <span class="tag new">新</span></li>
+    <li><a href="#s9">前端校验为什么不能替代后端</a> <span class="tag hot">面试题</span></li>
+    <li><a href="#s10">localStorage 是什么</a></li>
+    <li><a href="#s11">localStorage 的四个方法</a> <span class="tag new">新</span></li>
+    <li><a href="#s12">最大的坑：只能存字符串</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s13">存对象：JSON.stringify 与 JSON.parse</a> <span class="tag new">新</span></li>
+    <li><a href="#s14">localStorage vs sessionStorage</a></li>
+    <li><a href="#s15">完整版 Todo：校验 + 存储</a></li>
+    <li><a href="#s16">今天的坑清单</a></li>
+    <li><a href="#s17">练习</a></li>
+  </ol>
+</div>
+
+
+<!-- ========== 1 ========== -->
+<div class="panel" id="s1">
+<h2><span class="num">1</span>为什么表单必须校验</h2>
+
+<p>先说清楚：<b>校验</b>（validation）就是"检查用户填的东西合不合规矩"。名字来自 valid，中文意思是"有效的、合规的"。</p>
+
+<p>用户会填错，不是因为坏，而是因为：</p>
+<ul>
+  <li>手机键盘输邮箱，<code>@</code> 打成 <code>#</code> 很正常</li>
+  <li>密码少打一个字符，自己没发现</li>
+  <li>手机号填了 10 位，以为够了</li>
+  <li>根本没看提示，直接点提交</li>
+</ul>
+
+<p>如果不校验，这些错数据会直接进数据库。等你做毕设的时候就是：</p>
+
+<div class="danger">
+<b>真实后果</b><br>
+报名表里存了一条 <code>email = "abc#"</code>。你永远联系不到这个人，活动当天他没来，你也不知道该找谁。而这条脏数据会一直躺在数据库里。
+</div>
+
+<p>校验分两层，缺一不可：</p>
+
+<table>
+  <tr><th>层</th><th>在哪做</th><th>作用</th><th>能挡住谁</th></tr>
+  <tr>
+    <td><b>前端校验</b></td>
+    <td>浏览器里，JS 或 HTML 属性</td>
+    <td>让用户<b>立刻</b>知道哪里错了，不用等页面刷新</td>
+    <td>挡住打错的普通用户</td>
+  </tr>
+  <tr>
+    <td><b>后端校验</b></td>
+    <td>服务器上，Python / Java</td>
+    <td>保证进数据库的数据一定合规</td>
+    <td>挡住<b>所有人</b>，包括改请求的</td>
+  </tr>
+</table>
+
+<p>今天学的是<b>前端校验</b>。第 9 节会解释为什么它不够，但先把它学好——它占了用户 95% 的体感。</p>
+</div>
+
+
+<!-- ========== 2 ========== -->
+<div class="panel" id="s2">
+<h2><span class="num">2</span>第一层：HTML 属性，不写一行 JS 就能校验</h2>
+
+<p>浏览器内置了一套校验。<b>你只要在标签上写几个属性，浏览器自己就帮你拦。</b></p>
+
+<h3>最常用的 6 个属性</h3>
+
+<table>
+  <tr><th>属性</th><th>加在哪个标签</th><th>作用</th><th>不合规时的报错</th></tr>
+  <tr><td><code>required</code></td><td>任意 input</td><td>必填，不能为空</td><td>"请填写此字段"</td></tr>
+  <tr><td><code>type="email"</code></td><td>input</td><td>必须是邮箱格式（要有 @ 和域名）</td><td>"请在电子邮件地址中包括 @"</td></tr>
+  <tr><td><code>type="number"</code></td><td>input</td><td>只能是数字</td><td>非数字打不进去</td></tr>
+  <tr><td><code>minlength="6"</code></td><td>input / textarea</td><td>最少几个字符</td><td>"请将该文本延长到 6 个字符或更多"</td></tr>
+  <tr><td><code>maxlength="20"</code></td><td>input / textarea</td><td>最多几个字符</td><td>超过就打不进去了</td></tr>
+  <tr><td><code>pattern="正则"</code></td><td>input</td><td>必须匹配某个格式</td><td>"请与所请求的格式保持一致"</td></tr>
+</table>
+
+<h3>完整代码（可以直接跑）</h3>
+
+<pre><code><span class="c">&lt;!-- 保存成 test.html，双击打开 --&gt;</span>
+&lt;form action="#"&gt;
+  &lt;label&gt;
+    邮箱：
+    &lt;input type="email" name="email" required&gt;
+  &lt;/label&gt;
+
+  &lt;label&gt;
+    密码：
+    &lt;input type="password" name="pwd" required minlength="6"&gt;
+  &lt;/label&gt;
+
+  &lt;label&gt;
+    手机号：
+    &lt;input type="text" name="phone" required
+           pattern="1[3-9]\d{9}"&gt;
+  &lt;/label&gt;
+
+  &lt;button type="submit"&gt;提交&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+<p>现在：什么都不填点提交 → 浏览器弹"请填写此字段"。填了 <code>abc</code> 当邮箱 → 弹"请在电子邮件地址中包括 @"。全部填对 → 表单真的提交（页面刷新）。</p>
+
+<div class="analogy">
+<b>类比</b><br>
+HTML 属性校验就像<b>地铁闸机</b>。你刷卡它才开，没刷卡它自动挡着，而且它根本不需要"工作人员"（JS）在旁边盯着——闸机自己就有判断能力。
+</div>
+
+<div class="out">属性不合规 → 浏览器自动阻止提交，并把焦点跳到第一个出错的框
+控制台没有任何 JS 报错（因为根本没跑 JS）</div>
+
+<p>注意第三行那个 <code>pattern="1[3-9]\d{9}"</code>，这是<b>正则表达式</b>（regular expression，一种描述"文字长什么样"的小语言）。读法：</p>
+
+<ul>
+  <li><code>1</code> → 必须以 1 开头</li>
+  <li><code>[3-9]</code> → 第二位是 3 到 9 中的一个</li>
+  <li><code>\d{9}</code> → 后面正好 9 个数字（<code>\d</code> 是 digit，"数字"）</li>
+</ul>
+
+<p>合起来就是"1 开头、第二位 3–9、总共 11 位"。正则你 W9 会专门学，今天只要会抄。</p>
+
+<div class="warn">
+<b>实测发现的细节：<code>minlength</code> 只在"用户真的打字"后才生效</b><br>
+我实测过两种情况：<br>
+· 用 JS 直接赋值 <code>input.value = "123"</code> → <code>tooShort</code> 仍然是 <code>false</code>（不拦）<br>
+· 用键盘真的敲进去 3 个字符 → <code>tooShort</code> 变成 <code>true</code>（拦住了）<br><br>
+<b>原因</b>：浏览器给每个输入框记一个"用户动过没有"的标记（叫 dirty value flag，中文"脏值标记"）。<code>minlength</code> 只对"用户动过"的框生效，因为它是为了提示打字的人，不是为了校验程序塞进来的值。<code>required</code> 和 <code>pattern</code> 不受这个限制。<br><br>
+<b>实际影响</b>：你写页面完全不受影响（用户永远是打字的）。只有你在 Console 里用 JS 赋值测试时会被这个现象迷惑——记住它，能省你一次误判。
+</div>
+</div>
+
+
+<!-- ========== 3 ========== -->
+<div class="panel" id="s3">
+<h2><span class="num">3</span>浏览器默认提示的三个问题</h2>
+
+<p>上面那套能用，但真做项目时不能直接用，因为三个硬伤：</p>
+
+<h3>问题一：样式改不了</h3>
+<p>那个气泡是浏览器画的，不在你的 HTML 里。<b>CSS 碰不到它</b>，颜色、字体、位置全由浏览器决定。Chrome 长一个样，Safari 长另一个样，你的设计稿完全没用。</p>
+
+<h3>问题二：一次只报一个</h3>
+<p>浏览器只会把焦点跳到<b>第一个</b>错的地方，把剩下 9 个错留给你一个个试。用户填 10 个框，要点 10 次才知道全错在哪。</p>
+
+<h3>问题三：提示语是固定的</h3>
+<p>它只会说"请填写此字段"。你想说"姓名不能为空，方便活动当天签到点名"，它说不出来。</p>
+
+<div class="warn">
+<b>所以真项目的做法是</b><br>
+用 HTML 属性做<b>兜底</b>（万一 JS 挂了还能挡一下），但用 <code>novalidate</code> 关掉浏览器默认气泡，自己用 JS 接管提示。
+</div>
+
+<pre><code><span class="c">&lt;!-- 加一个 novalidate，浏览器就不再弹自己的气泡 --&gt;</span>
+&lt;form id="myForm" novalidate&gt;
+  ...
+&lt;/form&gt;</code></pre>
+
+<p><code>novalidate</code> 读作 "no-validate"，意思是"不要自动校验"。<b>注意：它只是关掉自动提示，属性本身还在</b>——<code>element.validity</code> 照样能读到对错。这个区别很重要，第 5 节会用到。</p>
+</div>
+
+
+<!-- ========== 4 ========== -->
+<div class="panel" id="s4">
+<h2><span class="num">4</span>拦下提交：form 的 submit 事件 + preventDefault</h2>
+
+<p>要让 JS 接管，必须监听<b>表单的 <code>submit</code> 事件</b>，而不是按钮的 <code>click</code>。</p>
+
+<div class="analogy">
+<b>为什么不能监听 button 的 click？</b><br>
+因为用户在输入框里按 <b>回车</b> 也能提交表单——<b>这条路不经过 click 事件</b>。你只拦 click，用户按回车就绕过去了。而 <code>submit</code> 事件是"表单要提交"这件事本身，两条路都会触发它。
+</div>
+
+<h3>完整代码</h3>
+
+<pre><code>&lt;form id="myForm" novalidate&gt;
+  &lt;input type="email" name="email" required&gt;
+  &lt;button type="submit"&gt;提交&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  <span class="k">const</span> form = document.<span class="f">querySelector</span>(<span class="s">"#myForm"</span>);
+
+  form.<span class="f">addEventListener</span>(<span class="s">"submit"</span>, <span class="k">function</span> (e) {
+    <span class="c">// 第 1 步：先阻止浏览器的默认行为（提交并刷新页面）</span>
+    e.<span class="f">preventDefault</span>();
+
+    <span class="c">// 第 2 步：检查</span>
+    <span class="k">const</span> email = form.<span class="f">querySelector</span>(<span class="s">'input[name="email"]'</span>);
+    <span class="k">if</span> (email.value.<span class="f">trim</span>() === <span class="s">""</span>) {
+      console.<span class="f">log</span>(<span class="s">"邮箱不能为空"</span>);
+      <span class="k">return</span>;   <span class="c">// 拦住，不再往下走</span>
+    }
+
+    <span class="c">// 第 3 步：全都通过才开始真正提交</span>
+    console.<span class="f">log</span>(<span class="s">"校验通过，可以发请求了"</span>);
+  });
+&lt;/script&gt;</code></pre>
+
+<h3>那 preventDefault 到底是什么</h3>
+
+<p>每个事件对象 <code>e</code> 上都有一个方法叫 <code>preventDefault</code>。它的意思是"<b>不要执行这个事件的默认动作</b>"。</p>
+
+<table>
+  <tr><th>事件</th><th>默认动作是什么</th><th>preventDefault 之后</th></tr>
+  <tr><td>form 的 <code>submit</code></td><td>把数据发给 action 地址，页面刷新</td><td>什么都不发生，页面不动</td></tr>
+  <tr><td>a 标签的 <code>click</code></td><td>跳转到 href</td><td>不跳转</td></tr>
+  <tr><td>input 的 <code>keydown</code></td><td>把字符打进框里</td><td>打不进去（可以做"禁止输入汉字"）</td></tr>
+</table>
+
+<div class="warn">
+<b>顺序很重要</b><br>
+<code>preventDefault()</code> 必须写在函数体<b>最前面</b>。如果你先 <code>return</code> 了再想写，那行永远执行不到，页面就刷新了——你断点调试时会发现 console 里的日志一闪就没了，原因就是页面刷新把控制台清空了。<br>
+（小知识：Chrome 的 Console 有个 "Preserve log" 勾选项能保留刷新前的日志。）
+</div>
+
+<div class="out">不写 preventDefault，点提交 →
+页面刷新，控制台的日志全部消失
+地址栏变成 test.html?</code>（多了一个问号，表单数据拼在地址后面）</div>
+</div>
+
+
+<!-- ========== 5 ========== -->
+<div class="panel" id="s5">
+<h2><span class="num">5</span>精确知道错在哪：validity 对象</h2>
+
+<p>每个表单元素身上都有一个属性叫 <code>validity</code>，中文"有效性"。<b>它是一个对象，里面装着一堆 true/false，告诉你"哪条规则没过"。</b></p>
+
+<div class="analogy">
+<b>类比</b><br>
+<code>validity</code> 像体检报告的<b>分项结果</b>。总报告只有一句"不合格"，但分项里写着"血压偏高 ✓、血糖正常 ✗、心率正常 ✓"。你要的不是那句"不合格"，而是知道哪一项出问题。
+</div>
+
+<h3>validity 里的 8 个属性</h3>
+
+<table>
+  <tr><th>属性</th><th>为 true 说明</th><th>对应哪个 HTML 属性</th></tr>
+  <tr><td><code>valueMissing</code></td><td>要求必填但空着</td><td><code>required</code></td></tr>
+  <tr><td><code>typeMismatch</code></td><td>格式不对</td><td><code>type="email"</code> / <code>url</code></td></tr>
+  <tr><td><code>tooShort</code></td><td>字符太少</td><td><code>minlength</code></td></tr>
+  <tr><td><code>tooLong</code></td><td>字符太多</td><td><code>maxlength</code></td></tr>
+  <tr><td><code>patternMismatch</code></td><td>不符合正则</td><td><code>pattern</code></td></tr>
+  <tr><td><code>rangeUnderflow</code></td><td>小于最小值</td><td><code>min</code></td></tr>
+  <tr><td><code>rangeOverflow</code></td><td>大于最大值</td><td><code>max</code></td></tr>
+  <tr><td><code>valid</code></td><td><b>全部通过</b>（这个是总开关）</td><td>—</td></tr>
+</table>
+
+<h3>完整代码：把错在哪打印出来</h3>
+
+<pre><code>&lt;form id="f2" novalidate&gt;
+  &lt;input type="email" name="email" required&gt;
+  &lt;input type="text" name="phone" required pattern="1[3-9]\d{9}"&gt;
+  &lt;button type="submit"&gt;提交&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  <span class="k">const</span> f2 = document.<span class="f">querySelector</span>(<span class="s">"#f2"</span>);
+
+  f2.<span class="f">addEventListener</span>(<span class="s">"submit"</span>, <span class="k">function</span> (e) {
+    e.<span class="f">preventDefault</span>();
+
+    <span class="c">// form.elements 拿到表单里所有带 name 的控件</span>
+    <span class="k">const</span> inputs = f2.elements;
+
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; inputs.length; i++) {
+      <span class="k">const</span> el = inputs[i];
+      <span class="k">if</span> (el.tagName !== <span class="s">"INPUT"</span>) <span class="k">continue</span>;   <span class="c">// 跳过按钮</span>
+
+      <span class="k">const</span> v = el.validity;
+      <span class="k">if</span> (v.valid) {
+        console.<span class="f">log</span>(el.name, <span class="s">"✅ 通过"</span>);
+      } <span class="k">else</span> {
+        <span class="c">// 把整个 validity 打印出来看</span>
+        console.<span class="f">log</span>(el.name, <span class="s">"❌"</span>, v);
+        <span class="k">if</span> (v.valueMissing) console.<span class="f">log</span>(<span class="s">"  原因：没填"</span>);
+        <span class="k">if</span> (v.typeMismatch) console.<span class="f">log</span>(<span class="s">"  原因：邮箱格式不对"</span>);
+        <span class="k">if</span> (v.patternMismatch) console.<span class="f">log</span>(<span class="s">"  原因：手机号格式不对"</span>);
+      }
+    }
+  });
+&lt;/script&gt;</code></pre>
+
+<div class="out">邮箱空着、手机号填 abc，点提交：
+
+email ❌ ValidityState {valueMissing: true, typeMismatch: false, ...}
+  原因：没填
+phone ❌ ValidityState {valueMissing: false, patternMismatch: true, ...}
+  原因：手机号格式不对</div>
+
+<h3>checkValidity 和 reportValidity 的区别</h3>
+
+<table>
+  <tr><th>方法</th><th>做什么</th><th>什么时候用</th></tr>
+  <tr>
+    <td><code>el.checkValidity()</code></td>
+    <td>检查，返回 true/false，<b>但不显示任何提示</b></td>
+    <td>你自己画提示的时候</td>
+  </tr>
+  <tr>
+    <td><code>el.reportValidity()</code></td>
+    <td>检查，返回 true/false，<b>并且弹出浏览器的默认气泡</b></td>
+    <td>想省事、不在意样式的时候</td>
+  </tr>
+  <tr>
+    <td><code>form.checkValidity()</code></td>
+    <td>把整个表单所有元素都检查一遍</td>
+    <td>提交时一次全查</td>
+  </tr>
+</table>
+
+<pre><code><span class="c">// 一句话拦住整个表单：任何一个不合格就返回 false</span>
+<span class="k">if</span> (!form.<span class="f">checkValidity</span>()) {
+  console.<span class="f">log</span>(<span class="s">"有字段不合格"</span>);
+  <span class="k">return</span>;
+}</code></pre>
+
+<div class="warn">
+<b>注意 checkValidity 不看 novalidate</b><br>
+<code>novalidate</code> 只是让浏览器"提交时不自动拦"，<code>checkValidity()</code> 该返回 false 还是 false。所以这两个能配合：用 novalidate 关掉气泡，用 checkValidity() 自己判断。
+</div>
+</div>
+
+
+<!-- ========== 6 ========== -->
+<div class="panel" id="s6">
+<h2><span class="num">6</span>自定义错误：setCustomValidity 的坑</h2>
+
+<p>有些规则 HTML 属性写不出来，比如：</p>
+<ul>
+  <li>"两次密码必须一样"（要比较两个框）</li>
+  <li>"这个用户名已被注册"（要问服务器）</li>
+  <li>"活动名额已满"（要看数据库）</li>
+</ul>
+
+<p>这种时候用 <code>setCustomValidity(消息)</code>，中文"设置自定义有效性"。</p>
+
+<pre><code><span class="k">const</span> pwd1 = document.<span class="f">querySelector</span>(<span class="s">"#pwd1"</span>);
+<span class="k">const</span> pwd2 = document.<span class="f">querySelector</span>(<span class="s">"#pwd2"</span>);
+
+pwd2.<span class="f">addEventListener</span>(<span class="s">"input"</span>, <span class="k">function</span> () {
+  <span class="k">if</span> (pwd2.value !== pwd1.value) {
+    <span class="c">// 传一句话，这个框就变成"不合格"</span>
+    pwd2.<span class="f">setCustomValidity</span>(<span class="s">"两次输入的密码不一致"</span>);
+  } <span class="k">else</span> {
+    <span class="c">// ⚠️ 合格时必须传空字符串清空！</span>
+    pwd2.<span class="f">setCustomValidity</span>(<span class="s">""</span>);
+  }
+});</code></pre>
+
+<div class="danger">
+<b>最大的坑：设了必须清空</b><br>
+<code>setCustomValidity("...")</code> 一旦设上，这个元素就<b>永远</b>是 <code>validity.customError = true</code>，<b>哪怕用户后来改对了</b>。<br><br>
+正确写法必须成对：不合格时设消息，合格时传 <code>""</code>。<b>忘了传空字符串，用户会陷入"怎么改都提交不了、而且没有提示"的绝境</b>——因为 <code>novalidate</code> 关掉了气泡，你又不显示自己的提示，他就完全不知道为什么。
+</div>
+
+<div class="out">忘了清空的实测现象：
+
+用户输入 "abc" → 设消息 "不一致"
+用户改成一致    → validity.customError 仍然是 true
+点提交          → checkValidity() 返回 false，但页面上什么都没提示
+用户表现        → 疯狂点提交，骂产品是垃圾</div>
+
+<p>此外还有 <code>validity.customError</code> 这个属性，专门表示"是我自己设的错误"：</p>
+
+<pre><code>el.validity.customError   <span class="c">// true 表示用了 setCustomValidity</span></code></pre>
+</div>
+
+
+<!-- ========== 7 ========== -->
+<div class="panel" id="s7">
+<h2><span class="num">7</span>什么时候校验：input / blur / submit</h2>
+
+<p>校验的<b>时机</b>比校验的<b>方法</b>更容易做错。三个事件各有适用场景：</p>
+
+<table>
+  <tr><th>事件</th><th>什么时候触发</th><th>适合校验吗</th><th>为什么</th></tr>
+  <tr>
+    <td><code>input</code></td>
+    <td>每打一个字都触发</td>
+    <td>⚠️ 只适合"提示"<br>不适合"报错"</td>
+    <td>用户刚打第一个字符 <code>a</code>，你说"邮箱格式不正确"——他才打了 1/20，会觉得你在骂他</td>
+  </tr>
+  <tr>
+    <td><code>blur</code></td>
+    <td>元素<b>失去焦点</b>时（点别处、按 Tab）</td>
+    <td>✅ 最合适</td>
+    <td>用户填完了，要去做下一件事，这时候告诉他错了最自然</td>
+  </tr>
+  <tr>
+    <td><code>submit</code></td>
+    <td>点提交 / 按回车</td>
+    <td>✅ 必须做</td>
+    <td>最后一道关，把所有框再过一遍</td>
+  </tr>
+</table>
+
+<div class="analogy">
+<b>焦点（focus）是什么</b><br>
+"焦点"是<b>现在键盘输入会进到哪个框</b>。你点进输入框，它就有了焦点；点别处它就没焦点，这叫<b>失去焦点</b>，英文 blur（模糊、失焦）。<br>
+类比：教室里老师问"这道题谁来答"，举手的那个人就是有焦点的人。老师换人问，原来那个人就 blur 了。
+</div>
+
+<h3>推荐的组合写法</h3>
+
+<pre><code><span class="k">const</span> EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;   <span class="c">// 简单邮箱正则</span>
+
+<span class="k">function</span> <span class="f">showError</span>(el, msg) {
+  <span class="k">const</span> box = document.<span class="f">querySelector</span>(<span class="s">"#"</span> + el.id + <span class="s">"Error"</span>);
+  <span class="k">if</span> (msg) {
+    box.textContent = msg;
+    el.classList.<span class="f">add</span>(<span class="s">"invalid"</span>);      <span class="c">// 加红框</span>
+  } <span class="k">else</span> {
+    box.textContent = <span class="s">""</span>;
+    el.classList.<span class="f">remove</span>(<span class="s">"invalid"</span>);
+  }
+}
+
+<span class="k">const</span> email = document.<span class="f">querySelector</span>(<span class="s">"#email"</span>);
+
+<span class="c">// ① input：只做"通过就取消错误"的轻提示，不主动报错</span>
+email.<span class="f">addEventListener</span>(<span class="s">"input"</span>, <span class="k">function</span> () {
+  <span class="k">if</span> (EMAIL_RULE.<span class="f">test</span>(email.value)) {
+    <span class="f">showError</span>(email, <span class="s">""</span>);   <span class="c">// 改对了就撤掉错误，但改错时先不骂</span>
+  }
+});
+
+<span class="c">// ② blur：用户离开时，才正式报错</span>
+email.<span class="f">addEventListener</span>(<span class="s">"blur"</span>, <span class="k">function</span> () {
+  <span class="k">if</span> (email.value.<span class="f">trim</span>() === <span class="s">""</span>) {
+    <span class="f">showError</span>(email, <span class="s">"邮箱不能为空"</span>);
+  } <span class="k">else if</span> (!EMAIL_RULE.<span class="f">test</span>(email.value)) {
+    <span class="f">showError</span>(email, <span class="s">"邮箱格式不正确，应包含 @ 和域名"</span>);
+  } <span class="k">else</span> {
+    <span class="f">showError</span>(email, <span class="s">""</span>);
+  }
+});
+
+<span class="c">// ③ submit：最后全查一遍</span>
+form.<span class="f">addEventListener</span>(<span class="s">"submit"</span>, <span class="k">function</span> (e) {
+  e.<span class="f">preventDefault</span>();
+  email.<span class="f">dispatchEvent</span>(<span class="k">new</span> <span class="f">Event</span>(<span class="s">"blur"</span>));   <span class="c">// 借 blur 的检查逻辑跑一遍</span>
+  <span class="k">if</span> (document.<span class="f">querySelectorAll</span>(<span class="s">".invalid"</span>).length &gt; <span class="n">0</span>) {
+    console.<span class="f">log</span>(<span class="s">"还有没改好的，先不提交"</span>);
+    <span class="k">return</span>;
+  }
+  console.<span class="f">log</span>(<span class="s">"全部通过"</span>);
+});</code></pre>
+
+<p><code>dispatchEvent(new Event("blur"))</code> 这行是"<b>手动触发一个事件</b>"。意思是"假装这个元素刚失去焦点，请你把它身上 blur 的监听跑一遍"。这样检查逻辑只写一份，三个地方共用。</p>
+</div>
+
+
+<!-- ========== 8 ========== -->
+<div class="panel" id="s8">
+<h2><span class="num">8</span>三个伪类：:invalid / :valid / :user-invalid</h2>
+
+<p>浏览器还给了两个 CSS 伪类，让你用<b>纯 CSS</b> 就能给不合格的框加红边：</p>
+
+<pre><code><span class="c">/* 不合格时 → 红边 */</span>
+input:invalid {
+  border-color: <span class="s">#c0392b</span>;
+}
+
+<span class="c">/* 合格时 → 绿边 */</span>
+input:valid {
+  border-color: <span class="s">#1a7f4b</span>;
+}</code></pre>
+
+<div class="danger">
+<b>坑：页面一打开，所有必填框都是红的</b><br>
+因为一开始所有框都是空的，空 = 不合格 = <code>:invalid</code> 命中。用户还没动过，你就先骂了一顿。
+</div>
+
+<p>这就是 <code>:user-invalid</code> 存在的原因：</p>
+
+<table>
+  <tr><th>伪类</th><th>什么时候命中</th><th>页面刚打开时</th></tr>
+  <tr><td><code>:invalid</code></td><td>只要不合格就命中</td><td>❌ 全部命中（空的算不合格）</td></tr>
+  <tr><td><code>:valid</code></td><td>只要合格就命中</td><td>不命中</td></tr>
+  <tr><td><code>:user-invalid</code></td><td>不合格 <b>并且用户已经动过它</b>（输过、或提交过）</td><td>✅ 不命中</td></tr>
+</table>
+
+<pre><code><span class="c">/* 推荐写法 */</span>
+input:user-invalid {
+  border-color: <span class="s">#c0392b</span>;
+}</code></pre>
+
+<div class="warn">
+<b>兼容性</b><br>
+<code>:user-invalid</code> 是 2023 年之后才进浏览器的（Chrome 119+、Safari 16.5+、Firefox 119+）。现在（2026 年）主流浏览器都支持了，但在很老的设备上会失效——失效的后果只是"红边不显示"，功能不受影响，所以可以放心用。
+</div>
+
+<p>用 JS 加类名（第 7 节那个 <code>classList.add("invalid")</code>）也能达到同样效果，而且完全可控、兼容性更好。<b>两种都行，JS 派更灵活，CSS 派更省代码。</b></p>
+</div>
+
+
+<!-- ========== 9 ========== -->
+<div class="panel" id="s9">
+<h2><span class="num">9</span>前端校验为什么不能替代后端 <span class="tag hot">面试题</span></h2>
+
+<p>这题在面试里出现频率很高，而且你毕设（报名系统）一定会被问到。</p>
+
+<p><b>一句话答案：前端代码跑在用户的电脑上，用户能改；后端代码跑在服务器上，用户碰不到。</b></p>
+
+<h3>怎么绕过前端校验（三种方法，都不用黑客技术）</h3>
+
+<ol>
+  <li><b>禁用 JavaScript</b>：Chrome F12 → 设置 → 关掉 JS。所有 JS 校验立刻消失（HTML 属性校验也跟着失效，因为它们也依赖 JS 引擎）。</li>
+  <li><b>改 HTML</b>：F12 里把 <code>required</code> 删掉，或者把 <code>maxlength="10"</code> 改成 10000。</li>
+  <li><b>直接发请求</b>：根本不开页面，用 Postman 或 curl 直接 POST 数据到你的接口。前端校验<b>一次都没跑过</b>。</li>
+</ol>
+
+<div class="out">第 3 种实测（不打开网页，直接发请求）：
+
+curl -X POST http://你的服务器/api/signup \
+  -d "name=&email=abc&count=99999"
+
+结果：后端收到一条 name 为空、email 无 @、
+      count 超出上限的数据，照样写进了数据库。</div>
+
+<h3>你毕设里会遇到的真实例子</h3>
+
+<table>
+  <tr><th>规则</th><th>前端能做</th><th>必须后端做的原因</th></tr>
+  <tr>
+    <td>每个活动只能报一次</td>
+    <td>按钮变灰</td>
+    <td>用户直接发两个请求，两个都过了前端</td>
+  </tr>
+  <tr>
+    <td>活动限 50 人</td>
+    <td>人数满了不显示报名按钮</td>
+    <td>两个人同时点，前端都显示"还剩 1 个名额"</td>
+  </tr>
+  <tr>
+    <td>只有本班学生能报</td>
+    <td>隐藏按钮</td>
+    <td>请求里改个学号，就报了别的班的活动</td>
+  </tr>
+</table>
+
+<div class="analogy">
+<b>正确的分工</b><br>
+前端校验是<b>门口的服务员</b>——态度好、速度快，但只站着一个人，你从后门进他管不了。<br>
+后端校验是<b>收银台的系统</b>——不管你从哪个门进来，结账时都躲不过。<br>
+<b>两个都要，但真正兜底的是后端。</b>
+</div>
+
+<p>所以你毕设的报名接口，后端必须写成这样（第 15 周会具体实现）：</p>
+
+<pre><code><span class="c"># 伪代码：不是"先查再插"，而是一条语句同时判断</span>
+INSERT INTO signup (activity_id, user_id, created_at)
+VALUES (?, ?, NOW())
+ON DUPLICATE KEY UPDATE created_at = created_at;
+
+<span class="c"># 前提：表上有唯一索引</span>
+UNIQUE KEY uk_activity_user (activity_id, user_id)</code></pre>
+
+<p>这样即使同时发 100 个请求，数据库也只会插进去一条。这就是"<b>数据库层面的约束，比任何校验代码都可靠</b>"。</p>
+</div>
+
+
+<!-- ========== 10 ========== -->
+<div class="panel" id="s10">
+<h2><span class="num">10</span>localStorage 是什么</h2>
+
+<p>现在换第二个问题：<b>刷新页面，你的待办清单全没了。</b></p>
+
+<p>原因很简单——你之前的数据全存在 <b>JS 变量</b>里，而 JS 变量活在<b>内存</b>里。页面一刷新，内存就清空，变量跟着消失。</p>
+
+<div class="analogy">
+<b>类比</b><br>
+JS 变量像<b>桌上的便签纸</b>：下课（刷新）值日生一擦黑板，便签全丢。<br>
+<code>localStorage</code> 像<b>抽屉柜</b>：写进去的东西，关了教室再回来还在。<br>
+它是浏览器给你的一个<b>小仓库</b>，每个网站有自己的抽屉，互相看不见。
+</div>
+
+<h3>它的三个特点</h3>
+
+<table>
+  <tr><th>特点</th><th>具体</th><th>意味着</th></tr>
+  <tr><td>容量约 5MB</td><td>具体看浏览器，一般 5–10MB</td><td>存清单、设置、token 够用；存图片、视频绝对不够</td></tr>
+  <tr><td>永久保存</td><td>关浏览器、重启电脑都在</td><td>除非用户手动清缓存，否则永远不消失</td></tr>
+  <tr><td>同源共享</td><td><code>baidu.com</code> 存的东西，<code>google.com</code> 读不到</td><td>安全隔离，你的页面读不到别的网站的数据</td></tr>
+</table>
+
+<h3>在哪看自己存了什么</h3>
+
+<p>F12 → <b>Application</b>（应用）→ 左侧 <b>Local Storage</b> → 点你的域名。右边就是一个表格，Key / Value 两列。<b>调试时最常用的面板之一。</b></p>
+
+<p>也可以在 Console 里直接敲：</p>
+
+<pre><code>localStorage        <span class="c">// 打印整个仓库，看到所有 Key</span></code></pre>
+</div>
+
+
+<!-- ========== 11 ========== -->
+<div class="panel" id="s11">
+<h2><span class="num">11</span>localStorage 的四个方法</h2>
+
+<p>它只有四个方法，非常好记：</p>
+
+<table>
+  <tr><th>方法</th><th>中文</th><th>作用</th><th>返回值</th></tr>
+  <tr><td><code>setItem(键, 值)</code></td><td>设置项</td><td>存一个键值对。已存在就覆盖</td><td>无</td></tr>
+  <tr><td><code>getItem(键)</code></td><td>获取项</td><td>读出来</td><td>字符串；<b>不存在返回 null</b></td></tr>
+  <tr><td><code>removeItem(键)</code></td><td>移除项</td><td>删掉这一个</td><td>无</td></tr>
+  <tr><td><code>clear()</code></td><td>清空</td><td>删掉这个网站的<b>全部</b>数据</td><td>无</td></tr>
+</table>
+
+<h3>完整代码（可以直接跑）</h3>
+
+<pre><code><span class="c">// ① 存</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"username"</span>, <span class="s">"熙熙"</span>);
+
+<span class="c">// ② 读</span>
+<span class="k">const</span> name = localStorage.<span class="f">getItem</span>(<span class="s">"username"</span>);
+console.<span class="f">log</span>(name);        <span class="c">// "熙熙"</span>
+
+<span class="c">// ③ 读一个不存在的键</span>
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"不存在的键"</span>));   <span class="c">// null（不是 undefined）</span>
+
+<span class="c">// ④ 覆盖</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"username"</span>, <span class="s">"麦俊熙"</span>);
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"username"</span>));   <span class="c">// "麦俊熙"</span>
+
+<span class="c">// ⑤ 删一个</span>
+localStorage.<span class="f">removeItem</span>(<span class="s">"username"</span>);
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"username"</span>));   <span class="c">// null</span>
+
+<span class="c">// ⑥ 全清（谨慎，会删掉这个网站所有存储）</span>
+<span class="c">// localStorage.clear();</span></code></pre>
+
+<div class="out">"熙熙"
+null
+"麦俊熙"
+null</div>
+
+<div class="warn">
+<b>getItem 返回 null，不是 undefined</b><br>
+这个区别要记住。<code>null</code> 是"我查过了，没有这个东西"，<code>undefined</code> 是"这个变量压根不存在"。所以判断用 <code>=== null</code>，别写成 <code>=== undefined</code>。
+</div>
+
+<div class="warn">
+<b>键名建议加前缀</b><br>
+用 <code>"todo-list"</code> 而不是 <code>"list"</code>。因为同一个域名下可能有多个页面共用这个仓库，<code>"list"</code> 这种名字很容易撞车。
+</div>
+</div>
+
+
+<!-- ========== 12 ========== -->
+<div class="panel" id="s12">
+<h2><span class="num">12</span>最大的坑：只能存字符串 <span class="tag hot">必踩</span></h2>
+
+<p>这是 localStorage 最反直觉的地方，<b>每个人都踩过一次</b>：</p>
+
+<pre><code><span class="c">// 存一个数字</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"count"</span>, <span class="n">5</span>);
+console.<span class="f">log</span>(<span class="k">typeof</span> localStorage.<span class="f">getItem</span>(<span class="s">"count"</span>));   <span class="c">// "string" 不是 "number"！</span>
+
+<span class="c">// 存一个布尔值</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"dark"</span>, <span class="k">true</span>);
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"dark"</span>));        <span class="c">// "true"  是字符串！</span>
+
+<span class="c">// 存一个数组</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"list"</span>, [<span class="s">"买牛奶"</span>, <span class="s">"写代码"</span>]);
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"list"</span>));        <span class="c">// "买牛奶,写代码" 变成逗号拼的字符串！</span>
+
+<span class="c">// 存一个对象</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"user"</span>, { name: <span class="s">"熙熙"</span>, age: <span class="n">21</span> });
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"user"</span>));        <span class="c">// "[object Object]" 完全废了！</span></code></pre>
+
+<div class="out">"string"
+"true"
+"买牛奶,写代码"
+"[object Object]"</div>
+
+<h3>为什么会这样</h3>
+
+<p>因为 <code>localStorage</code> 的底层是<b>文本文件</b>。你给它任何东西，它都先<b>转成文字</b>再存。</p>
+
+<ul>
+  <li>数字 <code>5</code> → 文字 <code>"5"</code>（看起来一样，但类型变了）</li>
+  <li>布尔 <code>true</code> → 文字 <code>"true"</code></li>
+  <li>数组 <code>["买牛奶","写代码"]</code> → 调用 <code>toString()</code> → <code>"买牛奶,写代码"</code></li>
+  <li>对象 <code>{name:"熙熙"}</code> → 调用 <code>toString()</code> → <code>"[object Object]"</code>（中文"某个对象"，等于什么都没存）</li>
+</ul>
+
+<div class="analogy">
+<b>类比</b><br>
+localStorage 像一个<b>只能装纸条的抽屉</b>。你想存一个"盒子"，管理员会先把盒子压成一张纸条再放进去。压扁之后就恢复不了形状了——除非你自己先<b>把盒子拆成图纸</b>，存图纸；要用的时候<b>按图纸重新组装</b>。<br>
+"图纸"就是 JSON。
+</div>
+</div>
+
+
+<!-- ========== 13 ========== -->
+<div class="panel" id="s13">
+<h2><span class="num">13</span>存对象：JSON.stringify 与 JSON.parse</h2>
+
+<p><b>JSON</b>（读作 "杰森"）全称 JavaScript Object Notation，中文"JS 对象表示法"。它是一种<b>纯文本</b>的数据格式，长得几乎和 JS 对象一模一样，但只是字符串。</p>
+
+<table>
+  <tr><th>方法</th><th>中文</th><th>方向</th><th>输入 → 输出</th></tr>
+  <tr>
+    <td><code>JSON.stringify(值)</code></td>
+    <td>字符串化</td>
+    <td>对象 → 文字</td>
+    <td><code>{a:1}</code> → <code>'{"a":1}'</code></td>
+  </tr>
+  <tr>
+    <td><code>JSON.parse(文字)</code></td>
+    <td>解析</td>
+    <td>文字 → 对象</td>
+    <td><code>'{"a":1}'</code> → <code>{a:1}</code></td>
+  </tr>
+</table>
+
+<div class="analogy">
+<b>记忆法</b><br>
+<b>stringify</b> = string（字符串）+ ify（变成…化）→ "变成字符串"<br>
+<b>parse</b> = "解析、拆开分析" → 把文字拆回对象
+</div>
+
+<h3>完整代码（可以直接跑）</h3>
+
+<pre><code><span class="k">const</span> todos = [
+  { id: <span class="n">1</span>, text: <span class="s">"买牛奶"</span>, done: <span class="k">false</span> },
+  { id: <span class="n">2</span>, text: <span class="s">"写代码"</span>, done: <span class="k">true</span>  }
+];
+
+<span class="c">// ① 存：先转成 JSON 文字</span>
+localStorage.<span class="f">setItem</span>(<span class="s">"todo-list"</span>, JSON.<span class="f">stringify</span>(todos));
+console.<span class="f">log</span>(localStorage.<span class="f">getItem</span>(<span class="s">"todo-list"</span>));
+
+<span class="c">// ② 读：读出来是文字，要解析回数组</span>
+<span class="k">const</span> raw = localStorage.<span class="f">getItem</span>(<span class="s">"todo-list"</span>);
+<span class="k">const</span> list = JSON.<span class="f">parse</span>(raw);
+console.<span class="f">log</span>(list);
+console.<span class="f">log</span>(<span class="k">typeof</span> list);            <span class="c">// "object"</span>
+console.<span class="f">log</span>(<span class="f">Array.isArray</span>(list));      <span class="c">// true</span>
+console.<span class="f">log</span>(list[<span class="n">0</span>].text);              <span class="c">// "买牛奶" 能正常取字段了</span></code></pre>
+
+<div class="out">[{"id":1,"text":"买牛奶","done":false},{"id":2,"text":"写代码","done":true}]
+
+(2) [{…}, {…}]
+"object"
+true
+"买牛奶"</div>
+
+<div class="danger">
+<b>坑：JSON.parse(null) 和 JSON.parse("")</b><br>
+首次打开页面时，<code>getItem</code> 返回 <code>null</code>。<br>
+<code>JSON.parse(null)</code> 返回 <code>null</code>（不报错，但后面 <code>list.map</code> 会崩）<br>
+<code>JSON.parse("")</code> <b>直接报错</b> <code>SyntaxError: Unexpected end of JSON input</code><br><br>
+<b>所以读的时候必须给默认值：</b>
+</div>
+
+<pre><code><span class="k">const</span> raw = localStorage.<span class="f">getItem</span>(<span class="s">"todo-list"</span>);
+<span class="k">const</span> list = raw ? JSON.<span class="f">parse</span>(raw) : [];
+
+<span class="c">// 或者用 || 简写（但要注意：空数组 [] 是 truthy，不受影响）</span>
+<span class="k">const</span> list2 = JSON.<span class="f">parse</span>(localStorage.<span class="f">getItem</span>(<span class="s">"todo-list"</span>) || <span class="s">"[]"</span>);</code></pre>
+
+<p>第二种写法更常见：<code>|| "[]"</code> 的意思是"如果读出来是 null（假值），就用字符串 <code>"[]"</code> 顶上"，这样 <code>JSON.parse</code> 永远拿到合法内容。</p>
+</div>
+
+
+<!-- ========== 14 ========== -->
+<div class="panel" id="s14">
+<h2><span class="num">14</span>localStorage vs sessionStorage</h2>
+
+<p>还有一个长得几乎一样的兄弟，区别只在<b>活多久</b>：</p>
+
+<table>
+  <tr><th></th><th>localStorage</th><th>sessionStorage</th></tr>
+  <tr><td>关闭标签页后</td><td><b>还留着</b></td><td><b>清空</b></td></tr>
+  <tr><td>关浏览器再开</td><td>还在</td><td>没了</td></tr>
+  <tr><td>新开一个标签页</td><td>共享同一份</td><td><b>独立一份</b>（复制标签页会带过来）</td></tr>
+  <tr><td>容量</td><td>约 5MB</td><td>约 5MB</td></tr>
+  <tr><td>API</td><td colspan="2">完全一样：setItem / getItem / removeItem / clear</td></tr>
+</table>
+
+<div class="analogy">
+<b>类比</b><br>
+<code>localStorage</code> = <b>你的笔记本</b>，合上再打开还在。<br>
+<code>sessionStorage</code> = <b>今天的黑板</b>，下课（关标签页）就擦。
+</div>
+
+<h3>怎么选</h3>
+
+<ul>
+  <li><b>待办清单、深色模式偏好、购物车</b> → <code>localStorage</code>（要跨天保留）</li>
+  <li><b>表单填了一半的临时草稿、多步向导的中间状态</b> → <code>sessionStorage</code>（关掉就该忘掉）</li>
+  <li><b>登录 token</b> → 这个有争议。localStorage 方便但会被 XSS 偷走（第 27 天你实测过 XSS 真的能执行脚本），更安全的做法是后端设 <b>HttpOnly Cookie</b>（JS 读不到的 Cookie）。这个第 15 周做登录时会讲。</li>
+</ul>
+
+<div class="warn">
+<b>隐私/无痕模式</b><br>
+某些浏览器的无痕模式下，<code>localStorage.setItem</code> 会直接<b>抛异常</b>（<code>QuotaExceededError</code>）。所以生产代码最好包一层 try/catch：
+</div>
+
+<pre><code><span class="k">function</span> <span class="f">save</span>(key, value) {
+  <span class="k">try</span> {
+    localStorage.<span class="f">setItem</span>(key, value);
+  } <span class="k">catch</span> (err) {
+    console.<span class="f">warn</span>(<span class="s">"存储不可用，本次不保存"</span>, err);
+  }
+}</code></pre>
+</div>
+
+
+<!-- ========== 15 ========== -->
+<div class="panel" id="s15">
+<h2><span class="num">15</span>完整版 Todo：校验 + 存储</h2>
+
+<p>现在把今天学的全串起来。这是<b>完整可运行</b>的代码，直接存成 <code>todo.html</code> 就能开。</p>
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;待办清单&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    #newTodo { width: 68%; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
+    #newTodo.invalid { border-color: #c0392b; background: #fdeeec; }
+    #addBtn { padding: 8px 14px; font-size: 15px; cursor: pointer; }
+    #error { color: #c0392b; font-size: 13px; min-height: 20px; margin: 6px 0; }
+    #count { color: #666; font-size: 13px; }
+    ul { list-style: none; padding: 0; }
+    li {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 10px; border-bottom: 1px solid #eee;
+    }
+    li span { flex: 1; cursor: pointer; }
+    li.done span { text-decoration: line-through; color: #999; }
+    li button { border: none; background: #eee; border-radius: 5px; cursor: pointer; padding: 3px 9px; }
+    li button:hover { background: #ddd; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;h2&gt;待办清单&lt;/h2&gt;
+
+  &lt;input id="newTodo" type="text" placeholder="输入待办，回车添加" maxlength="50"&gt;
+  &lt;button id="addBtn"&gt;添加&lt;/button&gt;
+  &lt;div id="error"&gt;&lt;/div&gt;
+  &lt;div id="count"&gt;&lt;/div&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+
+  &lt;script&gt;
+    <span class="c">// ---------- 1. 找到元素 ----------</span>
+    <span class="k">const</span> input = document.<span class="f">querySelector</span>(<span class="s">"#newTodo"</span>);
+    <span class="k">const</span> addBtn = document.<span class="f">querySelector</span>(<span class="s">"#addBtn"</span>);
+    <span class="k">const</span> errorBox = document.<span class="f">querySelector</span>(<span class="s">"#error"</span>);
+    <span class="k">const</span> countBox = document.<span class="f">querySelector</span>(<span class="s">"#count"</span>);
+    <span class="k">const</span> list = document.<span class="f">querySelector</span>(<span class="s">"#list"</span>);
+
+    <span class="k">const</span> STORAGE_KEY = <span class="s">"todo-list"</span>;
+
+    <span class="c">// ---------- 2. 从 localStorage 读出来 ----------</span>
+    <span class="c">// 读不到就是 []，保证后面能用数组方法</span>
+    <span class="k">let</span> todos = JSON.<span class="f">parse</span>(
+      localStorage.<span class="f">getItem</span>(STORAGE_KEY) || <span class="s">"[]"</span>
+    );
+
+    <span class="c">// ---------- 3. 存回去 ----------</span>
+    <span class="k">function</span> <span class="f">saveTodos</span>() {
+      localStorage.<span class="f">setItem</span>(STORAGE_KEY, JSON.<span class="f">stringify</span>(todos));
+    }
+
+    <span class="c">// ---------- 4. 显示错误 ----------</span>
+    <span class="k">function</span> <span class="f">showError</span>(msg) {
+      errorBox.textContent = msg;
+      <span class="k">if</span> (msg) {
+        input.classList.<span class="f">add</span>(<span class="s">"invalid"</span>);
+      } <span class="k">else</span> {
+        input.classList.<span class="f">remove</span>(<span class="s">"invalid"</span>);
+      }
+    }
+
+    <span class="c">// ---------- 5. 校验 ----------</span>
+    <span class="c">// 返回 true 表示通过，false 表示拦住</span>
+    <span class="k">function</span> <span class="f">validate</span>(text) {
+      <span class="k">if</span> (text === <span class="s">""</span>) {
+        <span class="f">showError</span>(<span class="s">"内容不能为空"</span>);
+        <span class="k">return</span> <span class="k">false</span>;
+      }
+      <span class="k">if</span> (text.length &lt; <span class="n">2</span>) {
+        <span class="f">showError</span>(<span class="s">"至少 2 个字"</span>);
+        <span class="k">return</span> <span class="k">false</span>;
+      }
+      <span class="k">if</span> (text.length &gt; <span class="n">50</span>) {
+        <span class="f">showError</span>(<span class="s">"最多 50 个字"</span>);
+        <span class="k">return</span> <span class="k">false</span>;
+      }
+      <span class="c">// 重复检查：已有的待办里有没有同名的</span>
+      <span class="k">const</span> dup = todos.<span class="f">some</span>(<span class="k">function</span> (t) { <span class="k">return</span> t.text === text; });
+      <span class="k">if</span> (dup) {
+        <span class="f">showError</span>(<span class="s">"这条待办已经有了"</span>);
+        <span class="k">return</span> <span class="k">false</span>;
+      }
+      <span class="f">showError</span>(<span class="s">""</span>);
+      <span class="k">return</span> <span class="k">true</span>;
+    }
+
+    <span class="c">// ---------- 6. 渲染列表 ----------</span>
+    <span class="k">function</span> <span class="f">render</span>() {
+      list.innerHTML = <span class="s">""</span>;   <span class="c">// 先清空（数据量小，重画最简单）</span>
+
+      todos.<span class="f">forEach</span>(<span class="k">function</span> (todo) {
+        <span class="k">const</span> li = document.<span class="f">createElement</span>(<span class="s">"li"</span>);
+        <span class="k">if</span> (todo.done) li.classList.<span class="f">add</span>(<span class="s">"done"</span>);
+
+        <span class="k">const</span> span = document.<span class="f">createElement</span>(<span class="s">"span"</span>);
+        span.textContent = todo.text;      <span class="c">// 用 textContent，不用 innerHTML（防 XSS）</span>
+
+        <span class="k">const</span> delBtn = document.<span class="f">createElement</span>(<span class="s">"button"</span>);
+        delBtn.textContent = <span class="s">"×"</span>;
+
+        li.<span class="f">appendChild</span>(span);
+        li.<span class="f">appendChild</span>(delBtn);
+        list.<span class="f">appendChild</span>(li);
+
+        <span class="c">// 用 dataset 把 id 挂在 DOM 上，事件委托时能取回来</span>
+        li.dataset.id = todo.id;
+      });
+
+      <span class="c">// 统计</span>
+      <span class="k">const</span> left = todos.<span class="f">filter</span>(<span class="k">function</span> (t) { <span class="k">return</span> !t.done; }).length;
+      countBox.textContent = <span class="s">"共 "</span> + todos.length + <span class="s">" 条，未完成 "</span> + left + <span class="s">" 条"</span>;
+    }
+
+    <span class="c">// ---------- 7. 添加 ----------</span>
+    <span class="k">function</span> <span class="f">addTodo</span>() {
+      <span class="k">const</span> text = input.value.<span class="f">trim</span>();
+      <span class="k">if</span> (!<span class="f">validate</span>(text)) <span class="k">return</span>;      <span class="c">// 不合格就退出</span>
+
+      todos.<span class="f">push</span>({
+        id: Date.<span class="f">now</span>(),      <span class="c">// 用时间戳当唯一 id</span>
+        text: text,
+        done: <span class="k">false</span>
+      });
+
+      <span class="f">saveTodos</span>();     <span class="c">// ← 关键：每次改动都要存</span>
+      <span class="f">render</span>();
+      input.value = <span class="s">""</span>;
+      input.<span class="f">focus</span>();
+    }
+
+    <span class="c">// ---------- 8. 事件：点击 + 回车 ----------</span>
+    addBtn.<span class="f">addEventListener</span>(<span class="s">"click"</span>, addTodo);
+
+    input.<span class="f">addEventListener</span>(<span class="s">"keydown"</span>, <span class="k">function</span> (e) {
+      <span class="k">if</span> (e.key === <span class="s">"Enter"</span>) <span class="f">addTodo</span>();
+    });
+
+    <span class="c">// 边打边撤掉错误提示（第 7 节的 input 策略）</span>
+    input.<span class="f">addEventListener</span>(<span class="s">"input"</span>, <span class="k">function</span> () {
+      <span class="k">if</span> (input.value.<span class="f">trim</span>() !== <span class="s">""</span>) <span class="f">showError</span>(<span class="s">""</span>);
+    });
+
+    <span class="c">// ---------- 9. 事件委托：切换完成态 + 删除 ----------</span>
+    list.<span class="f">addEventListener</span>(<span class="s">"click"</span>, <span class="k">function</span> (e) {
+      <span class="k">const</span> li = e.target.<span class="f">closest</span>(<span class="s">"li"</span>);
+      <span class="k">if</span> (!li) <span class="k">return</span>;
+
+      <span class="k">const</span> id = Number(li.dataset.id);
+
+      <span class="k">if</span> (e.target.tagName === <span class="s">"BUTTON"</span>) {
+        <span class="c">// 删除：filter 留下不等于这个 id 的</span>
+        todos = todos.<span class="f">filter</span>(<span class="k">function</span> (t) { <span class="k">return</span> t.id !== id; });
+      } <span class="k">else</span> {
+        <span class="c">// 切换完成态：map 生成新数组</span>
+        todos = todos.<span class="f">map</span>(<span class="k">function</span> (t) {
+          <span class="k">if</span> (t.id === id) t.done = !t.done;
+          <span class="k">return</span> t;
+        });
+      }
+
+      <span class="f">saveTodos</span>();
+      <span class="f">render</span>();
+    });
+
+    <span class="c">// ---------- 10. 首次渲染（把存过的显示出来）----------</span>
+    <span class="f">render</span>();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<h3>这 10 步在干什么（读代码的顺序）</h3>
+
+<ol>
+  <li>找到要用到的元素（第 27 天）</li>
+  <li><b>页面一打开先读</b> <code>localStorage</code>，读到什么就是什么</li>
+  <li>写一个"存回去"的函数，后面统一调用</li>
+  <li>写一个"显示错误"的函数，把文字和红框一起改</li>
+  <li>写校验函数，<b>返回 true/false</b> 让调用方决定走不走</li>
+  <li>写渲染函数：清空 → 遍历 → 造元素 → 塞进去</li>
+  <li>添加：先校验，过了才 push</li>
+  <li>绑两个事件：点按钮、按回车</li>
+  <li>事件委托：在 <code>ul</code> 上挂一个监听，处理切换和删除（第 28 天）</li>
+  <li><b>最后调一次 render</b>，把上次存的数据画出来</li>
+</ol>
+
+<div class="warn">
+<b>两个关键设计</b><br>
+① <b>每次改数据后必须 <code>saveTodos()</code></b>——添加、删除、切换三处都调了。漏一处，那处改动刷新后就没了。<br>
+② <b>id 用 <code>Date.now()</code></b>（当前时间戳，毫秒数，每次都不一样）。不要用数组下标当 id——删掉中间一个，后面所有下标全变，你会删错行。
+</div>
+
+<div class="danger">
+<b>为什么不能存 DOM 元素</b><br>
+新手容易想"我把 <code>li</code> 元素存进 localStorage 不就行了"。不行。<br>
+DOM 属于浏览器，不是普通数据，<code>JSON.stringify(li)</code> 只会得到 <code>{}</code>。<br>
+<b>正确思路：只存数据（数组），每次重新画 DOM。</b>这也是 Vue/React 的核心思想——数据是源头，界面是数据的投影。
+</div>
+</div>
+
+
+<!-- ========== 16 ========== -->
+<div class="panel" id="s16">
+<h2><span class="num">16</span>今天的坑清单</h2>
+
+<table>
+  <tr><th>坑</th><th>现象</th><th>正确做法</th></tr>
+  <tr>
+    <td>监听 button 的 click 而不是 form 的 submit</td>
+    <td>用户按回车提交，校验被绕过</td>
+    <td>监听 <code>form</code> 的 <code>submit</code></td>
+  </tr>
+  <tr>
+    <td><code>preventDefault()</code> 写在 return 后面</td>
+    <td>页面刷新，控制台日志一闪就没</td>
+    <td>写在函数体第一行</td>
+  </tr>
+  <tr>
+    <td><code>setCustomValidity("...")</code> 忘了清空</td>
+    <td>用户改对了也永远提交不了，且无提示</td>
+    <td>合格时调 <code>setCustomValidity("")</code></td>
+  </tr>
+  <tr>
+    <td>用 <code>:invalid</code> 加红边</td>
+    <td>页面一打开所有必填框全红</td>
+    <td>用 <code>:user-invalid</code>，或 JS 加类名</td>
+  </tr>
+  <tr>
+    <td>在 Console 里用 <code>.value =</code> 测 <code>minlength</code></td>
+    <td><code>tooShort</code> 一直是 false，以为属性写错了</td>
+    <td>属性没问题；用键盘输入才触发（第 2 节有说明）</td>
+  </tr>
+  <tr>
+    <td>在 <code>input</code> 事件里报错</td>
+    <td>打第一个字符就被骂</td>
+    <td>input 只撤错，<code>blur</code> 才报错</td>
+  </tr>
+  <tr>
+    <td>以为前端校验够了</td>
+    <td>改请求就能绕过</td>
+    <td>后端必须再校验，数据库加唯一索引</td>
+  </tr>
+  <tr>
+    <td>直接 <code>setItem("key", 对象)</code></td>
+    <td>读出来是 <code>"[object Object]"</code></td>
+    <td><code>JSON.stringify</code> 之后再存</td>
+  </tr>
+  <tr>
+    <td><code>JSON.parse</code> 直接吃 <code>getItem</code> 的结果</td>
+    <td>首次打开报 <code>SyntaxError</code></td>
+    <td><code>|| "[]"</code> 兜底，或用 <code>raw ? ... : []</code></td>
+  </tr>
+  <tr>
+    <td>存了数字，读出来当数字用</td>
+    <td><code>"5" + 1</code> 得到 <code>"51"</code></td>
+    <td>读出来先 <code>Number()</code> 转</td>
+  </tr>
+  <tr>
+    <td>改数据忘了 <code>saveTodos()</code></td>
+    <td>刷新后改动消失</td>
+    <td>增/删/改三处都调</td>
+  </tr>
+  <tr>
+    <td>用数组下标当 id</td>
+    <td>删中间一项后，删错行</td>
+    <td>用 <code>Date.now()</code> 或递增 id</td>
+  </tr>
+</table>
+</div>
+
+
+<!-- ========== 17 ========== -->
+<div class="panel" id="s17">
+<h2><span class="num">17</span>练习</h2>
+
+<p>练习写到 <code>02-javascript/practice/index.html</code> 旁边的 <code>day29.html</code>（新建一个文件，不要把第 27/28 天的覆盖了）。</p>
+
+<h3>第 1 题 · 原生校验（热身）</h3>
+<p>做一个注册表单，含三个框：邮箱（必填 + email 类型）、密码（必填 + 最少 6 位）、手机号（必填 + pattern 校验 11 位）。<b>不写任何 JS</b>，让浏览器自己拦。</p>
+<p>验收：不填就提交 → 浏览器弹窗并跳到第一个错的框。</p>
+
+<h3>第 2 题 · 接管提示</h3>
+<p>给第 1 题的表单加 <code>novalidate</code>，用 JS 在 <code>submit</code> 里自己检查三个框，把错误信息显示在对应的 <code>&lt;div class="error"&gt;</code> 里（三个框各自一个 error 容器）。</p>
+<p>验收：三个框全空时点提交，<b>三条错误同时显示</b>（不是只显示第一条）。</p>
+
+<h3>第 3 题 · validity 分诊</h3>
+<p>用 <code>validity</code> 对象判断具体原因，同一句话说得更准确：<br>
+空着 → "邮箱不能为空"；格式错 → "邮箱格式不正确，要包含 @"。</p>
+<p>验收：两种情况下提示文字不同。</p>
+
+<h3>第 4 题 · 两次密码一致</h3>
+<p>加一个"确认密码"框，用 <code>setCustomValidity</code> 保证两次一致。<b>注意合格时必须传空字符串清空。</b></p>
+<p>验收：两框不一致时提交被拦；改一致后<b>能正常提交</b>（这一步能过，说明你没踩那个坑）。</p>
+
+<h3>第 5 题 · blur 时机</h3>
+<p>把第 2 题的即时检查改成 <code>blur</code> 触发。同时 <code>input</code> 事件里只做"改对了就撤掉错误"，不主动报错。</p>
+<p>验收：打字过程中不出现错误提示；离开框才出现；改对后红字立刻消失。</p>
+
+<h3>第 6 题 · localStorage 基础</h3>
+<p>做一个"记住我的昵称"功能：输入框 + 保存按钮，保存后刷新页面，输入框里还是上次的内容。再做一个"清除"按钮。</p>
+<p>验收：刷新后内容还在；点清除后刷新变空。</p>
+
+<h3>第 7 题 · 踩坑复现（重要）</h3>
+<p>先故意写错：<code>localStorage.setItem("list", 数组)</code>，读出来打印，<b>把错误结果记在注释里</b>。然后改成正确写法（stringify + parse），再打印一次，对比。</p>
+<p>验收：注释里能看到 <code>"买牛奶,写代码"</code> 和 <code>"[object Object]"</code> 这两个错误输出。</p>
+
+<h3>第 8 题 · 完整 Todo</h3>
+<p>把第 15 节的完整代码跑起来（可以先照着抄一遍，理解每一行再抄）。跑通后做两个改造：</p>
+<ul>
+  <li>在标题下面加一个"清除已完成"按钮</li>
+  <li>页面顶部显示"上次打开时间"（也从 localStorage 读）</li>
+</ul>
+<p>验收：添加 3 条 → 刷新 → 3 条还在；完成 2 条 → 点清除已完成 → 剩 1 条 → 刷新后还是 1 条。</p>
+
+<div class="kicker">做完把这几个文件发我，我逐个看。</div>
+</div>
+
+</main>
+</body>
+</html>
