@@ -40,8 +40,12 @@ setTimeout(async () => {
   // ---------- 关键区别 ----------
   setTimeout(() => {
     console.log("\n========== 关键区别 ==========");
-    console.log("  版本 A：await 立刻返回，根本没等 —— 因为 delay 返回的是 undefined");
-    console.log("  版本 B：await 真的等了 100ms —— 因为 delay 返回的是 Promise");
+    console.log(
+      "  版本 A：await 立刻返回，根本没等 —— 因为 delay 返回的是 undefined",
+    );
+    console.log(
+      "  版本 B：await 真的等了 100ms —— 因为 delay 返回的是 Promise",
+    );
     console.log("");
     console.log("  await 的规则：");
     console.log("    后面是 Promise → 等它完成");
@@ -55,7 +59,9 @@ setTimeout(async () => {
       console.log("  Promise 有状态：pending → fulfilled");
       console.log("  await 等的就是这个状态变化");
       console.log("");
-      console.log("  所以 Promise 不是为了传值，是为了造一个『可以被等待的东西』");
+      console.log(
+        "  所以 Promise 不是为了传值，是为了造一个『可以被等待的东西』",
+      );
 
       // ---------- 想让 delay 传值也可以 ----------
       function delay_带值(ms, 值) {
