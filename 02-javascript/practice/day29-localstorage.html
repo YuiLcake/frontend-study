@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>第7题 localStorage 踩坑</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", sans-serif;
+        padding: 24px;
+        line-height: 1.8;
+      }
+      .box {
+        background: #f5f6f8;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin: 10px 0;
+      }
+      .bad {
+        color: #c0392b;
+      }
+      .good {
+        color: #1a7f4b;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>第7题：localStorage 只能存字符串</h3>
+
+    <div class="box">
+      <b>❌ 错误写法（直接存数组和对象）</b>
+      <div id="bad" class="bad"></div>
+    </div>
+
+    <div class="box">
+      <b>✅ 正确写法（JSON.stringify 再存）</b>
+      <div id="good" class="good"></div>
+    </div>
+
+    <script>
+      const bad = document.querySelector("#bad");
+      const good = document.querySelector("#good");
+      function log(el, t) {
+        el.innerHTML += t + "<br>";
+      }
+
+      // ============ 第 1 步：故意写错 ============
+      localStorage.setItem("t-array", ["买牛奶", "写代码"]);
+      const a1 = localStorage.getItem("t-array");
+      console.log("【错】存数组 → 读出来:", a1);
+      log(bad, "存数组，读出来：<b>" + a1 + "</b>");
+      // 实测输出（运行后把控制台里的内容抄到这里）：
+      //   →
+      //   →
+
+      localStorage.setItem("t-obj", { name: "熙熙", age: 21 });
+      const o1 = localStorage.getItem("t-obj");
+      console.log("【错】存对象 → 读出来:", o1);
+      log(bad, "存对象，读出来：<b>" + o1 + "</b>");
+      // 实测输出：
+      //   →
+
+      // ============ 第 2 步：改成正确写法 ============
+      const list = [
+        { id: 1, text: "买牛奶", done: false },
+        { id: 2, text: "写代码", done: true },
+      ];
+      localStorage.setItem("t-array-ok", JSON.stringify(list));
+      const raw = localStorage.getItem("t-array-ok");
+      const parsed = JSON.parse(raw);
+      console.log("【对】stringify 后存，读出来的原文:", raw);
+      console.log("【对】parse 回来:", parsed);
+      console.log(
+        "【对】是不是数组:",
+        Array.isArray(parsed),
+        " 长度:",
+        parsed.length,
+      );
+      log(good, "存的原文：<b>" + raw + "</b>");
+      log(
+        good,
+        "parse 回来是数组：" +
+          Array.isArray(parsed) +
+          "，长度 " +
+          parsed.length,
+      );
+      log(good, "取第一条 text：" + parsed[0].text);
+    </script>
+  </body>
+</html>

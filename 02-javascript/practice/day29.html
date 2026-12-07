@@ -177,3 +177,14 @@
     });
   </script>
 </html>
+<!--在这段代码中"localStorage.setItem("obj", { name: "熙熙", done: false });
+console.log(localStorage.getItem("obj"));"
+输出的结果是[object Object]并没有输出obj中存的内容，而是[object Object]，因为只用setItem只能存储字符串类型的数据
+
+
+const bad = localStorage.getItem("list");
+console.log(typeof bad);
+bad.push("拖地");
+这一段是因为localStorage.getItem返回的值是字符型的，不是一个数组所以用push这个方法，会报错
+
+-->
