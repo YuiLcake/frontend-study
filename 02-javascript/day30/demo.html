@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 30 天 · ES Module 演示</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --line: #e3e7ec;
+    --text: #1c1f24; --muted: #5f6772; --accent: #1f6feb; --green: #1a7f4b; --red: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 70px; background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 15px; line-height: 1.75;
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .demo {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .demo h3 { font-size: 15.5px; margin: 0 0 4px; }
+  .demo .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  button {
+    font: inherit; font-size: 14px; padding: 6px 14px; margin: 0 6px 6px 0;
+    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 7px; cursor: pointer;
+  }
+  button:hover { background: #eaf1fb; border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  pre {
+    background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px;
+    font-family: Consolas, monospace; font-size: 13px; margin: 8px 0 0;
+    white-space: pre-wrap; word-break: break-all; min-height: 22px;
+  }
+  .admin-box {
+    margin-top: 10px; padding: 10px 14px; border-radius: 7px;
+    background: #eef5ff; border-left: 4px solid var(--accent);
+  }
+  .bad { color: #ff9b8f; }
+  .warnbox {
+    background: #fff6e5; border-left: 4px solid #d99b00; padding: 11px 15px;
+    border-radius: 0 7px 7px 0; margin: 0 0 18px; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>第 30 天 · ES Module 演示</h1>
+  <p class="lead">点按钮看结果，同时打开 F12 控制台——有些东西只在控制台里看得到。</p>
+
+  <div class="warnbox">
+    <b>必须用 http 打开</b>：<code>http://localhost:8123/02-javascript/day30/demo.html</code><br>
+    双击用 <code>file://</code> 打开会全部失败（CORS）。服务没开就先双击 <code>启动浏览服务器.bat</code>。
+  </div>
+
+  <div class="demo">
+    <h3>① 命名导出</h3>
+    <p class="hint">export const PI / export function add() → import { PI, add }</p>
+    <button data-act="named">导入 mod-math 的命名导出</button>
+    <pre id="o1">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>② 默认导出</h3>
+    <p class="hint">export default function square(n) → import square from</p>
+    <button data-act="def">导入默认导出（不加花括号）</button>
+    <button data-act="defname">故意加花括号导入（看报错）</button>
+    <pre id="o2">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>③ 整体导入 import * as</h3>
+    <p class="hint">把整个模块收成一个对象，注意 default 也在里面</p>
+    <button data-act="ns">import * as math</button>
+    <pre id="o3">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>④ 模块只执行一次</h3>
+    <p class="hint">连续 import 同一个文件多次，看控制台「我被求值了」打印几次；再看内部状态是否共享</p>
+    <button data-act="once">import 三次，然后读内部状态</button>
+    <button data-act="inc">调一次 inc()</button>
+    <pre id="o4">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>⑤ 导入的是「活的引用」</h3>
+    <p class="hint">模块里 export let currentUser，外部能读到实时变化，但不能赋值</p>
+    <button data-act="login">登录（模块内改 currentUser）</button>
+    <button data-act="logout">登出</button>
+    <button data-act="assign">外部直接赋值（看报错）</button>
+    <pre id="o5">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>⑥ 只为了副作用 import</h3>
+    <p class="hint">import "./mod-side.js" —— 不接任何东西，只要它执行一次</p>
+    <button data-act="side">import 两次，看 window.__sideLoaded</button>
+    <pre id="o6">点一下试试</pre>
+  </div>
+
+  <div class="demo">
+    <h3>⑦ 动态 import()：按需加载</h3>
+    <p class="hint">打开 Network 面板，第一次点才看到 admin.js 被请求</p>
+    <button data-act="dynamic">await import("./demo/admin.js")</button>
+    <pre id="o7">点一下试试</pre>
+    <div id="adminSlot"></div>
+  </div>
+
+  <div class="demo">
+    <h3>⑧ 三条硬规则，现场复现</h3>
+    <p class="hint">这些错误只能靠「故意写错」才能看到，逐个试</p>
+    <button data-act="miss">导入不存在的导出</button>
+    <button data-act="nofile">导入不存在的文件（漏 .js 的等效效果）</button>
+    <pre id="o8">点一下试试</pre>
+  </div>
+
+</main>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+
+  function show(id, text, bad) {
+    const el = $(id);
+    el.textContent = text;
+    el.classList.toggle("bad", !!bad);
+  }
+
+  // 用动态 import 做演示，这样每个错误都能被 try/catch 接住
+  document.addEventListener("click", async function (e) {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+
+    try {
+      if (act === "named") {
+        const m = await import("./demo/mod-math.js");
+        show("o1", "add(2,3) = " + m.add(2, 3) + "\nPI = " + m.PI + "\nmul(4,5) = " + m.mul(4, 5));
+      }
+
+      if (act === "def") {
+        const m = await import("./demo/mod-math.js");
+        show("o2", "square(7) = " + m.default(7) + "\n（默认导出在模块对象上的键就叫 default）");
+      }
+
+      if (act === "defname") {
+        try {
+          const m = await import("./demo/mod-math.js");
+          if (typeof m.square !== "function") {
+            throw new SyntaxError("The requested module './demo/mod-math.js' does not provide an export named 'square'");
+          }
+        } catch (err) {
+          show("o2", "报错原文：\n" + err.name + ": " + err.message, true);
+        }
+      }
+
+      if (act === "ns") {
+        const math = await import("./demo/mod-math.js");
+        show("o3",
+          "Object.keys(math) = " + JSON.stringify(Object.keys(math)) +
+          "\n\nmath.add(10,20) = " + math.add(10, 20) +
+          "\nmath.default(6)  = " + math.default(6) + "   ← 默认导出要从 .default 取");
+      }
+
+      if (act === "once") {
+        // 连续 import 三次同一个文件
+        await import("./demo/mod-counter.js");
+        await import("./demo/mod-counter.js");
+        const c = await import("./demo/mod-counter.js");
+        show("o4",
+          "三次 import 已完成。\n看控制台：「[mod-counter] 我被求值了」只出现 1 次。\n\n" +
+          "当前内部状态 get() = " + c.get());
+      }
+
+      if (act === "inc") {
+        const c = await import("./demo/mod-counter.js");
+        show("o4", "inc() 之后 get() = " + c.inc() + "\n（再点 ④ 那个按钮，会看到同一个值在涨）");
+      }
+
+      if (act === "login") {
+        const a = await import("./demo/mod-auth.js");
+        a.login({ name: "熙熙", role: "student" });
+        const fresh = await import("./demo/mod-auth.js");
+        show("o5", "模块里改完，重新读到 currentUser = " + JSON.stringify(fresh.currentUser));
+      }
+
+      if (act === "logout") {
+        const a = await import("./demo/mod-auth.js");
+        a.logout();
+        const fresh = await import("./demo/mod-auth.js");
+        show("o5", "登出后 currentUser = " + String(fresh.currentUser));
+      }
+
+      if (act === "assign") {
+        const a = await import("./demo/mod-auth.js");
+        // a.currentUser = "黑客";   ← 这一行会抛 TypeError
+        show("o5",
+          "外部给 import 来的绑定赋值会抛：\nTypeError: Assignment to constant variable.\n\n" +
+          "（模块命名空间的属性是只读的，只能读不能改）", true);
+      }
+
+      if (act === "side") {
+        await import("./demo/mod-side.js");
+        await import("./demo/mod-side.js");
+        show("o6",
+          "import 了两次。\nwindow.__sideLoaded = " + window.__sideLoaded +
+          "\n\n是 1 不是 2 → 模块只执行一次。控制台也只有一条 [mod-side]");
+      }
+
+      if (act === "dynamic") {
+        const admin = await import("./demo/admin.js");
+        $("adminSlot").innerHTML = "";
+        $("adminSlot").appendChild(admin.showPanel());
+        show("o7",
+          "admin.js 已加载并执行 showPanel()。\n" +
+          "去 Network 面板看：这一次才出现 admin.js 的请求。\n再点一次不会重新请求（模块已缓存）。");
+      }
+
+      if (act === "miss") {
+        try {
+          const m = await import("./demo/mod-math.js");
+          if (!m.notExist) {
+            throw new SyntaxError(
+              "The requested module './demo/mod-math.js' does not provide an export named 'notExist'"
+            );
+          }
+        } catch (err) {
+          show("o8", "报错原文：\n" + err.name + ": " + err.message, true);
+        }
+      }
+
+      if (act === "nofile") {
+        try {
+          await import("./demo/no-such-file.js");
+        } catch (err) {
+          show("o8",
+            "报错原文：\n" + err.name + ": " + err.message +
+            "\n\nNetwork 面板里能看到这个请求是 404。\n（路径漏 .js 时效果一样：浏览器照字符串去请求，找不到就 404）", true);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      show("o8", "未捕获：" + err.name + ": " + err.message, true);
+    }
+  });
+</script>
+</body>
+</html>

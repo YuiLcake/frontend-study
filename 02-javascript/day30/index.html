@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 30 天 · ES Module 模块化</title>
+<style>
+  :root {
+    --page-bg: #f6f7f9;
+    --panel-bg: #ffffff;
+    --inner-bg: #f2f4f7;
+    --code-bg: #1e2430;
+    --text: #1c1f24;
+    --muted: #5f6772;
+    --line: #e3e7ec;
+    --accent: #1f6feb;
+    --green: #1a7f4b;
+    --red: #c0392b;
+    --amber: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px;
+    background: var(--page-bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 15.5px; line-height: 1.85;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.04);
+  }
+  h2 {
+    font-size: 20px; margin: 0 0 14px; padding-bottom: 9px;
+    border-bottom: 2px solid var(--line);
+  }
+  h2 .num {
+    display: inline-block; min-width: 30px; height: 30px; line-height: 30px;
+    text-align: center; background: var(--accent); color: #fff;
+    border-radius: 7px; font-size: 15px; margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: #111; }
+  h3:first-of-type { margin-top: 6px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 9px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+
+  code {
+    background: var(--inner-bg); padding: 1.5px 6px; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #b5325c;
+  }
+  pre {
+    background: var(--code-bg); color: #dfe6f0; padding: 15px 17px;
+    border-radius: 8px; overflow-x: auto; margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.2px; line-height: 1.72;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c { color: #7d8b9e; }
+  .k { color: #ff8072; }
+  .s { color: #9ee493; }
+  .n { color: #ffcc66; }
+  .f { color: #7ec8ff; }
+
+  .analogy {
+    background: #eef5ff; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .analogy b { color: var(--accent); }
+  .warn {
+    background: #fff6e5; border-left: 4px solid #d99b00;
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .warn b { color: var(--amber); }
+  .danger {
+    background: #fdeeec; border-left: 4px solid var(--red);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .danger b { color: var(--red); }
+  .out {
+    background: #0f1a14; color: #b9f0cb; border-left: 4px solid var(--green);
+    padding: 11px 15px; border-radius: 0 7px 7px 0; margin: 10px 0;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap;
+    line-height: 1.7;
+  }
+  .out::before {
+    content: "实测输出"; display: block; color: #6f9d80;
+    font-size: 11.5px; letter-spacing: 1px; margin-bottom: 6px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px;
+  }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--inner-bg); font-weight: 700; }
+  td code { font-size: 12.8px; }
+
+  .toc { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 24px; margin-bottom: 22px; }
+  .toc ol { margin: 6px 0; padding-left: 22px; }
+  .toc li { margin: 3px 0; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .tag {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px;
+    border-radius: 20px; margin-left: 8px; vertical-align: middle;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .tag.new { background: #e7f5ec; color: var(--green); }
+  .tag.old { background: #eef1f5; color: var(--muted); }
+  .tag.hot { background: #fdeeec; color: var(--red); }
+
+  .kicker {
+    display: inline-block; background: var(--inner-bg); color: var(--muted);
+    font-size: 12.5px; padding: 2px 10px; border-radius: 5px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>第 30 天 · ES Module 模块化</h1>
+<p class="lead">今天解决一个问题：<b>代码多了以后，怎么让每个文件互不干扰、又能互相借用</b>。</p>
+<p class="meta">2026-12-07 · W8 第一讲 · 承接第 29 天 localStorage · 配套演示：<code>demo.html</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">没有模块，代码是怎么烂掉的</a></li>
+    <li><a href="#s2">ES Module 是什么：给每个文件一个房间</a> <span class="tag new">新</span></li>
+    <li><a href="#s3">export：把东西递出去</a> <span class="tag new">新</span></li>
+    <li><a href="#s4">import：把东西接过来</a> <span class="tag new">新</span></li>
+    <li><a href="#s5">三条硬规则，错一条就跑不起来</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s6">type="module" 还悄悄改了四件事</a></li>
+    <li><a href="#s7">export default：只递一个东西</a> <span class="tag new">新</span></li>
+    <li><a href="#s8">改名 as 与整体导入 import * as</a> <span class="tag new">新</span></li>
+    <li><a href="#s9">模块只执行一次</a> <span class="tag hot">关键</span></li>
+    <li><a href="#s10">导入的是"活的引用"，不是复制品</a> <span class="tag hot">难</span></li>
+    <li><a href="#s11">动态 import()：按需加载</a> <span class="tag new">新</span></li>
+    <li><a href="#s12">ES Module 与 CommonJS 的区别</a> <span class="tag hot">面试题</span></li>
+    <li><a href="#s13">真实项目里怎么组织模块</a></li>
+    <li><a href="#s14">今天的坑清单</a></li>
+    <li><a href="#s15">练习</a></li>
+  </ol>
+</div>
+
+
+<!-- ========== 1 ========== -->
+<div class="panel" id="s1">
+<h2><span class="num">1</span>没有模块，代码是怎么烂掉的</h2>
+
+<p>先看清问题，才知道模块在解决什么。假设你写一个待办清单，代码拆成三个文件，用最朴素的方式引入：</p>
+
+<pre><code>&lt;script src="storage.js"&gt;&lt;/script&gt;
+&lt;script src="ui.js"&gt;&lt;/script&gt;
+&lt;script src="main.js"&gt;&lt;/script&gt;</code></pre>
+
+<p>你会踩到三个问题，而且<b>都不报错</b>。</p>
+
+<h3>问题一：全局作用域被污染</h3>
+
+<p>传统 <code>&lt;script&gt;</code> 里写的顶层变量和函数，全部挂在 <code>window</code> 上。三个文件共享<b>同一个</b>全局空间。</p>
+
+<pre><code><span class="c">// storage.js</span>
+<span class="k">function</span> <span class="f">save</span>() { console.<span class="f">log</span>(<span class="s">"存到本地"</span>); }
+
+<span class="c">// ui.js —— 也起名叫 save</span>
+<span class="k">function</span> <span class="f">save</span>() { console.<span class="f">log</span>(<span class="s">"保存界面"</span>); }
+
+<span class="c">// main.js</span>
+<span class="f">save</span>();      <span class="c">// 你以为是 storage 的 save，其实是 ui 的</span></code></pre>
+
+<div class="out">实测输出
+保存界面</div>
+
+<p>后加载的覆盖先加载的。<b>没有报错，没有警告，功能就是不对。</b>这种 bug 找起来极其痛苦，因为两个函数都叫 save，你看代码根本看不出问题。</p>
+
+<h3>问题二：同名变量直接报错</h3>
+
+<pre><code><span class="c">// a.js</span>
+<span class="k">let</span> count = <span class="n">0</span>;
+
+<span class="c">// b.js</span>
+<span class="k">let</span> count = <span class="n">0</span>;   <span class="c">// 报错</span></code></pre>
+
+<div class="out">实测输出
+Uncaught SyntaxError: Identifier 'count' has already been declared</div>
+
+<p>这次报错了，但整个 b.js 一行都不执行。页面上什么都不显示，你只会看到"白屏"。</p>
+
+<h3>问题三：依赖顺序不能错</h3>
+
+<pre><code>&lt;script src="main.js"&gt;&lt;/script&gt;      <span class="c">&lt;!-- 先引 main --&gt;</span>
+&lt;script src="storage.js"&gt;&lt;/script&gt;   <span class="c">&lt;!-- 后引被依赖的 --&gt;</span></code></pre>
+
+<div class="out">实测输出
+Uncaught ReferenceError: save is not defined</div>
+
+<p>main.js 执行时，storage.js 还没加载。所以在传统写法里，<b>script 标签的顺序就是依赖顺序</b>，几十个文件的时候根本管不清。</p>
+
+<div class="analogy">
+<b>类比</b>：三个文件像三个人共用一张桌子，笔和纸全堆在一起。谁动了谁的笔说不清，两个人同时伸手就撞一起。模块化就是给每人一个抽屉。
+</div>
+</div>
+
+
+<!-- ========== 2 ========== -->
+<div class="panel" id="s2">
+<h2><span class="num">2</span>ES Module 是什么：给每个文件一个房间</h2>
+
+<p><b>ES Module</b>（简称 ESM），中文叫"ES 模块"。ES 指 ECMAScript（JavaScript 的官方标准），Module 就是"模块"。</p>
+
+<p>它做了一件事：<b>让每个 .js 文件变成独立的作用域</b>。文件里声明的变量、函数，默认外面看不见；你想给别人用，必须主动 <code>export</code> 出去。</p>
+
+<h3>加三个字就切换了模式</h3>
+
+<pre><code>&lt;script src="./main.js"&gt;&lt;/script&gt;              <span class="c">&lt;!-- 传统：全局作用域 --&gt;</span>
+&lt;script type="module" src="./main.js"&gt;&lt;/script&gt; <span class="c">&lt;!-- 模块：独立作用域 --&gt;</span></code></pre>
+
+<p>就多了 <code>type="module"</code> 这三样东西，这个文件就进了"模块模式"。</p>
+
+<h3>三个好处</h3>
+
+<table>
+  <tr><th>好处</th><th>说明</th></tr>
+  <tr><td>作用域隔离</td><td>每个文件独立，重名不再互相覆盖</td></tr>
+  <tr><td>依赖写明了</td><td>文件开头 <code>import</code> 谁，就是依赖谁，不用靠 script 顺序</td></tr>
+  <tr><td>只有导出的才能用</td><td>没 <code>export</code> 的东西外面拿不到，边界清晰</td></tr>
+</table>
+
+<div class="analogy">
+<b>类比</b>：传统写法是三人共用一张桌子；ES Module 是给每人一个抽屉，<b>要借东西必须开口说"给你"</b>（export），对方还得说"我收下了"（import）。
+</div>
+
+<div class="warn">
+<b>为什么现在学</b>：12-14 开始学 Vue，Vue 项目里每个 <code>.vue</code> 文件都是模块，入口 <code>main.js</code> 里全是 <code>import</code>。这一讲不学通，Vue 的第一行代码就看不懂。
+</div>
+</div>
+
+
+<!-- ========== 3 ========== -->
+<div class="panel" id="s3">
+<h2><span class="num">3</span>export：把东西递出去</h2>
+
+<p>想在别的文件里用某个变量或函数，就要在它前面加 <code>export</code>。</p>
+
+<h3>写法一：声明的时候直接导出（最常用）</h3>
+
+<pre><code><span class="c">// storage.js</span>
+<span class="k">export const</span> PREFIX = <span class="s">"todo-"</span>;
+
+<span class="k">export function</span> <span class="f">save</span>(key, data) {
+  localStorage.<span class="f">setItem</span>(PREFIX + key, JSON.<span class="f">stringify</span>(data));
+}
+
+<span class="k">export function</span> <span class="f">load</span>(key) {
+  <span class="k">return</span> JSON.<span class="f">parse</span>(localStorage.<span class="f">getItem</span>(PREFIX + key) || <span class="s">"null"</span>);
+}</code></pre>
+
+<p>一个文件可以导出任意多个，这叫<b>命名导出</b>（named export）。</p>
+
+<h3>写法二：先写好，末尾统一导出</h3>
+
+<pre><code><span class="k">const</span> PREFIX = <span class="s">"todo-"</span>;
+
+<span class="k">function</span> <span class="f">save</span>(key, data) { <span class="c">/* ... */</span> }
+<span class="k">function</span> <span class="f">load</span>(key) { <span class="c">/* ... */</span> }
+
+<span class="c">// 文件末尾统一列出</span>
+<span class="k">export</span> { PREFIX, save, load };</code></pre>
+
+<p>两种写法效果完全一样。区别只是位置——<b>如果函数内部互相调用，用写法二更清楚</b>，因为函数之间不用互相惦记谁 export 了。</p>
+
+<div class="warn">
+<b>没 export 的东西，外面一定拿不到</b>。哪怕文件里写了个 <code>function helper() {}</code>，别的文件 <code>import { helper }</code> 也会报错：
+</div>
+
+<div class="out">实测输出
+Uncaught SyntaxError: The requested module './storage.js' does not provide an export named 'helper'</div>
+</div>
+
+
+<!-- ========== 4 ========== -->
+<div class="panel" id="s4">
+<h2><span class="num">4</span>import：把东西接过来</h2>
+
+<p>在另一个文件里，用 <code>import { }</code> 把要用的东西取过来。</p>
+
+<pre><code><span class="c">// main.js</span>
+<span class="k">import</span> { save, load, PREFIX } <span class="k">from</span> <span class="s">"./storage.js"</span>;
+
+<span class="f">save</span>(<span class="s">"test"</span>, { name: <span class="s">"熙熙"</span> });
+console.<span class="f">log</span>(<span class="f">load</span>(<span class="s">"test"</span>));
+console.<span class="f">log</span>(PREFIX);</code></pre>
+
+<div class="out">实测输出
+{ name: '熙熙' }
+todo-</div>
+
+<h3>花括号不是"解构"，是"点名"</h3>
+
+<div class="danger">
+<b>最容易误解的一点</b>：<code>import { save }</code> 里的花括号<b>不是</b>对象解构，只是语法规定——"我要点名取这几样东西"。<br><br>
+所以名字必须和对方 export 的<b>一模一样</b>。写错一个字母就报"没有这个导出"。
+</div>
+
+<pre><code><span class="k">import</span> { save } <span class="k">from</span> <span class="s">"./storage.js"</span>;      <span class="c">// ✓</span>
+<span class="k">import</span> { Save } <span class="k">from</span> <span class="s">"./storage.js"</span>;      <span class="c">// ✗ 大小写敏感</span>
+<span class="k">import</span> { sav } <span class="k">from</span> <span class="s">"./storage.js"</span>;       <span class="c">// ✗ 少个字母</span></code></pre>
+
+<h3>只想要副作用，也可以不接东西</h3>
+
+<pre><code><span class="k">import</span> <span class="s">"./polyfill.js"</span>;      <span class="c">// 不要任何导出，只要它被执行一次</span></code></pre>
+
+<p>这种写法很常见，比如引入一份全局样式、或者一个往 <code>window</code> 上挂东西的老库。</p>
+</div>
+
+
+<!-- ========== 5 ========== -->
+<div class="panel" id="s5">
+<h2><span class="num">5</span>三条硬规则，错一条就跑不起来</h2>
+
+<p>这三条是新手 90% 的报错来源。记住它们，能省你两小时。</p>
+
+<h3>规则一：路径必须带 <code>.js</code> 后缀</h3>
+
+<pre><code><span class="k">import</span> { save } <span class="k">from</span> <span class="s">"./storage.js"</span>;    <span class="c">// ✓</span>
+<span class="k">import</span> { save } <span class="k">from</span> <span class="s">"./storage"</span>;       <span class="c">// ✗ 浏览器 404</span></code></pre>
+
+<p>Node.js 里可以省后缀，<b>浏览器里不行</b>。因为浏览器就是照着这个字符串去发请求，<code>./storage</code> 它不知道你要什么文件类型。</p>
+
+<div class="out">实测输出（Network 面板）
+GET http://localhost:8123/02-javascript/day30/storage 404 (Not Found)
+Uncaught TypeError: Failed to fetch dynamically imported module</div>
+
+<h3>规则二：必须用 http 服务器打开，双击不行</h3>
+
+<pre><code>file:///C:/Users/.../index.html        <span class="c">// ✗ 被 CORS 拦</span>
+http://localhost:8123/.../index.html   <span class="c">// ✓ 正常</span></code></pre>
+
+<div class="out">实测输出（file:// 打开时）
+模块脚本完全没有执行。
+动态 import 时报：TypeError: Failed to fetch dynamically imported module: file:///C:/.../storage.js
+控制台同时会有一条 CORS 相关的红字。</div>
+
+<p>原因：模块加载走的是<b>跨域请求</b>，而 <code>file://</code> 协议不被允许作为模块的源，模块文件根本请求不到。</p>
+
+<div class="warn">
+<b>这就是为什么</b> <code>启动预览服务器.bat</code> 现在不能省。以前写普通脚本双击就能跑，从今天起必须走服务器。
+</div>
+
+<h3>规则三：必须写 <code>type="module"</code></h3>
+
+<pre><code>&lt;script src="./main.js"&gt;&lt;/script&gt;               <span class="c">// ✗</span>
+&lt;script type="module" src="./main.js"&gt;&lt;/script&gt;  <span class="c">// ✓</span></code></pre>
+
+<div class="out">实测输出（忘写 type="module"）
+Uncaught SyntaxError: Cannot use import statement outside a module</div>
+
+<p>这个报错信息很好懂：<b>你在非模块环境里用了 import</b>。看到它就回去加 <code>type="module"</code>。</p>
+</div>
+
+
+<!-- ========== 6 ========== -->
+<div class="panel" id="s6">
+<h2><span class="num">6</span>type="module" 还悄悄改了四件事</h2>
+
+<p>加上这三个字，除了开作用域，浏览器还顺手改了四个默认行为。这些不写在代码里，但会实实在在影响你。</p>
+
+<table>
+  <tr><th>变化</th><th>具体表现</th><th>为什么</th></tr>
+  <tr>
+    <td>自动严格模式</td>
+    <td>给未声明的变量赋值会报错，而不是悄悄创建全局变量</td>
+    <td>模块规范规定默认 <code>'use strict'</code>，不用你手写</td>
+  </tr>
+  <tr>
+    <td>默认 defer</td>
+    <td>不阻塞 HTML 解析，等 DOM 解析完才执行</td>
+    <td>所以模块脚本里可以直接查 DOM，不用等 DOMContentLoaded</td>
+  </tr>
+  <tr>
+    <td>顶层 <code>this</code> 是 undefined</td>
+    <td>不再是 <code>window</code></td>
+    <td>模块有自己的作用域，不存在"顶层即全局"</td>
+  </tr>
+  <tr>
+    <td>顶层可以用 await</td>
+    <td>不用包在 async 函数里</td>
+    <td>模块加载本身就是异步的</td>
+  </tr>
+</table>
+
+<h3>严格模式的差别，实测一下</h3>
+
+<pre><code><span class="c">// 传统脚本里</span>
+undeclared = <span class="n">1</span>;          <span class="c">// 不报错，偷偷创建 window.undeclared</span>
+
+<span class="c">// 模块里</span>
+undeclared = <span class="n">1</span>;          <span class="c">// 直接报错</span></code></pre>
+
+<div class="out">实测输出（模块内）
+Uncaught ReferenceError: undeclared is not defined
+（"Uncaught" 是控制台加的，报错本身叫 ReferenceError）</div>
+
+<div class="analogy">
+<b>为什么这是好事</b>：以前拼错变量名（<code>conut = 1</code> 本意是 <code>count</code>），JS 不报错，悄悄给你造个新的全局变量。你找了半小时才发现。严格模式把这个坑堵上了。
+</div>
+
+<h3>defer 意味着什么</h3>
+
+<pre><code>&lt;script type="module" src="./main.js"&gt;&lt;/script&gt;
+</code></pre>
+
+<pre><code><span class="c">// main.js —— 可以直接查 DOM，不用等事件</span>
+<span class="k">const</span> btn = document.<span class="f">querySelector</span>(<span class="s">"#btn"</span>);
+console.<span class="f">log</span>(btn);      <span class="c">// 不是 null</span></code></pre>
+
+<p>因为执行时 DOM 已经解析完了。而普通 <code>&lt;script&gt;</code> 放在 <code>&lt;head&gt;</code> 里就会拿到 <code>null</code>——那是你第 27 天检查过的坑。</p>
+</div>
+
+
+<!-- ========== 7 ========== -->
+<div class="panel" id="s7">
+<h2><span class="num">7</span>export default：只递一个东西</h2>
+
+<p>如果一个文件<b>主要就提供一个东西</b>（一个类、一个函数、一个配置对象），用 <code>export default</code> 更方便。</p>
+
+<pre><code><span class="c">// greet.js</span>
+<span class="k">export default function</span> <span class="f">greet</span>(name) {
+  <span class="k">return</span> <span class="s">"你好，"</span> + name;
+}</code></pre>
+
+<pre><code><span class="c">// main.js —— 注意：没有花括号，名字可以自己起</span>
+<span class="k">import</span> <span class="f">greet</span> <span class="k">from</span> <span class="s">"./greet.js"</span>;
+<span class="k">import</span> <span class="f">sayHi</span> <span class="k">from</span> <span class="s">"./greet.js"</span>;    <span class="c">// 也叫得动，名字随便起</span>
+
+console.<span class="f">log</span>(<span class="f">greet</span>(<span class="s">"熙熙"</span>));
+console.<span class="f">log</span>(<span class="f">sayHi</span>(<span class="s">"熙熙"</span>));</code></pre>
+
+<div class="out">实测输出
+你好，熙熙
+你好，熙熙</div>
+
+<h3>默认导出 vs 命名导出</h3>
+
+<table>
+  <tr><th></th><th>命名导出 named</th><th>默认导出 default</th></tr>
+  <tr><td>一个文件能有几个</td><td>任意多个</td><td><b>最多一个</b></td></tr>
+  <tr><td>导入要不要花括号</td><td>要：<code>import { a }</code></td><td>不要：<code>import a</code></td></tr>
+  <tr><td>名字必须一致吗</td><td>必须一致</td><td>随便起</td></tr>
+  <tr><td>适合什么</td><td>工具函数集、常量表</td><td>单个类 / 单个组件 / 主函数</td></tr>
+</table>
+
+<div class="danger">
+<b>最常见的错</b>：对面是默认导出，你却加了花括号。
+</div>
+
+<pre><code><span class="k">import</span> { greet } <span class="k">from</span> <span class="s">"./greet.js"</span>;   <span class="c">// ✗</span></code></pre>
+
+<div class="out">实测输出
+Uncaught SyntaxError: The requested module './greet.js' does not provide an export named 'greet'</div>
+
+<p>报错说"没有叫 greet 的导出"——因为默认导出没有名字，它在模块内部的键叫 <code>default</code>。</p>
+
+<h3>两者可以共存</h3>
+
+<pre><code><span class="c">// mod.js</span>
+<span class="k">export default function</span> <span class="f">main</span>() {}
+<span class="k">export const</span> VERSION = <span class="s">"1.0"</span>;
+<span class="k">export function</span> <span class="f">helper</span>() {}</code></pre>
+
+<pre><code><span class="c">// 导入时分开写</span>
+<span class="k">import</span> <span class="f">main</span>, { VERSION, helper } <span class="k">from</span> <span class="s">"./mod.js"</span>;</code></pre>
+</div>
+
+
+<!-- ========== 8 ========== -->
+<div class="panel" id="s8">
+<h2><span class="num">8</span>改名 as 与整体导入 import * as</h2>
+
+<h3>改名：两个文件有同名导出时必备</h3>
+
+<pre><code><span class="k">import</span> { save <span class="k">as</span> saveToDisk } <span class="k">from</span> <span class="s">"./storage.js"</span>;
+<span class="k">import</span> { save <span class="k">as</span> saveToCloud } <span class="k">from</span> <span class="s">"./cloud.js"</span>;
+
+<span class="f">saveToDisk</span>();
+<span class="f">saveToCloud</span>();</code></pre>
+
+<p><code>as</code> 的意思是"当作"。左边是对方的原名，右边是你在这文件里想用的名字。</p>
+
+<p>导出时也能改名：</p>
+
+<pre><code><span class="k">const</span> internalName = <span class="n">1</span>;
+<span class="k">export</span> { internalName <span class="k">as</span> publicName };</code></pre>
+
+<h3>整体导入：把整个模块收成一个对象</h3>
+
+<pre><code><span class="k">import</span> * <span class="k">as</span> math <span class="k">from</span> <span class="s">"./mod-math.js"</span>;
+
+console.<span class="f">log</span>(math.<span class="f">add</span>(<span class="n">2</span>, <span class="n">3</span>));
+console.<span class="f">log</span>(math.PI);
+console.<span class="f">log</span>(Object.<span class="f">keys</span>(math));</code></pre>
+
+<div class="out">实测输出
+5
+3.14159
+[ 'PI', 'add', 'mul', 'default' ]</div>
+
+<p><code>*</code> 表示"全部"。这种写法适合<b>导出项很多、又不想一个个列</b>的场景。</p>
+
+<div class="warn">
+<b>注意 <code>default</code> 也在里面</b>。所以如果模块有默认导出，从命名空间里取它要写 <code>math.default</code>——这就是为什么一般不推荐混用。
+</div>
+</div>
+
+
+<!-- ========== 9 ========== -->
+<div class="panel" id="s9">
+<h2><span class="num">9</span>模块只执行一次</h2>
+
+<p>这条规则很容易被忽略，但它解释了很多"奇怪"的现象。</p>
+
+<p><b>规则：同一个模块文件，不管被 import 多少次，只执行一次。</b></p>
+
+<pre><code><span class="c">// mod-a.js</span>
+console.<span class="f">log</span>(<span class="s">"我被求值了"</span>);
+<span class="k">export const</span> x = <span class="n">1</span>;</code></pre>
+
+<pre><code><span class="c">// main.js</span>
+<span class="k">import</span> <span class="s">"./mod-a.js"</span>;
+<span class="k">import</span> <span class="s">"./mod-b.js"</span>;      <span class="c">// mod-b 里也 import 了 mod-a</span>
+<span class="k">import</span> { x } <span class="k">from</span> <span class="s">"./mod-a.js"</span>;</code></pre>
+
+<div class="out">实测输出
+我被求值了
+（只打印一次，尽管 mod-a 被引用了三次）</div>
+
+<h3>为什么这个规则重要</h3>
+
+<p>因为它意味着<b>模块可以安全地保存状态</b>。模块顶层的变量在整个页面生命周期里只有一份。</p>
+
+<pre><code><span class="c">// counter.js</span>
+<span class="k">let</span> n = <span class="n">0</span>;                    <span class="c">// 只有一份</span>
+<span class="k">export function</span> <span class="f">inc</span>() { n++; }
+<span class="k">export function</span> <span class="f">get</span>() { <span class="k">return</span> n; }</code></pre>
+
+<pre><code><span class="c">// a.js</span>
+<span class="k">import</span> { inc } <span class="k">from</span> <span class="s">"./counter.js"</span>;
+<span class="f">inc</span>();      <span class="c">// n 变成 1</span>
+
+<span class="c">// b.js</span>
+<span class="k">import</span> { get } <span class="k">from</span> <span class="s">"./counter.js"</span>;
+console.<span class="f">log</span>(<span class="f">get</span>());   <span class="c">// 1 —— 看到的是 a.js 改过的那一份</span></code></pre>
+
+<div class="out">实测输出
+1</div>
+
+<div class="analogy">
+<b>这就是"单例"</b>：不管多少人 import 这个模块，拿到的都是同一个实例、同一份内部状态。<br>
+后面学 Pinia（Vue 的状态管理），底层就是这个原理——所有组件 import 同一个 store 模块，看到同一份数据。
+</div>
+
+<div class="warn">
+<b>但要注意</b>：只执行一次的前提是<b>同一个 URL</b>。如果路径写法不同（<code>./mod.js</code> 和 <code>../day30/mod.js</code>），浏览器可能当成两个模块，执行两次。
+</div>
+</div>
+
+
+<!-- ========== 10 ========== -->
+<div class="panel" id="s10">
+<h2><span class="num">10</span>导入的是"活的引用"，不是复制品</h2>
+
+<p>这一节是今天最难的点，但面试常问，而且理解它你才算真懂模块。</p>
+
+<p><b>先说结论</b>：<code>import { count }</code> 拿到的不是一个"值"，而是指向原变量的<b>实时引用</b>。对方那边改了，你这边读到的就是新值。</p>
+
+<pre><code><span class="c">// mod-a.js</span>
+<span class="k">export let</span> count = <span class="n">0</span>;
+<span class="k">export function</span> <span class="f">inc</span>() { count++; }</code></pre>
+
+<pre><code><span class="c">// main.js</span>
+<span class="k">import</span> { count, inc } <span class="k">from</span> <span class="s">"./mod-a.js"</span>;
+
+console.<span class="f">log</span>(count);     <span class="c">// 0</span>
+<span class="f">inc</span>();
+console.<span class="f">log</span>(count);     <span class="c">// 1  ← 变了！</span>
+<span class="f">inc</span>();
+console.<span class="f">log</span>(count);     <span class="c">// 2</span></code></pre>
+
+<div class="out">实测输出
+0
+1
+2</div>
+
+<h3>但你不能反向赋值</h3>
+
+<pre><code><span class="k">import</span> { count } <span class="k">from</span> <span class="s">"./mod-a.js"</span>;
+
+count = <span class="n">100</span>;      <span class="c">// ✗ 报错</span></code></pre>
+
+<div class="out">实测输出
+Uncaught TypeError: Assignment to constant variable.</div>
+
+<p><b>导入的绑定是只读的。</b>你可以读它，但不能改它。要改必须调模块里提供的函数（比如 <code>inc()</code>）。</p>
+
+<div class="analogy">
+<b>类比</b>：模块导出的变量就像公司前台挂的电子屏。你能看见上面实时更新的数字（读），但你不能伸手去改屏幕——要改得走内部流程（调函数）。<br><br>
+对比一下：如果你 import 的是一楼大厅的<b>照片</b>（普通值复制），那对方换了内容你还看老的那张。
+</div>
+
+<h3>这条规则的实际用途</h3>
+
+<p>正因为是"活的引用"，<b>计数器、登录状态、配置对象</b>这类东西才能用模块共享：</p>
+
+<pre><code><span class="c">// auth.js</span>
+<span class="k">export let</span> currentUser = <span class="k">null</span>;
+<span class="k">export function</span> <span class="f">login</span>(user) { currentUser = user; }
+<span class="k">export function</span> <span class="f">logout</span>() { currentUser = <span class="k">null</span>; }
+
+<span class="c">// 任何地方</span>
+<span class="k">import</span> { currentUser } <span class="k">from</span> <span class="s">"./auth.js"</span>;
+<span class="c">// 登录后，这里的 currentUser 自动就是新用户</span></code></pre>
+
+<div class="warn">
+<b>但这样写有个坑</b>：<code>currentUser</code> 变了，<b>页面不会自动更新</b>。模块只负责让值保持同步，重画界面还得你自己调 render()——这就是第 29 天模式。等学了 Vue 的响应式，才是自动的。
+</div>
+</div>
+
+
+<!-- ========== 11 ========== -->
+<div class="panel" id="s11">
+<h2><span class="num">11</span>动态 import()：按需加载</h2>
+
+<p>前面所有 <code>import</code> 都写在文件顶部，叫做<b>静态导入</b>——加载时就全部请求完。特点是：不能在 if 里写，不能在函数里写。</p>
+
+<pre><code><span class="k">if</span> (isAdmin) {
+  <span class="k">import</span> { adminPanel } <span class="k">from</span> <span class="s">"./admin.js"</span>;   <span class="c">// ✗ 语法错误</span>
+}</code></pre>
+
+<div class="out">实测输出
+Uncaught SyntaxError: Unexpected token '{'</div>
+
+<p>需要"按条件加载"时，用<b>动态 import</b>——它是个函数，返回 Promise：</p>
+
+<pre><code><span class="c">// 返回 Promise，所以用 await 或 .then</span>
+<span class="k">const</span> admin = <span class="k">await</span> <span class="f">import</span>(<span class="s">"./admin.js"</span>);
+admin.<span class="f">showPanel</span>();</code></pre>
+
+<pre><code><span class="c">// 或者用 .then</span>
+<span class="f">import</span>(<span class="s">"./admin.js"</span>).<span class="f">then</span>(<span class="k">function</span> (mod) {
+  mod.<span class="f">showPanel</span>();
+});</code></pre>
+
+<h3>什么时候用</h3>
+
+<table>
+  <tr><th>场景</th><th>说明</th></tr>
+  <tr><td>条件加载</td><td>只有管理员才需要加载的管理后台</td></tr>
+  <tr><td>首屏优化</td><td>大文件（图表库、编辑器）等真用到再下载</td></tr>
+  <tr><td>路由懒加载</td><td>Vue Router 的 <code>component: () => import('./X.vue')</code>，就是这个</td></tr>
+</table>
+
+<div class="warn">
+<b>注意返回的是模块对象</b>，不是导出项本身。所以要从 <code>mod</code> 上取：
+<code>mod.showPanel</code>，默认导出则是 <code>mod.default</code>。
+</div>
+</div>
+
+
+<!-- ========== 12 ========== -->
+<div class="panel" id="s12">
+<h2><span class="num">12</span>ES Module 与 CommonJS 的区别<span class="tag hot">面试题</span></h2>
+
+<p>你可能在看老代码时见过 <code>require()</code> 和 <code>module.exports</code>——那是<b>CommonJS</b>，Node.js 早期用的模块规范。</p>
+
+<pre><code><span class="c">// CommonJS（老写法，Node 里常见）</span>
+<span class="k">const</span> fs = <span class="f">require</span>(<span class="s">"fs"</span>);
+<span class="k">module</span>.exports = { save, load };
+
+<span class="c">// ES Module（新标准，浏览器和现代 Node 都支持）</span>
+<span class="k">import</span> fs <span class="k">from</span> <span class="s">"fs"</span>;
+<span class="k">export</span> { save, load };</code></pre>
+
+<table>
+  <tr><th>对比项</th><th>CommonJS</th><th>ES Module</th></tr>
+  <tr><td>语法</td><td><code>require</code> / <code>module.exports</code></td><td><code>import</code> / <code>export</code></td></tr>
+  <tr><td>加载时机</td><td>运行时，执行到这行才加载</td><td>静态分析，编译时就确定依赖</td></tr>
+  <tr><td>是否同步</td><td>同步（阻塞）</td><td>异步</td></tr>
+  <tr><td>能否条件加载</td><td>可以，写在 if 里没问题</td><td>静态 import 不行，要用 <code>import()</code></td></tr>
+  <tr><td>导出的是</td><td>值的拷贝</td><td>活的引用</td></tr>
+  <tr><td>能否 tree-shaking</td><td>难（依赖是运行时才知道的）</td><td>可以（依赖在编译时就确定）</td></tr>
+</table>
+
+<h3>tree-shaking 是什么</h3>
+
+<p>打包工具（Vite / webpack）在构建时，会把<b>你 import 了但没用到的东西删掉</b>，减小文件体积。像摇树一样把枯叶摇掉。</p>
+
+<p>ES Module 能做 tree-shaking，是因为它的依赖关系<b>写死在代码结构里</b>（静态），工具一眼就能看出来哪些没用。CommonJS 的 <code>require</code> 可以写在任何地方、路径还能是变量，工具没法静态分析。</p>
+
+<div class="analogy">
+<b>为什么会话里总问这个</b>：因为它能看出你懂不懂"静态 vs 运行时"。答的时候抓住一句就够——<b>ESM 的依赖是静态的，所以在构建期就能分析，能做 tree-shaking；CommonJS 是运行时的，做不到。</b>
+</div>
+</div>
+
+
+<!-- ========== 13 ========== -->
+<div class="panel" id="s13">
+<h2><span class="num">13</span>真实项目里怎么组织模块</h2>
+
+<p>知道语法之后，下一个问题是"文件该怎么分"。这是工程习惯，早养成比晚养好。</p>
+
+<h3>一条基本原则：一个文件只做一件事</h3>
+
+<pre><code>src/
+  main.js              <span class="c">// 入口：只负责 import 和初始化</span>
+  storage.js           <span class="c">// 只管读写 localStorage</span>
+  ui.js                <span class="c">// 只管画界面</span>
+  validate.js          <span class="c">// 只管校验规则</span>
+  api/
+    request.js         <span class="c">// 只管发请求</span>
+    activity.js        <span class="c">// 活动相关的接口</span>
+  utils/
+    date.js            <span class="c">// 日期格式化</span>
+    format.js          <span class="c">// 字符串处理</span></code></pre>
+
+<h3>用你的毕设举例</h3>
+
+<pre><code>src/
+  main.js
+  api/
+    request.js         <span class="c">// axios 实例 + 拦截器</span>
+    activity.js        <span class="c">// 活动列表、详情、报名</span>
+    signin.js          <span class="c">// 扫码签到接口</span>
+  utils/
+    qrcode.js          <span class="c">// 二维码解析</span>
+    time.js
+  components/          <span class="c">// 后面学 Vue 就是 .vue 文件</span></code></pre>
+
+<div class="warn">
+<b>为什么入口文件要"薄"</b>：<code>main.js</code> 只做组装——import 各个模块、调一次初始化。如果入口里塞满业务逻辑，这个文件会越来越长，最后没人敢改。
+</div>
+
+<h3>命名导出的一个实践建议</h3>
+
+<p>工具类文件用<b>命名导出</b>（一个文件导出一堆函数），组件 / 类用<b>默认导出</b>（一个文件一个主角）。</p>
+
+<pre><code><span class="c">// utils/format.js —— 一堆小工具，命名导出</span>
+<span class="k">export function</span> <span class="f">formatDate</span>() {}
+<span class="k">export function</span> <span class="f">formatMoney</span>() {}
+
+<span class="c">// api/activity.js —— 一个领域的一组接口，也是命名导出</span>
+<span class="k">export function</span> <span class="f">getActivities</span>() {}
+<span class="k">export function</span> <span class="f">joinActivity</span>() {}
+
+<span class="c">// 后面 Vue 的单文件组件，用默认导出</span>
+<span class="k">export default</span> { name: <span class="s">"ActivityCard"</span> }</code></pre>
+</div>
+
+
+<!-- ========== 14 ========== -->
+<div class="panel" id="s14">
+<h2><span class="num">14</span>今天的坑清单</h2>
+
+<p>按你踩到的概率排序，前三个几乎人人都会撞。</p>
+
+<table>
+  <tr><th>#</th><th>坑</th><th>报错 / 现象</th><th>怎么修</th></tr>
+  <tr>
+    <td>1</td><td>忘写 <code>type="module"</code></td>
+    <td><code>Cannot use import statement outside a module</code></td>
+    <td>script 标签加 <code>type="module"</code></td>
+  </tr>
+  <tr>
+    <td>2</td><td>路径忘 <code>.js</code></td>
+    <td>Network 面板 404</td>
+    <td>补上后缀</td>
+  </tr>
+  <tr>
+    <td>3</td><td>双击文件用 <code>file://</code> 打开</td>
+    <td><code>blocked by CORS policy</code></td>
+    <td>用 <code>启动预览服务器.bat</code></td>
+  </tr>
+  <tr>
+    <td>4</td><td>默认导出却加了花括号</td>
+    <td><code>does not provide an export named 'xxx'</code></td>
+    <td>去掉 <code>{ }</code></td>
+  </tr>
+  <tr>
+    <td>5</td><td>名字大小写写错</td>
+    <td>同上</td>
+    <td>对照源文件逐字核</td>
+  </tr>
+  <tr>
+    <td>6</td><td>想给 import 的变量赋值</td>
+    <td><code>Assignment to constant variable</code></td>
+    <td>改调模块提供的函数</td>
+  </tr>
+  <tr>
+    <td>7</td><td>静态 import 写进 if / 函数里</td>
+    <td><code>Unexpected token '{'</code></td>
+    <td>改用 <code>await import()</code></td>
+  </tr>
+  <tr>
+    <td>8</td><td>以为 import 拿到的是"复制品"</td>
+    <td>数据跟着对方变，觉得诡异</td>
+    <td>记住是 live binding</td>
+  </tr>
+</table>
+
+<div class="danger">
+<b>一个排查习惯</b>：模块相关的错误，先去 <b>Network 面板</b>看文件有没有真的请求到（404 一眼可见），再看 <b>Console</b> 的报错。<br>
+很多"代码写错了"其实是"文件根本没加载"。
+</div>
+</div>
+
+
+<!-- ========== 15 ========== -->
+<div class="panel" id="s15">
+<h2><span class="num">15</span>练习</h2>
+
+<p>练习写到 <code>02-javascript/practice/day30.html</code>，模块文件放 <code>02-javascript/practice/day30/</code> 目录下。</p>
+
+<h3>第 1 题 · 拆出第一个模块（热身）</h3>
+<p>把第 29 天 Todo 里的存储逻辑拆成 <code>storage.js</code>：导出 <code>save(key, data)</code> 和 <code>load(key)</code>，
+内部用一个私有常量 <code>PREFIX = "todo-"</code>（不导出）。在 <code>main.js</code> 里 import 使用。</p>
+<p><b>验收</b>：控制台能打印出存进去再读出来的对象；在 main.js 里写 <code>PREFIX</code> 会报"没有这个导出"。</p>
+
+<h3>第 2 题 · 五个坑逐个复现</h3>
+<p>把你今天踩的五个错一个一个造出来，<b>把完整报错原文抄进注释</b>，再改对：</p>
+<ul>
+  <li>去掉 <code>type="module"</code></li>
+  <li>import 路径去掉 <code>.js</code></li>
+  <li>默认导出加花括号导入</li>
+  <li>给 import 来的变量赋值</li>
+  <li>把静态 import 写进 <code>if</code> 里</li>
+</ul>
+<p><b>验收</b>：注释里五条报错原文齐全，说明你真的跑过而不是抄我的。</p>
+
+<h3>第 3 题 · 模块级计数器（考"只执行一次"）</h3>
+<p>建 <code>counter.js</code>，内部 <code>let n = 0</code>，导出 <code>inc()</code> 和 <code>get()</code>。
+再建 <code>a.js</code> 和 <code>b.js</code>，两个文件都 import 这个模块，a.js 里调 3 次 <code>inc()</code>，b.js 里打印 <code>get()</code>。
+main.js 依次 import a、b。</p>
+<p><b>验收</b>：b.js 打印出 3，而不是 0。说明两个文件共享同一份状态。</p>
+
+<h3>第 4 题 · 把默认导出和命名导出混起来</h3>
+<p>建 <code>activity.js</code>：默认导出一个 <code>Activity</code> 构造函数（<code>new Activity({title, capacity})</code>），
+同时命名导出常量 <code>STATUS = { DRAFT: "草稿", PUBLISHED: "已发布" }</code>。
+main.js 一行同时导入两者。</p>
+<p><b>验收</b>：能 <code>new Activity(...)</code> 并读到 <code>STATUS.PUBLISHED</code>，两者都在同一行 import 里。</p>
+
+<h3>第 5 题 · 动态 import 做条件加载</h3>
+<p>页面上放一个下拉框选角色（学生 / 管理员）。选"管理员"时用 <code>await import()</code> 加载 <code>admin.js</code>，
+里面导出一个 <code>showPanel()</code> 往页面上加一块管理区域；选"学生"时不加载。</p>
+<p><b>验收</b>：选管理员后才在 Network 面板看到 <code>admin.js</code> 被请求；切回学生不会重复请求。</p>
+
+<div class="kicker">做完把这几个文件发我，我逐个看。前两题必须先过，后三题是今天的深水区。</div>
+</div>
+
+</main>
+</body>
+</html>
