@@ -644,9 +644,11 @@ Uncaught TypeError: Assignment to constant variable.</div>
   <span class="k">import</span> { adminPanel } <span class="k">from</span> <span class="s">"./admin.js"</span>;   <span class="c">// ✗ 语法错误</span>
 }</code></pre>
 
-<div class="out">实测输出（Chrome 新版本）
-Uncaught SyntaxError: An import declaration can only be used at the top level of a module
-（旧一点的版本会报：Unexpected token '{'）</div>
+<div class="out">实测输出（同一条错误，两种文案都出现过）
+① Uncaught SyntaxError: An import declaration can only be used at the top level of a module
+② Uncaught SyntaxError: Unexpected token '{'
+
+取决于浏览器版本和 import 所在的具体位置，根因和修法完全一样。</div>
 
 <p>需要"按条件加载"时，用<b>动态 import</b>——它是个函数，返回 Promise：</p>
 
@@ -805,7 +807,7 @@ admin.<span class="f">showPanel</span>();</code></pre>
   </tr>
   <tr>
     <td>7</td><td>静态 import 写进 if / 函数里</td>
-    <td><code>An import declaration can only be used at the top level of a module</code></td>
+    <td><code>An import declaration can only be used at the top level of a module</code><br>或 <code>Unexpected token '{'</code></td>
     <td>改用 <code>await import()</code></td>
   </tr>
   <tr>
