@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>坑 5 · 静态 import 写进 if</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 24px; line-height: 1.7; }
+  h3 { margin: 0 0 4px; }
+  .task { background: #eef5ff; border-left: 4px solid #1f6feb; padding: 10px 14px; margin: 10px 0; }
+  pre { background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px; white-space: pre-wrap; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h3>坑 5 · 静态 import 写进 if</h3>
+<div class="task"><b>任务</b>：import 声明只能在模块顶层。这一条是语法错误，整份模块作废。</div>
+<script type="module">
+const isAdmin = true;
+
+if (isAdmin) {
+  import { value } from "./mod.js";   // 语法错误
+  console.log("拿到", value);
+}
+</script>
+<script>document.body.insertAdjacentHTML("beforeend", "<p>↑ 上方那个模块一行都没执行</p>")</script>
+<pre>报错在 Console；注意 mod.js 的日志也没出现，说明依赖根本没加载</pre>
+
+<!--
+  ★ 抄下 Console 原文：
+
+
+  ★ 正确做法是什么？（提示：动态 import()）
+-->
+
+</body>
+</html>

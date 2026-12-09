@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>坑 4 · 给 import 来的变量赋值</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 24px; line-height: 1.7; }
+  h3 { margin: 0 0 4px; }
+  .task { background: #eef5ff; border-left: 4px solid #1f6feb; padding: 10px 14px; margin: 10px 0; }
+  pre { background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px; white-space: pre-wrap; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h3>坑 4 · 给 import 来的变量赋值</h3>
+<div class="task"><b>任务</b>：导入的绑定是只读的。页面会自己试一次赋值并显示结果。</div>
+<script type="module">
+import { value } from "./mod.js";
+
+const out = document.getElementById("err");
+out.textContent = "导入成功，value = " + value + "\n\n";
+
+try {
+  value = 100;                     // 错误：导入的绑定不能赋值
+  out.textContent += "赋值成功了？（不应该）";
+} catch (e) {
+  out.textContent += "赋值失败 → " + e.name + ": " + e.message;
+}
+</script>
+<pre id="err">加载中…</pre>
+
+<!--
+  ★ 抄下报错原文：
+
+
+  ★ 想一想：真要改这个值该怎么做？（提示：让模块提供函数）
+-->
+
+</body>
+</html>

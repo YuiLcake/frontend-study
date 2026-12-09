@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>坑 3 · 默认导出却用花括号导入</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 24px; line-height: 1.7; }
+  h3 { margin: 0 0 4px; }
+  .task { background: #eef5ff; border-left: 4px solid #1f6feb; padding: 10px 14px; margin: 10px 0; }
+  pre { background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px; white-space: pre-wrap; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h3>坑 3 · 默认导出却用花括号导入</h3>
+<div class="task"><b>任务</b>：mod-default.js 用的是 export default，这里却写了 import { save }。看 Console 报错原文。</div>
+<script type="module">
+  import { save } from "./mod-default.js";   // 默认导出不能用花括号
+  console.log(save());
+</script>
+<script>console.log("[页面] 普通 script 照常执行")</script>
+<pre>报错在 Console；这块是空的，说明模块没跑起来</pre>
+
+<!--
+  ★ 把 Console 原文抄在这里：
+
+
+  ★ 正确写法是什么？
+-->
+
+</body>
+</html>

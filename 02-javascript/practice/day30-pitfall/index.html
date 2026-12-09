@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Day30 第 2 题 · 五个坑逐个复现</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; margin: 0; padding: 28px 20px 70px; background: #f6f7f9; color: #1c1f24; line-height: 1.75; }
+  main { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .lead { color: #5f6772; font-size: 14px; margin: 0 0 18px; }
+  .card { background: #fff; border: 1px solid #e3e7ec; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 4px 0; color: #5f6772; font-size: 14px; }
+  a.btn { display: inline-block; margin-top: 8px; padding: 6px 14px; background: #1f6feb; color: #fff; text-decoration: none; border-radius: 7px; font-size: 14px; }
+  a.btn:hover { background: #185ed0; }
+  .how { background: #fff6e5; border-left: 4px solid #d99b00; padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 0 0 18px; font-size: 14px; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Day30 第 2 题 · 五个坑逐个复现</h1>
+<p class="lead">每个坑一个独立文件。为什么不能放一起：模块里出现语法错误，整份模块都不执行，后面的坑会被前面的污染。</p>
+
+<div class="how">
+<b>标准操作（每次都要）</b><br>
+① F12 打开 → Network 面板 → 勾上「Disable cache」<br>
+② 打开某个坑的页面，看 Console 的红字<br>
+③ 把报错原文抄进那个文件末尾的注释里<br>
+④ 改成正确写法 → <code>Ctrl+Shift+R</code> 强刷 → 确认能跑
+</div>
+
+<div class="card">
+  <h3>坑 1 · 忘写 type=module</h3>
+  <p>报错只在 Console；页面上看不到。</p>
+  <a class="btn" href="./1-no-module.html">打开</a>
+</div>
+
+<div class="card">
+  <h3>坑 2 · 路径不带 .js</h3>
+  <p>页面会直接显示报错文字，同时去 Network 看状态码。</p>
+  <a class="btn" href="./2-no-extension.html">打开</a>
+</div>
+
+<div class="card">
+  <h3>坑 3 · 默认导出却用花括号导入</h3>
+  <p>报错在 Console；页面那块是空的。</p>
+  <a class="btn" href="./3-default-brackets.html">打开</a>
+</div>
+
+<div class="card">
+  <h3>坑 4 · 给 import 来的变量赋值</h3>
+  <p>页面会自己试一次赋值并显示结果。</p>
+  <a class="btn" href="./4-assign-import.html">打开</a>
+</div>
+
+<div class="card">
+  <h3>坑 5 · 静态 import 写进 if</h3>
+  <p>语法错误，整份模块作废。注意 mod.js 的日志也不会出现。</p>
+  <a class="btn" href="./5-import-in-if.html">打开</a>
+</div>
+
+</main>
+</body>
+</html>

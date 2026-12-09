@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>坑 1 · 忘写 type=module</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 24px; line-height: 1.7; }
+  h3 { margin: 0 0 4px; }
+  .task { background: #eef5ff; border-left: 4px solid #1f6feb; padding: 10px 14px; margin: 10px 0; }
+  pre { background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px; white-space: pre-wrap; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h3>坑 1 · 忘写 type=module</h3>
+<div class="task"><b>任务</b>：下面这一行是错的（少了 type=module 属性）。看 Console 报错原文，抄进末尾注释，然后补上再看。</div>
+<!-- 错误就在这一行 -->
+<script src="./mod.js"></script>
+<script>console.log("[页面] 第二个普通 script 仍然执行了")</script>
+<pre>这个坑的报错只在 Console 里，页面上看不到</pre>
+
+<!--
+  ★ 把你看到的 Console 原文抄在这里：
+
+
+  ★ 补上 type=module 后，Console 应该多出什么日志？
+-->
+
+</body>
+</html>

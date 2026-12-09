@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>坑 2 · 路径不带 .js</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; padding: 24px; line-height: 1.7; }
+  h3 { margin: 0 0 4px; }
+  .task { background: #eef5ff; border-left: 4px solid #1f6feb; padding: 10px 14px; margin: 10px 0; }
+  pre { background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px; white-space: pre-wrap; }
+  code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<h3>坑 2 · 路径不带 .js</h3>
+<div class="task"><b>任务</b>：下面 import 的路径少了 .js。打开页面看报错，再把 .js 补上对比。同时去 Network 看那个请求的状态码。</div>
+<script type="module">
+try {
+  const m = await import("./mod");          // 错误：少了 .js
+  document.getElementById("err").textContent = "居然成功了：value=" + m.value;
+} catch (e) {
+  document.getElementById("err").textContent = e.name + ": " + e.message;
+}
+</script>
+<pre id="err">加载中…</pre>
+
+<!--
+  ★ 把这里显示的报错抄下来：
+
+
+  ★ Network 面板里那个请求的状态码是：
+-->
+
+</body>
+</html>
