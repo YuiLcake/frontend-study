@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>待办清单</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      #newTodo {
+        width: 68%;
+        padding: 8px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      #newTodo.invalid {
+        border-color: #c0392b;
+        background: #fdeeec;
+      }
+      #addBtn {
+        padding: 8px 14px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      #error {
+        color: #c0392b;
+        font-size: 13px;
+        min-height: 20px;
+        margin: 6px 0;
+      }
+      #count {
+        color: #666;
+        font-size: 13px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        border-bottom: 1px solid #eee;
+      }
+      li span {
+        flex: 1;
+        cursor: pointer;
+      }
+      li.done span {
+        text-decoration: line-through;
+        color: #999;
+      }
+      li button {
+        border: none;
+        background: #eee;
+        border-radius: 5px;
+        cursor: pointer;
+        padding: 3px 9px;
+      }
+      li button:hover {
+        background: #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>待办清单</h2>
+
+    <input
+      id="newTodo"
+      type="text"
+      placeholder="输入待办，回车添加"
+      maxlength="50"
+    />
+    <button id="addBtn">添加</button>
+    <div id="error"></div>
+    <div id="count"></div>
+
+    <ul id="list"></ul>
+
+    <script type="module" src="./day30/main.js"></script>
+    <!--这是删掉module的报错：
+﻿
+main.js:1
+ Uncaught SyntaxError: Cannot use import statement outside a module (at main.js:1:1)
+ 
+ 我将import中的.js删掉了，但是没有报错功能正常
+
+我将save改成default后，又没有报错，功能正常
+
+在代码的顶部上直接写if里面用import直接报错后面的代码都失效了，An import declaration can only be used at the top level of a module
+ -->
+  </body>
+</html>
