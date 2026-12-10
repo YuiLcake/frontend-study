@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第 31 天 · class 与面向对象</title>
+<style>
+  :root {
+    --page-bg: #f6f7f9;
+    --panel-bg: #ffffff;
+    --inner-bg: #f2f4f7;
+    --code-bg: #1e2430;
+    --text: #1c1f24;
+    --muted: #5f6772;
+    --line: #e3e7ec;
+    --accent: #1f6feb;
+    --green: #1a7f4b;
+    --red: #c0392b;
+    --amber: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px;
+    background: var(--page-bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 15.5px; line-height: 1.85;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.04);
+  }
+  h2 {
+    font-size: 20px; margin: 0 0 14px; padding-bottom: 9px;
+    border-bottom: 2px solid var(--line);
+  }
+  h2 .num {
+    display: inline-block; min-width: 30px; height: 30px; line-height: 30px;
+    text-align: center; background: var(--accent); color: #fff;
+    border-radius: 7px; font-size: 15px; margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: #111; }
+  h3:first-of-type { margin-top: 6px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 9px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+
+  code {
+    background: var(--inner-bg); padding: 1.5px 6px; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #b5325c;
+  }
+  pre {
+    background: var(--code-bg); color: #dfe6f0; padding: 15px 17px;
+    border-radius: 8px; overflow-x: auto; margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.2px; line-height: 1.72;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c { color: #7d8b9e; }
+  .k { color: #ff8072; }
+  .s { color: #9ee493; }
+  .n { color: #ffcc66; }
+  .f { color: #7ec8ff; }
+
+  .analogy {
+    background: #eef5ff; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .analogy b { color: var(--accent); }
+  .warn {
+    background: #fff6e5; border-left: 4px solid #d99b00;
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .warn b { color: var(--amber); }
+  .danger {
+    background: #fdeeec; border-left: 4px solid var(--red);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .danger b { color: var(--red); }
+  .out {
+    background: #0f1a14; color: #b9f0cb; border-left: 4px solid var(--green);
+    padding: 11px 15px; border-radius: 0 7px 7px 0; margin: 10px 0;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap;
+    line-height: 1.7;
+  }
+  .out::before {
+    content: "实测输出"; display: block; color: #6f9d80;
+    font-size: 11.5px; letter-spacing: 1px; margin-bottom: 6px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px;
+  }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--inner-bg); font-weight: 700; }
+  td code { font-size: 12.8px; }
+
+  .toc { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 24px; margin-bottom: 22px; }
+  .toc ol { margin: 6px 0; padding-left: 22px; }
+  .toc li { margin: 3px 0; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .tag {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px;
+    border-radius: 20px; margin-left: 8px; vertical-align: middle;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .tag.new { background: #e7f5ec; color: var(--green); }
+  .tag.old { background: #eef1f5; color: var(--muted); }
+  .tag.hot { background: #fdeeec; color: var(--red); }
+
+  .kicker {
+    display: inline-block; background: var(--inner-bg); color: var(--muted);
+    font-size: 12.5px; padding: 2px 10px; border-radius: 5px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>第 31 天 · class 与面向对象</h1>
+<p class="lead">今天把昨天的「构造函数 + prototype」用另一种写法重写一遍，顺便补上继承、静态成员和私有字段。</p>
+<p class="meta">2026-12-11 · W8 第二讲 · 承接第 30 天构造函数 · 配套演示：<code>demo.html</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">昨天那套写法，痛点在哪</a></li>
+    <li><a href="#s2">class 是语法糖，不是新东西</a></li>
+    <li><a href="#s3">第一个类：class + constructor</a> <span class="tag new">新</span></li>
+    <li><a href="#s4">new 到底做了什么（和昨天对照）</a></li>
+    <li><a href="#s5">实例方法自动进 prototype</a></li>
+    <li><a href="#s6">属性写在哪：constructor 还是 class fields</a> <span class="tag new">新</span></li>
+    <li><a href="#s7">继承：extends</a> <span class="tag new">新</span></li>
+    <li><a href="#s8">super 的两个身份</a> <span class="tag hot">难点</span></li>
+    <li><a href="#s9">方法重写</a></li>
+    <li><a href="#s10">静态成员 static</a> <span class="tag new">新</span></li>
+    <li><a href="#s11">私有字段 #：真的私有</a> <span class="tag new">新</span></li>
+    <li><a href="#s12">getter / setter</a></li>
+    <li><a href="#s13">三条硬限制</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s14">class 在真实项目里出现在哪</a></li>
+    <li><a href="#s15">今天的坑清单</a></li>
+    <li><a href="#s16">练习</a></li>
+  </ol>
+</div>
+
+
+<!-- ========== 1 ========== -->
+<div class="panel" id="s1">
+<h2><span class="num">1</span>昨天那套写法，痛点在哪</h2>
+
+<p>第 30 天你写的构造函数是这样的：</p>
+
+<pre><code><span class="k">function</span> <span class="f">Activity</span>({ title, capacity = <span class="n">0</span> }) {
+  <span class="k">this</span>.title = title;
+  <span class="k">this</span>.capacity = capacity;
+  <span class="k">this</span>.enrolled = <span class="n">0</span>;
+}
+
+Activity.prototype.join = <span class="k">function</span> () {
+  <span class="k">if</span> (<span class="k">this</span>.enrolled &gt;= <span class="k">this</span>.capacity) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">this</span>.enrolled++;
+  <span class="k">return</span> <span class="k">true</span>;
+};</code></pre>
+
+<p>能跑，但用起来有四个别扭的地方：</p>
+
+<table>
+  <tr><th>别扭点</th><th>说明</th></tr>
+  <tr><td>数据和逻辑分家</td><td>属性写在构造函数里，方法写在 <code>prototype</code> 上，两处来回跳</td></tr>
+  <tr><td>漏写 <code>new</code> 会出怪事</td><td>不加 new 时 <code>this</code> 是 undefined，报错信息还不好读</td></tr>
+  <tr><td>继承要手动接原型链</td><td><code>Child.prototype = Object.create(Parent.prototype)</code>，还要补 <code>constructor</code></td></tr>
+  <tr><td>没有"真的私有"</td><td>任何属性外面都能读写，没有任何保护</td></tr>
+</table>
+
+<p><b>class 就是把上面这四件事一次性解决。</b>它不是新功能，是更好用的写法。</p>
+</div>
+
+
+<!-- ========== 2 ========== -->
+<div class="panel" id="s2">
+<h2><span class="num">2</span>class 是语法糖，不是新东西</h2>
+
+<p>先说清楚，免得你以为要重学一套：</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> { }
+<span class="k">typeof</span> Activity;          <span class="c">// 结果是什么？</span></code></pre>
+
+<div class="out">实测输出
+"function"</div>
+
+<p><b>class 出来的东西，类型仍然是 function。</b>它本质上是「构造函数 + prototype」的另一种写法，行话叫<b>语法糖</b>（syntactic sugar）——让代码更甜、更好读，但底层还是同一套机制。</p>
+
+<div class="analogy">
+<b>类比</b>：速溶咖啡和现磨咖啡都是咖啡。class 就是那包速溶——冲起来快，喝的是一个东西。
+</div>
+
+<div class="warn">
+<b>为什么值得学</b>：Vue 3 的组件、Pinia 的 store、Element Plus 的部分封装、以及以后你写 TypeScript 类，全都用 class。
+真实项目里几乎见不到手写 <code>prototype</code> 的代码。
+</div>
+</div>
+
+
+<!-- ========== 3 ========== -->
+<div class="panel" id="s3">
+<h2><span class="num">3</span>第一个类：class + constructor</h2>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>({ title, capacity = <span class="n">0</span> }) {
+    <span class="k">this</span>.title = title;
+    <span class="k">this</span>.capacity = capacity;
+    <span class="k">this</span>.enrolled = <span class="n">0</span>;
+  }
+}</code></pre>
+
+<p>就这三样东西：</p>
+
+<table>
+  <tr><th>部分</th><th>作用</th></tr>
+  <tr><td><code>class Activity</code></td><td>类的名字，首字母大写（约定，不是强制）</td></tr>
+  <tr><td><code>constructor(...)</code></td><td>构造函数，<code>new</code> 的时候自动执行</td></tr>
+  <tr><td><code>this.xxx = ...</code></td><td>和昨天一模一样，往对象上挂属性</td></tr>
+</table>
+
+<p><b>对照昨天的代码</b>：<code>function Activity({...})</code> 变成了 <code>constructor({...})</code>，其余一行没变。</p>
+
+<div class="warn">
+<b><code>constructor</code> 这个名字不能改</b>。写成 <code>construct</code> 或 <code>init</code> 都只是普通方法，<code>new</code> 的时候不会执行，你的对象会是个空壳。
+</div>
+
+<h3>实例化</h3>
+
+<pre><code><span class="k">const</span> a = <span class="k">new</span> <span class="f">Activity</span>({ title: <span class="s">"活动1"</span>, capacity: <span class="n">10</span> });
+
+console.<span class="f">log</span>(a.title);          <span class="c">// 活动1</span>
+console.<span class="f">log</span>(Object.<span class="f">keys</span>(a));   <span class="c">// 自己身上有哪些属性</span></code></pre>
+
+<div class="out">实测输出
+活动1
+[ 'title', 'capacity' ]</div>
+</div>
+
+
+<!-- ========== 4 ========== -->
+<div class="panel" id="s4">
+<h2><span class="num">4</span>new 到底做了什么（和昨天对照）</h2>
+
+<p>昨天讲过 <code>new</code> 做四件事，用 class 时完全一样：</p>
+
+<pre><code><span class="k">const</span> a = <span class="k">new</span> <span class="f">Activity</span>({ title: <span class="s">"活动1"</span> });
+
+<span class="c">// 等价于：</span>
+<span class="c">// ① 造一个空对象</span>
+<span class="c">// ② 让它的原型指向 Activity.prototype</span>
+<span class="c">// ③ 拿这个对象当 this，执行 constructor</span>
+<span class="c">// ④ 返回这个对象</span></code></pre>
+
+<div class="analogy">
+<b>一句话</b>：<code>new</code> 负责造房子并把它交给 constructor 装修，constructor 只负责往 <code>this</code> 上挂东西。<br>
+所以 <code>constructor</code> 里<b>不需要 return</b>——房子是 new 造的，不是你造的。
+</div>
+</div>
+
+
+<!-- ========== 5 ========== -->
+<div class="panel" id="s5">
+<h2><span class="num">5</span>实例方法自动进 prototype</h2>
+
+<p>这是 class 最省事的一点：<b>写在 class 里的方法，自动进 prototype，不用你手写 <code>Activity.prototype.xxx = ...</code></b>。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>({ title }) { <span class="k">this</span>.title = title; }
+
+  <span class="f">join</span>() {                       <span class="c">// ← 直接写，不加 function</span>
+    <span class="k">return</span> <span class="s">"join 被调用了"</span>;
+  }
+}</code></pre>
+
+<p>验证一下它到底在哪：</p>
+
+<pre><code><span class="k">const</span> a = <span class="k">new</span> <span class="f">Activity</span>({ title: <span class="s">"x"</span> });
+
+a.<span class="f">hasOwnProperty</span>(<span class="s">"join"</span>);                    <span class="c">// 在不在实例自己身上？</span>
+<span class="k">typeof</span> Activity.prototype.join;                <span class="c">// 在不在原型上？</span>
+Object.<span class="f">getOwnPropertyDescriptor</span>(Activity.prototype, <span class="s">"join"</span>).enumerable;</code></pre>
+
+<div class="out">实测输出
+false                               ← 不在实例身上
+function                            ← 在 prototype 上
+false                               ← 而且不可枚举</div>
+
+<p><b>"不可枚举"是什么意思</b>：用 <code>for...in</code> 或 <code>Object.keys</code> 遍历不到它。</p>
+
+<p>昨天手写的 <code>Activity.prototype.join = function(){}</code> 是可枚举的，class 方法默认不可枚举——这是 class 比手写更"正"的一个细节，因为它本来就不该被当成数据遍历。</p>
+
+<div class="warn">
+<b>注意方法的写法</b>：class 里写方法不加 <code>function</code> 关键字，也不加逗号。<br>
+写成 <code>join: function() {}</code> 或 <code>join() {},</code> 都是语法错误。
+</div>
+</div>
+
+
+<!-- ========== 6 ========== -->
+<div class="panel" id="s6">
+<h2><span class="num">6</span>属性写在哪：constructor 还是 class fields</h2>
+
+<p>属性有两种写法，效果一样，但要会认：</p>
+
+<h3>写法一：在 constructor 里赋值（昨天学的）</h3>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>({ title }) {
+    <span class="k">this</span>.title = title;
+    <span class="k">this</span>.enrolled = <span class="n">0</span>;
+  }
+}</code></pre>
+
+<h3>写法二：类字段 class fields（ES2022 起）</h3>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  enrolled = <span class="n">0</span>;              <span class="c">// 直接写在类里，不用 this</span>
+  status = <span class="s">"草稿"</span>;
+
+  <span class="f">constructor</span>({ title }) {
+    <span class="k">this</span>.title = title;
+  }
+}</code></pre>
+
+<p><b>类字段会在 constructor 执行之前，自动挂到每个实例上。</b>所以 <code>enrolled</code> 不需要在 constructor 里再写一遍。</p>
+
+<table>
+  <tr><th></th><th>constructor 里赋值</th><th>类字段</th></tr>
+  <tr><td>需要参数吗</td><td>可以</td><td>不行（拿不到参数）</td></tr>
+  <tr><td>适合什么</td><td>来自外部的值（title、capacity）</td><td>固定初值（0、"草稿"、空数组 []）</td></tr>
+  <tr><td>可读性</td><td>属性多了会挤</td><td>一眼看清这个类有哪些属性</td></tr>
+</table>
+
+<div class="warn">
+<b>实践建议</b>：需要外部传的放 constructor，固定初值放类字段。你现在写毕设的模型层可以这么用，属性清单一眼可见。
+</div>
+</div>
+
+
+<!-- ========== 7 ========== -->
+<div class="panel" id="s7">
+<h2><span class="num">7</span>继承：extends</h2>
+
+<p>假设除了「普通活动」，还有「会议」——它有活动的全部能力，另外多一个会议室。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>({ title, capacity = <span class="n">0</span> }) {
+    <span class="k">this</span>.title = title;
+    <span class="k">this</span>.capacity = capacity;
+  }
+  <span class="f">join</span>() { <span class="k">return</span> <span class="s">"join 被调用了"</span>; }
+}
+
+<span class="k">class</span> <span class="f">Meeting</span> <span class="k">extends</span> <span class="f">Activity</span> {      <span class="c">// ← extends</span>
+  <span class="f">constructor</span>(options) {
+    <span class="k">super</span>(options);                      <span class="c">// ← 先调父类</span>
+    <span class="k">this</span>.room = options.room;
+  }
+}</code></pre>
+
+<div class="out">实测输出
+m = new Meeting({ title: "班会", capacity: 30, room: "A101" })
+m.title      → "班会"          ← 父类给的
+m.room       → "A101"          ← 子类加的
+m instanceof Activity → true   ← 子类实例也是父类的实例</div>
+
+<p><code>extends</code> 一句话：<b>子类自动拥有父类的所有属性和方法，并且可以再加自己的。</b></p>
+
+<p><b>昨天的写法要这么写</b>（对比一下就知道 class 省了多少事）：</p>
+
+<pre><code><span class="c">// 昨天：手动接原型链，四行还不能少</span>
+<span class="k">function</span> <span class="f">Meeting</span>(options) {
+  Activity.<span class="f">call</span>(<span class="k">this</span>, options);      <span class="c">// 手动调父类</span>
+  <span class="k">this</span>.room = options.room;
+}
+Meeting.prototype = Object.<span class="f">create</span>(Activity.prototype);
+Meeting.prototype.constructor = Meeting;   <span class="c">// 这行忘了就出错</span></code></pre>
+</div>
+
+
+<!-- ========== 8 ========== -->
+<div class="panel" id="s8">
+<h2><span class="num">8</span>super 的两个身份<span class="tag hot">难点</span></h2>
+
+<p><code>super</code> 在两种位置有<b>两种完全不同的含义</b>，这是最容易混的点。</p>
+
+<h3>身份一：在 constructor 里当函数调用 —— <code>super(options)</code></h3>
+
+<p>意思是"<b>执行父类的构造函数</b>"，等价于昨天的 <code>Activity.call(this, options)</code>。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Meeting</span> <span class="k">extends</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>(options) {
+    <span class="k">super</span>(options);        <span class="c">// ① 让父类往 this 上挂 title / capacity</span>
+    <span class="k">this</span>.room = options.room;   <span class="c">// ② 再挂自己的</span>
+  }
+}</code></pre>
+
+<div class="danger">
+<b>顺序不能反</b>：在 <code>super()</code> 之前用 <code>this</code>，直接报错。<br>
+原因：子类的 <code>this</code> 是父类 constructor 创建的，<code>super()</code> 没跑之前，根本还没有这个对象。
+</div>
+
+<pre><code><span class="k">class</span> <span class="f">Bad</span> <span class="k">extends</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>(o) {
+    <span class="k">this</span>.x = <span class="n">1</span>;      <span class="c">// ✗ 先用了 this</span>
+    <span class="k">super</span>(o);
+  }
+}</code></pre>
+
+<div class="out">实测输出
+ReferenceError: Must call super constructor in derived class before accessing 'this'
+or returning from derived constructor</div>
+
+<h3>身份二：在方法里当对象用 —— <code>super.join()</code></h3>
+
+<p>意思是"<b>调用父类的同名方法</b>"。注意这里有括号、有点。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Meeting</span> <span class="k">extends</span> <span class="f">Activity</span> {
+  <span class="f">join</span>() {
+    <span class="k">return</span> <span class="s">"会议版 / "</span> + <span class="k">super</span>.<span class="f">join</span>();   <span class="c">// ← 调父类的 join</span>
+  }
+}</code></pre>
+
+<div class="out">实测输出
+m.join() → "会议版 / join 被调用了"</div>
+
+<table>
+  <tr><th>写法</th><th>位置</th><th>含义</th></tr>
+  <tr><td><code>super(options)</code></td><td>constructor 里</td><td>调父类构造函数</td></tr>
+  <tr><td><code>super.join()</code></td><td>普通方法里</td><td>调父类的同名方法</td></tr>
+</table>
+</div>
+
+
+<!-- ========== 9 ========== -->
+<div class="panel" id="s9">
+<h2><span class="num">9</span>方法重写</h2>
+
+<p>子类写一个和父类同名的方法，就叫<b>重写</b>（override）。调用时用子类的版本。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">describe</span>() { <span class="k">return</span> <span class="s">"普通活动"</span>; }
+}
+
+<span class="k">class</span> <span class="f">Meeting</span> <span class="k">extends</span> <span class="f">Activity</span> {
+  <span class="f">describe</span>() { <span class="k">return</span> <span class="s">"会议"</span>; }   <span class="c">// 覆盖掉父类版本</span>
+}</code></pre>
+
+<div class="out">实测输出
+new Activity().describe() → "普通活动"
+new Meeting().describe()  → "会议"</div>
+
+<p><b>想保留父类逻辑就加 super</b>：</p>
+
+<pre><code><span class="f">describe</span>() {
+  <span class="k">return</span> <span class="s">"会议 —— "</span> + <span class="k">super</span>.<span class="f">describe</span>();
+}</code></pre>
+
+<div class="out">实测输出
+→ "会议 —— 普通活动"</div>
+
+<div class="analogy">
+<b>类比</b>：父类的版本是"员工手册第 3 条"，子类可以整条重写（覆盖），也可以写"在第 3 条基础上，再加一条补充"（super）。
+</div>
+</div>
+
+
+<!-- ========== 10 ========== -->
+<div class="panel" id="s10">
+<h2><span class="num">10</span>静态成员 static</h2>
+
+<p>加 <code>static</code> 的东西<b>属于类本身，不属于实例</b>。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="k">static</span> count = <span class="n">0</span>;                     <span class="c">// 静态属性</span>
+
+  <span class="f">constructor</span>({ title }) {
+    <span class="k">this</span>.title = title;
+    Activity.count++;                     <span class="c">// 每 new 一个就 +1</span>
+  }
+
+  <span class="k">static</span> <span class="f">create</span>(o) {                 <span class="c">// 静态方法</span>
+    <span class="k">return</span> <span class="k">new</span> <span class="f">Activity</span>(o);
+  }
+}</code></pre>
+
+<div class="out">实测输出
+Activity.count              → 1        ← 挂在类上
+Activity.create({...}).title → "x"      ← 类能直接调
+new Activity({}).count      → undefined ← 实例上没有！
+</div>
+
+<div class="danger">
+<b>最容易错的一条</b>：实例上<b>拿不到</b>静态成员。<br>
+<code>a.count</code> 是 <code>undefined</code>，必须写 <code>Activity.count</code>。
+</div>
+
+<h3>什么时候用 static</h3>
+
+<table>
+  <tr><th>用法</th><th>例子</th></tr>
+  <tr><td>计数器 / 全局配置</td><td>已创建多少个实例、默认分页大小</td></tr>
+  <tr><td>工厂方法</td><td><code>Activity.create()</code>、<code>Activity.fromJSON()</code></td></tr>
+  <tr><td>工具函数</td><td>判断是不是合法活动、格式化</td></tr>
+</table>
+
+<p><b>真实项目里</b>：<code>Array.from()</code>、<code>Object.keys()</code>、<code>Math.max()</code> 全是静态方法——它们不需要先 new 一个数组或对象才能用。</p>
+</div>
+
+
+<!-- ========== 11 ========== -->
+<div class="panel" id="s11">
+<h2><span class="num">11</span>私有字段 #：真的私有</h2>
+
+<p>昨天的对象没有任何保护，<code>a.enrolled = 999</code> 一句话就把数据改了。class 提供了真正的外部不可见字段：</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  #secret = <span class="n">42</span>;                    <span class="c">// ← 前面加 # 就是私有</span>
+
+  <span class="f">getSecret</span>() { <span class="k">return</span> <span class="k">this</span>.#secret; }   <span class="c">// 类内部能访问</span>
+}
+
+<span class="k">const</span> a = <span class="k">new</span> <span class="f">Activity</span>();
+a.#secret;                              <span class="c">// ✗ 外面直接访问</span></code></pre>
+
+<div class="out">实测输出（编译阶段就失败，整份模块都不执行）
+SyntaxError: Private field '#secret' must be declared in an enclosing class</div>
+
+<div class="danger">
+<b>注意这条报错的性质</b>：它不是运行时错误，是<b>语法错误</b>——代码根本不会跑。<br>
+所以一旦你写错私有字段名，页面会直接空白，控制台一条 SyntaxError，且没有任何业务日志。
+</div>
+
+<h3>想"偷"也偷不到</h3>
+
+<pre><code>a[<span class="s">"#secret"</span>];         <span class="c">// 用字符串当属性名</span>
+<span class="s">"#secret"</span> <span class="k">in</span> a;        <span class="c">// 用 in 检查</span>
+Object.<span class="f">keys</span>(a);        <span class="c">// 遍历</span></code></pre>
+
+<div class="out">实测输出
+a["#secret"]      → undefined
+"#secret" in a    → false
+Object.keys(a)    → []           ← 私有字段不会出现在这里</div>
+
+<p><b>这就是 class 相对昨天写法的最大好处</b>：能真正把内部状态藏起来，只暴露你想暴露的方法。</p>
+
+<div class="warn">
+<b>命名约定 vs 真的私有</b><br>
+老代码里常见 <code>this._enrolled</code>（下划线开头），那只是<b>约定</b>"别碰"，技术上照样能改。<br>
+<code>#</code> 是<b>语言级别</b>阻止，效果完全不同。
+</div>
+</div>
+
+
+<!-- ========== 12 ========== -->
+<div class="panel" id="s12">
+<h2><span class="num">12</span>getter / setter</h2>
+
+<p>想让某个属性"看起来是普通属性，读写时却有逻辑"，用 <code>get</code> / <code>set</code>。</p>
+
+<pre><code><span class="k">class</span> <span class="f">Activity</span> {
+  <span class="f">constructor</span>({ capacity = <span class="n">0</span> }) {
+    <span class="k">this</span>.capacity = capacity;
+  }
+
+  <span class="k">get</span> <span class="f">full</span>() {                       <span class="c">// 读 full 时执行</span>
+    <span class="k">return</span> <span class="k">this</span>.capacity === <span class="n">0</span>;
+  }
+
+  <span class="k">set</span> <span class="f">full</span>(v) {                        <span class="c">// 写 full 时执行</span>
+    <span class="k">this</span>.capacity = v ? <span class="n">0</span> : <span class="k">this</span>.capacity;
+  }
+}</code></pre>
+
+<div class="out">实测输出
+a.full        → false      ← 没用括号，是"读属性"的样子
+a.full = true → 相当于执行 set</div>
+
+<p><b>关键点：调用时不用写括号。</b><code>a.full</code> 不是 <code>a.full()</code>——用起来像属性，实际是函数。</p>
+
+<div class="warn">
+<b>常见用途</b>：<br>
+· 计算属性（全名 = 姓 + 名、签到了没 = enrolled &gt; 0）<br>
+· 赋值时校验（capacity 不能被设成负数）<br>
+· 兼容老数据（读的时候顺手转格式）<br><br>
+<b>Vue 3 的 computed 就是同一个思路</b>——你只是写了个"读的时候算一下"的东西。
+</div>
+</div>
+
+
+<!-- ========== 13 ========== -->
+<div class="panel" id="s13">
+<h2><span class="num">13</span>三条硬限制<span class="tag hot">必踩</span></h2>
+
+<h3>限制一：必须用 new 调用</h3>
+
+<pre><code><span class="f">Activity</span>({ title: <span class="s">"x"</span> });      <span class="c">// 忘了 new</span></code></pre>
+
+<div class="out">实测输出
+TypeError: Class constructor Activity cannot be invoked without 'new'</div>
+
+<p>比昨天的报错清楚多了——直接告诉你"少了 new"。</p>
+
+<h3>限制二：class 不会提升</h3>
+
+<pre><code><span class="k">new</span> <span class="f">Foo</span>();          <span class="c">// 先用</span>
+<span class="k">class</span> <span class="f">Foo</span> {}        <span class="c">// 后声明</span></code></pre>
+
+<div class="out">实测输出
+ReferenceError: Cannot access 'Foo' before initialization</div>
+
+<p>函数声明会提升（可以先调用后定义），<b>class 不会</b>。所以要写在用它的地方之前。</p>
+
+<p>这其实是好事：逼你把顺序写清楚，避免"文件底部藏了个定义"这种难查的情况。</p>
+
+<h3>限制三：class 内部自动是严格模式</h3>
+
+<p>不用写 <code>"use strict"</code>，class 里的代码默认就是严格模式。</p>
+
+<pre><code><span class="c">// 普通函数单独调用</span>
+<span class="k">function</span> <span class="f">f</span>() { <span class="k">return</span> <span class="k">this</span>; }
+<span class="f">f</span>();                    <span class="c">// 传统脚本里是 window，模块里是 undefined</span>
+
+<span class="c">// class 里的方法</span>
+<span class="k">class</span> <span class="f">S</span> { <span class="f">m</span>() { <span class="k">return</span> <span class="k">this</span>; } }
+<span class="k">new</span> <span class="f">S</span>().<span class="f">m</span>();          <span class="c">// 一定是对象</span></code></pre>
+
+<div class="out">实测输出（在模块文件里）
+普通函数单独调用 → undefined
+new S().m()      → object</div>
+
+<h3>额外一条：箭头函数不能当构造函数</h3>
+
+<pre><code><span class="k">const</span> <span class="f">f</span> = () =&gt; {};
+<span class="k">new</span> <span class="f">f</span>();</code></pre>
+
+<div class="out">实测输出
+TypeError: f is not a constructor</div>
+
+<p>原因：箭头函数没有自己的 <code>this</code>，也没有 <code>prototype</code>，没法用来造对象。</p>
+</div>
+
+
+<!-- ========== 14 ========== -->
+<div class="panel" id="s14">
+<h2><span class="num">14</span>class 在真实项目里出现在哪</h2>
+
+<p>你现在写的都是小练习，但 class 在真实代码里到处都是。举三个你马上会遇到的：</p>
+
+<h3>① 错误类型（FastAPI 后端返回错误时，前端常常要区分）</h3>
+
+<pre><code><span class="k">class</span> <span class="f">ApiError</span> <span class="k">extends</span> <span class="f">Error</span> {
+  <span class="f">constructor</span>(message, status) {
+    <span class="k">super</span>(message);
+    <span class="k">this</span>.name = <span class="s">"ApiError"</span>;
+    <span class="k">this</span>.status = status;
+  }
+}
+
+<span class="k">try</span> { <span class="c">/* 请求 */</span> }
+<span class="k">catch</span> (e) {
+  <span class="k">if</span> (e <span class="k">instanceof</span> <span class="f">ApiError</span>) console.<span class="f">log</span>(<span class="s">"状态码"</span>, e.status);
+}</code></pre>
+
+<p><b>这段你写毕设一定会用</b>——后端返回 401/403/422 时，前端要能区分"该跳登录"还是"该提示表单错误"。</p>
+
+<h3>② Pinia 的 store（W11 会学）</h3>
+
+<pre><code><span class="c">// Pinia 内部就是用一个类来管理 store 实例</span>
+<span class="c">// 你写的是配置对象，但它背后是 new 出来的实例</span></code></pre>
+
+<h3>③ 第三方库</h3>
+
+<p>图表库的 <code>new Chart(ctx, config)</code>、地图的 <code>new AMap.Map()</code>、拖拽的 <code>new Sortable()</code>——全是 class。</p>
+
+<div class="analogy">
+<b>为什么前端现在用得少了</b>：因为 Vue / React 用"函数 + 状态"代替了"类组件"。但**你要能读懂**别人的类，**自己写业务时用函数就够了**。<br>
+明天学 Vue 你就会发现：组件是函数，但 store、工具类、错误类型这些都是 class。
+</div>
+</div>
+
+
+<!-- ========== 15 ========== -->
+<div class="panel" id="s15">
+<h2><span class="num">15</span>今天的坑清单</h2>
+
+<table>
+  <tr><th>#</th><th>坑</th><th>报错 / 现象</th></tr>
+  <tr>
+    <td>1</td><td>忘了 <code>new</code></td>
+    <td><code>Class constructor X cannot be invoked without 'new'</code></td>
+  </tr>
+  <tr>
+    <td>2</td><td>constructor 名字写错（写 init / construct）</td>
+    <td>不报错，但对象是空壳，属性全是 undefined</td>
+  </tr>
+  <tr>
+    <td>3</td><td>子类在 <code>super()</code> 之前用 <code>this</code></td>
+    <td><code>Must call super constructor ... before accessing 'this'</code></td>
+  </tr>
+  <tr>
+    <td>4</td><td>在实例上取静态成员</td>
+    <td>不报错，得到 <code>undefined</code></td>
+  </tr>
+  <tr>
+    <td>5</td><td>在类外部访问 <code>#私有字段</code></td>
+    <td><code>SyntaxError: Private field '#x' must be declared in an enclosing class</code></td>
+  </tr>
+  <tr>
+    <td>6</td><td>class 里方法写成 <code>join: function(){}</code></td>
+    <td>语法错误</td>
+  </tr>
+  <tr>
+    <td>7</td><td>先 <code>new</code> 后声明 class</td>
+    <td><code>Cannot access 'X' before initialization</code></td>
+  </tr>
+  <tr>
+    <td>8</td><td>getter 后面加了括号 <code>a.full()</code></td>
+    <td><code>a.full is not a function</code></td>
+  </tr>
+</table>
+
+<div class="danger">
+<b>第 3 条和第 5 条要特别注意</b>：一个是运行时抛错，一个是<b>编译期</b>就失败（整份模块不执行、页面空白）。<br>
+看到页面突然全白 + 控制台只有一条 SyntaxError，先想是不是私有字段写错了。
+</div>
+</div>
+
+
+<!-- ========== 16 ========== -->
+<div class="panel" id="s16">
+<h2><span class="num">16</span>练习</h2>
+
+<p>写到 <code>02-javascript/practice/day31.html</code> 与 <code>02-javascript/practice/day31/</code> 目录下，全部用 ES Module 组织。</p>
+
+<h3>第 1 题 · 把昨天的 Activity 改写成 class</h3>
+<p>把 <code>day30/activity.js</code> 用 class 重写：constructor 收 <code>{ title, capacity }</code>，
+方法 <code>join()</code> 放在类里，导出方式不变（默认导出类，命名导出 STATUS）。</p>
+<p><b>验收</b>：原来 main.js 里 <code>new Activity({...})</code> 不用改一行就能跑；<code>a.hasOwnProperty("join")</code> 是 false。</p>
+
+<h3>第 2 题 · 加一个子类</h3>
+<p>写 <code>class Meeting extends Activity</code>，多一个 <code>room</code> 属性，重写 <code>join()</code>，
+用 <code>super.join()</code> 保留父类逻辑再拼上"会议版"。</p>
+<p><b>验收</b>：<code>new Meeting({title, capacity, room})</code> 能拿到三个属性；<code>m instanceof Activity</code> 为 true；join 输出带"会议版"。</p>
+
+<h3>第 3 题 · 加私有字段和 getter</h3>
+<p>给 Activity 加私有字段 <code>#enrolled</code>，用 <code>get enrolled()</code> 暴露只读值，
+用 <code>join()</code> 内部累加。再加 <code>get full()</code> 返回"是否已满"。</p>
+<p><b>验收</b>：外部 <code>a.enrolled</code> 能读；<code>a.enrolled = 999</code> 不生效（要么报错要么被 setter 挡住）；
+<code>a.full</code> 在满员时是 true。</p>
+
+<h3>第 4 题 · 静态工厂方法</h3>
+<p>给 Activity 加 <code>static create(options)</code>，内部做参数校验（title 不能为空），不合法就抛错。</p>
+<p><b>验收</b>：<code>Activity.create({title:""})</code> 抛错；合法时返回实例。<code>a.create</code> 是 undefined。</p>
+
+<h3>第 5 题 · 用类做一个请求错误类型</h3>
+<p>写 <code>class ApiError extends Error</code>，带 <code>status</code> 字段。
+再写一个 <code>request(url)</code> 函数，用 fetch 请求一个不存在的地址，失败时抛 <code>new ApiError("请求失败", 404)</code>，
+外层用 try/catch 判断 <code>e instanceof ApiError</code> 后打印状态码。</p>
+<p><b>验收</b>：控制台打印出 "状态码 404"，且 <code>e.name</code> 是 "ApiError"。</p>
+
+<div class="kicker">前两题必须先过；第 3–5 题是今天的深水区。做完发我，我逐个看。</div>
+</div>
+
+</main>
+</body>
+</html>
