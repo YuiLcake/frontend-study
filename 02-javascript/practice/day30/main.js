@@ -1,12 +1,15 @@
 import { save, load } from "./storage.js";
 import { a } from "./a.js";
 import { b } from "./b.js";
+import Activity, { STATUS } from "./activity.js";
 
 const input = document.querySelector("#newTodo");
 const addBtn = document.querySelector("#addBtn");
 const errorBox = document.querySelector("#error");
 const countBox = document.querySelector("#count");
 const list = document.querySelector("#list");
+const roleSelect = document.querySelector("#role");
+const adminZone = document.querySelector("#admin-zone");
 
 const STORAGE_KEY = "list";
 
@@ -141,3 +144,21 @@ render();
 
 a();
 b();
+
+const act = new Activity({ title: "活动1", capacity: 100 });
+console.log(act.title);
+console.log(act.capacity);
+console.log(act.status);
+console.log(STATUS.DRAFT, STATUS.PUBLISHED);
+
+let adminloaded = false;
+roleSelect.addEventListener("change", async function () {
+  if (roleSelect.value != "admin") return;
+  if (adminloaded) return;
+
+  console.log("当前选择的角色是", roleSelect.value);
+
+  const admin = await import("./admin.js");
+  adminZone.appendChild(admin.showPanel());
+  adminloaded = true;
+});
