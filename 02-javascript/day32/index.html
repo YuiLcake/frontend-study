@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第 32 天 · Date 与正则入门</title>
+<style>
+  :root {
+    --page-bg: #f6f7f9;
+    --panel-bg: #ffffff;
+    --inner-bg: #f2f4f7;
+    --code-bg: #1e2430;
+    --text: #1c1f24;
+    --muted: #5f6772;
+    --line: #e3e7ec;
+    --accent: #1f6feb;
+    --green: #1a7f4b;
+    --red: #c0392b;
+    --amber: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px;
+    background: var(--page-bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 15.5px; line-height: 1.85;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 22px 26px; margin-bottom: 22px;
+    box-shadow: 0 1px 3px rgba(16,24,40,.04);
+  }
+  h2 {
+    font-size: 20px; margin: 0 0 14px; padding-bottom: 9px;
+    border-bottom: 2px solid var(--line);
+  }
+  h2 .num {
+    display: inline-block; min-width: 30px; height: 30px; line-height: 30px;
+    text-align: center; background: var(--accent); color: #fff;
+    border-radius: 7px; font-size: 15px; margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: #111; }
+  h3:first-of-type { margin-top: 6px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 9px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+
+  code {
+    background: var(--inner-bg); padding: 1.5px 6px; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #b5325c;
+  }
+  pre {
+    background: var(--code-bg); color: #dfe6f0; padding: 15px 17px;
+    border-radius: 8px; overflow-x: auto; margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.2px; line-height: 1.72;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c { color: #7d8b9e; }
+  .k { color: #ff8072; }
+  .s { color: #9ee493; }
+  .n { color: #ffcc66; }
+  .f { color: #7ec8ff; }
+
+  .analogy {
+    background: #eef5ff; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .analogy b { color: var(--accent); }
+  .warn {
+    background: #fff6e5; border-left: 4px solid #d99b00;
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .warn b { color: var(--amber); }
+  .danger {
+    background: #fdeeec; border-left: 4px solid var(--red);
+    padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0;
+  }
+  .danger b { color: var(--red); }
+  .out {
+    background: #0f1a14; color: #b9f0cb; border-left: 4px solid var(--green);
+    padding: 11px 15px; border-radius: 0 7px 7px 0; margin: 10px 0;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap;
+    line-height: 1.7;
+  }
+  .out::before {
+    content: "实测输出"; display: block; color: #6f9d80;
+    font-size: 11.5px; letter-spacing: 1px; margin-bottom: 6px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px;
+  }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--inner-bg); font-weight: 700; }
+  td code { font-size: 12.8px; }
+
+  .toc { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 24px; margin-bottom: 22px; }
+  .toc ol { margin: 6px 0; padding-left: 22px; }
+  .toc li { margin: 3px 0; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .tag {
+    display: inline-block; font-size: 11.5px; padding: 1px 8px;
+    border-radius: 20px; margin-left: 8px; vertical-align: middle;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .tag.new { background: #e7f5ec; color: var(--green); }
+  .tag.old { background: #eef1f5; color: var(--muted); }
+  .tag.hot { background: #fdeeec; color: var(--red); }
+
+  .kicker {
+    display: inline-block; background: var(--inner-bg); color: var(--muted);
+    font-size: 12.5px; padding: 2px 10px; border-radius: 5px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>第 32 天 · Date 与正则入门</h1>
+<p class="lead">两块内容都是"查文档就会用、但坑特别多"的类型。今天的目标不是背 API，是记住那四个坑。</p>
+<p class="meta">2026-12-13 · W8 第三讲 · 配套演示：<code>demo.html</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">Date 是什么：一个"时间点"的包装</a></li>
+    <li><a href="#s2">四种创建方式</a> <span class="tag new">新</span></li>
+    <li><a href="#s3">坑一：月份从 0 开始</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s4">取值：把时间拆成零件</a></li>
+    <li><a href="#s5">时间戳：三种拿法</a></li>
+    <li><a href="#s6">格式化：自己拼 + padStart</a></li>
+    <li><a href="#s7">现成的格式化方法</a></li>
+    <li><a href="#s8">日期运算：加减天数</a></li>
+    <li><a href="#s9">两个日期相差几天</a></li>
+    <li><a href="#s10">坑二：Date 会改自己，还不能用 === 比</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s11">坑三：字符串解析的时区</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s12">正则是什么，用在哪</a></li>
+    <li><a href="#s13">两种写法：字面量 vs new RegExp</a></li>
+    <li><a href="#s14">test：只问有没有</a> <span class="tag new">新</span></li>
+    <li><a href="#s15">match：把匹配到的内容取出来</a> <span class="tag new">新</span></li>
+    <li><a href="#s16">replace 与分组 $1</a> <span class="tag new">新</span></li>
+    <li><a href="#s17">split：按模式切开</a></li>
+    <li><a href="#s18">字符类与量词</a> <span class="tag new">新</span></li>
+    <li><a href="#s19">贪婪与懒惰</a> <span class="tag hot">难点</span></li>
+    <li><a href="#s20">三个实战正则</a></li>
+    <li><a href="#s21">坑四：g 标志的 lastIndex</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s22">今天的坑清单</a></li>
+    <li><a href="#s23">练习</a></li>
+  </ol>
+</div>
+
+
+<!-- ========== 1 ========== -->
+<div class="panel" id="s1">
+<h2><span class="num">1</span>Date 是什么：一个"时间点"的包装</h2>
+
+<p>JavaScript 里表示时间有两套东西，先分清：</p>
+
+<table>
+  <tr><th>形式</th><th>长什么样</th><th>用途</th></tr>
+  <tr><td>时间戳（数字）</td><td><code>1797141909000</code></td><td>存储、比较、计算</td></tr>
+  <tr><td>Date 对象</td><td><code>Sun Dec 13 2026 14:05:09 GMT+0800</code></td><td>取出年月日时分秒、格式化给人看</td></tr>
+</table>
+
+<p><b>时间戳</b>是"从 1970 年 1 月 1 日 00:00:00 UTC 到现在过了多少毫秒"。是个纯数字，跟时区无关。</p>
+
+<div class="analogy">
+<b>类比</b>：时间戳像"从出生到现在活了多少秒"——一个数字，全世界通用。<br>
+Date 对象像"把你的生日翻译成日历上那一天"，带着时区信息，方便人看。
+</div>
+
+<p><b>两者可以互转</b>，这也是今天要反复用到的：</p>
+
+<pre><code><span class="k">const</span> d = <span class="k">new</span> <span class="f">Date</span>();      <span class="c">// Date 对象</span>
+d.<span class="f">getTime</span>();                 <span class="c">// → 时间戳（数字）</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="n">1797141909000</span>);    <span class="c">// 数字 → Date 对象</span></code></pre>
+</div>
+
+
+<!-- ========== 2 ========== -->
+<div class="panel" id="s2">
+<h2><span class="num">2</span>四种创建方式</h2>
+
+<pre><code><span class="k">new</span> <span class="f">Date</span>()                    <span class="c">// 现在这一刻</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="n">0</span>)                   <span class="c">// 从时间戳创建（0 = 1970-01-01 00:00:00 UTC）</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026-12-13"</span>)        <span class="c">// 从字符串创建</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>)       <span class="c">// 年, 月, 日, 时, 分, 秒（都是本地时间）</span></code></pre>
+
+<div class="out">实测输出（本机 Asia/Shanghai）
+new Date()              → Sat Dec 12 2026 21:21:47 GMT+0800 (中国标准时间)
+new Date(0)             → 1970-01-01T00:00:00.000Z
+new Date(2026, 11, 13)  → Sun Dec 13 2026 00:00:00 GMT+0800 (中国标准时间)
+new Date("2026-12-13")  → Sun Dec 13 2026 08:00:00 GMT+0800 (中国标准时间)   ← 注意是 8 点！</div>
+
+<p>最后一行先记住，第十一节会解释为什么是 8 点而不是 0 点。</p>
+
+<h3>传了不存在的日期会怎样</h3>
+
+<pre><code><span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026-13-01"</span>);      <span class="c">// 13 月不存在</span></code></pre>
+
+<div class="out">实测输出
+Sun Dec 13 2026 08:00:00 GMT+0800 → 不是报错，是一个叫 Invalid Date 的"无效日期"对象</div>
+
+<p>判断有没有拿到有效日期，用它自带的检查：</p>
+
+<pre><code><span class="k">const</span> d = <span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026-13-01"</span>);
+<span class="f">isNaN</span>(d.<span class="f">getTime</span>());      <span class="c">// true → 无效日期</span></code></pre>
+
+<div class="warn">
+<b>为什么不直接比较 d === "Invalid Date"</b>：因为它是对象，和字符串比较永远不相等。用 <code>isNaN(d.getTime())</code> 是标准做法。
+</div>
+</div>
+
+
+<!-- ========== 3 ========== -->
+<div class="panel" id="s3">
+<h2><span class="num">3</span>坑一：月份从 0 开始<span class="tag hot">必踩</span></h2>
+
+<p><b>JavaScript 的月份是 0–11，不是 1–12。</b></p>
+
+<pre><code><span class="k">const</span> d = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);   <span class="c">// 11 = 十二月</span>
+d.<span class="f">getMonth</span>();                        <span class="c">// → 11</span></code></pre>
+
+<div class="out">实测输出
+new Date(2026, 11, 13) → Sun Dec 13 2026 ...   ← 12 月
+d.getMonth()           → 11</div>
+
+<p>所以"取月份给人看"必须先 +1：</p>
+
+<pre><code><span class="k">const</span> month = d.<span class="f">getMonth</span>() + <span class="n">1</span>;    <span class="c">// 11 + 1 = 12</span></code></pre>
+
+<div class="danger">
+<b>为什么只坑月份，不坑日</b>：<br>
+日（getDate）是 1–31，正常；小时分钟秒都是 0 起；<b>只有月份是 0 起</b>，历史遗留。<br>
+忘 +1 的后果：10 月显示成 9 月，跨年时会把 12 月算成 11 月。<b>不报错，只是错一个月</b>。
+</div>
+
+<p><b>getDay() 也是 0 起</b>，但含义不同——它是星期几：</p>
+
+<div class="out">实测输出
+2026-12-13 是周日 → getDay() 返回 0
+0=周日 1=周一 2=周二 3=周三 4=周四 5=周五 6=周六</div>
+</div>
+
+
+<!-- ========== 4 ========== -->
+<div class="panel" id="s4">
+<h2><span class="num">4</span>取值：把时间拆成零件</h2>
+
+<table>
+  <tr><th>方法</th><th>返回</th><th>范围 / 注意</th></tr>
+  <tr><td><code>getFullYear()</code></td><td>年</td><td>2026</td></tr>
+  <tr><td><code>getMonth()</code></td><td>月</td><td><b>0–11</b>，要 +1</td></tr>
+  <tr><td><code>getDate()</code></td><td>日</td><td>1–31</td></tr>
+  <tr><td><code>getDay()</code></td><td>星期几</td><td><b>0–6</b>，0 是周日</td></tr>
+  <tr><td><code>getHours()</code></td><td>时</td><td>0–23</td></tr>
+  <tr><td><code>getMinutes()</code></td><td>分</td><td>0–59</td></tr>
+  <tr><td><code>getSeconds()</code></td><td>秒</td><td>0–59</td></tr>
+  <tr><td><code>getMilliseconds()</code></td><td>毫秒</td><td>0–999</td></tr>
+  <tr><td><code>getTime()</code></td><td>时间戳</td><td>13 位数字</td></tr>
+</table>
+
+<div class="out">实测输出（d = new Date(2026, 11, 13, 14, 5, 9)）
+getFullYear() 2026 | getMonth() 11 | getDate() 13 | getDay() 0
+getHours() 14 | getMinutes() 5 | getSeconds() 9
+getTime() 1797141909000</div>
+
+<div class="warn">
+<b>还有一堆带 UTC 的版本</b>：<code>getUTCFullYear()</code>、<code>getUTCHours()</code>……<br>
+不带 UTC 的是<b>本地时间</b>，带 UTC 的是<b>世界标准时间</b>。你现在做的东西全部用本地时间，先不用管 UTC 那套。
+</div>
+</div>
+
+
+<!-- ========== 5 ========== -->
+<div class="panel" id="s5">
+<h2><span class="num">5</span>时间戳：三种拿法</h2>
+
+<pre><code><span class="c">// ① 只要现在的时间戳，不需要 Date 对象</span>
+<span class="f">Date</span>.<span class="f">now</span>();              <span class="c">// 最常用，最快</span>
+
+<span class="c">// ② 已经有 Date 对象</span>
+d.<span class="f">getTime</span>();
+
+<span class="c">// ③ 一元加号，把 Date 隐式转成数字</span>
++d;</code></pre>
+
+<div class="out">实测输出
+Date.now() 长度 13       （例如 1797141909000）
+d.getTime() → 1797141909000
++d          → 1797141909000     ← 和 getTime() 完全相同</div>
+
+<p><b>你第 29 天已经用过 <code>Date.now()</code> 当待办的 id</b>——就是因为它每次调用都不同，适合做唯一标识。</p>
+
+<div class="warn">
+<b>三种里推荐前两种</b>。<code>+d</code> 虽然短，但可读性差——别人看到 <code>+d</code> 要想一下这是什么。只有老代码里常见，你自己写别用。
+</div>
+</div>
+
+
+<!-- ========== 6 ========== -->
+<div class="panel" id="s6">
+<h2><span class="num">6</span>格式化：自己拼 + padStart</h2>
+
+<p>JS 没有内置的"yyyy-MM-dd"这种格式化，要自己拼。</p>
+
+<pre><code><span class="k">const</span> pad = (n) =&gt; <span class="f">String</span>(n).<span class="f">padStart</span>(<span class="n">2</span>, <span class="s">"0"</span>);
+
+<span class="k">const</span> s = d.<span class="f">getFullYear</span>() + <span class="s">"-"</span>
+        + <span class="f">pad</span>(d.<span class="f">getMonth</span>() + <span class="n">1</span>) + <span class="s">"-"</span>
+        + <span class="f">pad</span>(d.<span class="f">getDate</span>());</code></pre>
+
+<div class="out">实测输出
+2026-12-13</div>
+
+<h3>padStart 是什么</h3>
+
+<pre><code><span class="f">String</span>(<span class="n">9</span>).<span class="f">padStart</span>(<span class="n">2</span>, <span class="s">"0"</span>);     <span class="c">// "09"</span>
+<span class="f">String</span>(<span class="n">12</span>).<span class="f">padStart</span>(<span class="n">2</span>, <span class="s">"0"</span>);    <span class="c">// "12"（已经 2 位，不动）</span></code></pre>
+
+<p><b>意思是"把这个字符串补到 2 位，不够就在前面垫 0"。</b></p>
+
+<p>不补会怎样：9 月 5 日会变成 <code>2026-9-5</code>，排序和比较全乱（字符串比较时 <code>"10" &lt; "9"</code>）。</p>
+
+<div class="analogy">
+<b>为什么字符串比较会乱</b>：字符串是逐字符比的，<code>"1"</code> 比 <code>"9"</code> 小，所以 <code>"10"</code> 会排在 <code>"9"</code> 前面。补成 <code>"09"</code> 和 <code>"10"</code> 才是对的顺序。
+</div>
+</div>
+
+
+<!-- ========== 7 ========== -->
+<div class="panel" id="s7">
+<h2><span class="num">7</span>现成的格式化方法</h2>
+
+<pre><code>d.<span class="f">toISOString</span>();                     <span class="c">// 国际标准格式</span>
+d.<span class="f">toLocaleString</span>(<span class="s">"zh-CN"</span>);           <span class="c">// 按中文习惯</span>
+d.<span class="f">toLocaleDateString</span>(<span class="s">"zh-CN"</span>);       <span class="c">// 只要日期</span></code></pre>
+
+<div class="out">实测输出（d = 2026-12-13 14:05:09 本地）
+toISOString()                  → 2026-12-13T06:05:09.000Z
+toLocaleString("zh-CN")        → 2026/12/13 14:05:09
+toLocaleDateString("zh-CN")    → 2026/12/13</div>
+
+<div class="danger">
+<b>注意 toISOString 的 06:05</b>：本地是 14:05，ISO 里是 06:05——因为它总是转成 UTC。<br>
+<b>toISOString 只适合传给后端或存数据库，不要直接显示给用户。</b>用户看到"早上 6 点"会以为数据错了。
+</div>
+
+<table>
+  <tr><th>方法</th><th>给谁看</th><th>时区</th></tr>
+  <tr><td><code>toISOString()</code></td><td>机器（存库、传接口）</td><td>UTC</td></tr>
+  <tr><td><code>toLocaleString()</code></td><td>人（页面显示）</td><td>本地</td></tr>
+  <tr><td>自己拼</td><td>人（需要固定格式时）</td><td>本地</td></tr>
+</table>
+</div>
+
+
+<!-- ========== 8 ========== -->
+<div class="panel" id="s8">
+<h2><span class="num">8</span>日期运算：加减天数</h2>
+
+<p>取值的另一面是<b>设置</b>：<code>setFullYear</code> / <code>setMonth</code> / <code>setDate</code> / <code>setHours</code>。</p>
+
+<pre><code><span class="k">const</span> c = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);
+c.<span class="f">setDate</span>(c.<span class="f">getDate</span>() + <span class="n">7</span>);      <span class="c">// 加 7 天</span>
+c.<span class="f">toLocaleDateString</span>(<span class="s">"zh-CN"</span>);</code></pre>
+
+<div class="out">实测输出
+2026/12/20</div>
+
+<p><b>setDate 会自动处理跨月跨年</b>，不用你判断"这个月有几天"：</p>
+
+<pre><code><span class="k">const</span> a = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">28</span>);
+a.<span class="f">setDate</span>(a.<span class="f">getDate</span>() + <span class="n">5</span>);      <span class="c">// 12 月 28 日 + 5 天</span></code></pre>
+
+<div class="out">实测输出
+2027-01-02（自动跨年）</div>
+
+<div class="warn">
+<b>写法是 <code>setDate(getDate() + n)</code>，不是 <code>getDate() + n</code> 直接赋给别处</b>。<br>
+为什么这样写：<code>getDate()</code> 拿到的是当前是几号，加 n 之后再用 <code>setDate</code> 设回去，Date 自己会算进位。
+</div>
+</div>
+
+
+<!-- ========== 9 ========== -->
+<div class="panel" id="s9">
+<h2><span class="num">9</span>两个日期相差几天</h2>
+
+<p>Date 对象<b>相减会自动转成时间戳</b>，得到毫秒差：</p>
+
+<pre><code><span class="k">const</span> a = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);
+<span class="k">const</span> b = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">20</span>);
+
+(b - a) / <span class="n">86400000</span>;      <span class="c">// 一天的毫秒数</span></code></pre>
+
+<div class="out">实测输出
+7</div>
+
+<p><b>86400000 是怎么来的</b>：</p>
+
+<pre><code>1000 毫秒 × 60 秒 × 60 分 × 24 小时 = 86,400,000</code></pre>
+
+<div class="analogy">
+<b>这个数值得背下来</b>。写"距离活动还有几天"、"报名截止还有几天"，全用它。<br>
+你毕设里的活动倒计时，一行就够：<code>Math.ceil((活动时间 - Date.now()) / 86400000)</code>。
+</div>
+
+<div class="warn">
+<b>除法结果可能是小数</b>（因为算的是毫秒精确差）。要"整天数"就用 <code>Math.floor</code>（向下取整）或 <code>Math.ceil</code>（向上取整），看你要不要算零头。
+</div>
+</div>
+
+
+<!-- ========== 10 ========== -->
+<div class="panel" id="s10">
+<h2><span class="num">10</span>坑二：Date 会改自己，还不能用 === 比<span class="tag hot">必踩</span></h2>
+
+<h3>问题一：setXxx 改的是原对象</h3>
+
+<pre><code><span class="k">const</span> c = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);
+<span class="k">const</span> saved = c;                <span class="c">// 你以为存了一份原值</span>
+c.<span class="f">setDate</span>(c.<span class="f">getDate</span>() + <span class="n">7</span>);
+
+console.<span class="f">log</span>(saved.<span class="f">toLocaleDateString</span>(<span class="s">"zh-CN"</span>));</code></pre>
+
+<div class="out">实测输出
+2026/12/20      ← saved 也变了！</div>
+
+<p><b>因为 <code>saved = c</code> 只是让两个名字指向同一个对象</b>，没有复制。改了 c，saved 看到的也是改后的。</p>
+
+<p>要真的复制一份：</p>
+
+<pre><code><span class="k">const</span> saved = <span class="k">new</span> <span class="f">Date</span>(c.<span class="f">getTime</span>());     <span class="c">// 用时间戳新建一个</span></code></pre>
+
+<h3>问题二：两个一样的日期，用 === 比是 false</h3>
+
+<pre><code><span class="k">const</span> x = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);
+<span class="k">const</span> y = <span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);
+x === y;                        <span class="c">// ?</span></code></pre>
+
+<div class="out">实测输出
+x === y                     → false       ← 两个不同的对象
+x.getTime() === y.getTime() → true        ← 时间点相同
+x == y                      → false       ← 宽松比较也不等</div>
+
+<p><b>对象比较的是"是不是同一个东西"，不是"内容一不一样"。</b>所以比日期永远比时间戳：</p>
+
+<pre><code><span class="k">if</span> (x.<span class="f">getTime</span>() === y.<span class="f">getTime</span>()) { <span class="c">/* 同一天同一刻 */</span> }</code></pre>
+
+<div class="analogy">
+<b>类比</b>：两张一模一样的一百元钞票，<code>===</code> 问的不是"金额一样吗"，而是"是同一张纸吗"。<br>
+想比金额，就得比钞票上印的号码——那就是 <code>getTime()</code>。
+</div>
+</div>
+
+
+<!-- ========== 11 ========== -->
+<div class="panel" id="s11">
+<h2><span class="num">11</span>坑三：字符串解析的时区<span class="tag hot">必踩</span></h2>
+
+<p>这是今天最容易埋雷的一条。同样一个"2026-12-13"，写法不同，结果差 8 小时：</p>
+
+<pre><code><span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026-12-13"</span>).<span class="f">toISOString</span>();
+<span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026/12/13"</span>).<span class="f">toISOString</span>();</code></pre>
+
+<div class="out">实测输出
+new Date("2026-12-13")  → 2026-12-13T00:00:00.000Z    ← 按 UTC 解析
+                          （本地显示成 08:00）
+new Date("2026/12/13")  → 2026-12-12T16:00:00.000Z    ← 按本地时间解析
+                          （本地显示成 00:00）</div>
+
+<p><b>为什么</b>：带短横线的 <code>YYYY-MM-DD</code> 格式在规范里被定义为 <b>UTC 时间</b>；带斜杠的格式没有正式规范，各浏览器一律按<b>本地时间</b>处理。</p>
+
+<table>
+  <tr><th>写法</th><th>当作什么时间</th><th>本地显示</th></tr>
+  <tr><td><code>"2026-12-13"</code></td><td>UTC 零点</td><td>08:00（东八区）</td></tr>
+  <tr><td><code>"2026/12/13"</code></td><td>本地零点</td><td>00:00</td></tr>
+  <tr><td><code>"2026-12-13T00:00:00"</code></td><td>本地零点（带 T 且不带 Z 时）</td><td>00:00</td></tr>
+</table>
+
+<h3>怎么避开这个坑</h3>
+
+<pre><code><span class="c">// 推荐：用「年, 月, 日」三个数字</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="n">2026</span>, <span class="n">11</span>, <span class="n">13</span>);          <span class="c">// 明确是本地时间，不会有歧义</span>
+
+<span class="c">// 或者用斜杠写法</span>
+<span class="k">new</span> <span class="f">Date</span>(<span class="s">"2026/12/13"</span>);</code></pre>
+
+<div class="danger">
+<b>真实后果</b>：<br>
+如果后端返回 <code>"2026-12-13"</code>，你直接 <code>new Date()</code> 显示出来就是"12 月 13 日 08:00"。<br>
+再往下算"距离还有几天"就会差 8 小时，四舍五入后可能少一天。<br><br>
+<b>你毕设里活动时间是后端给的，这条一定会撞上。</b>到时候要么让后端返回完整时间戳，要么手动把日期拆开再 <code>new Date(y, m-1, d)</code>。
+</div>
+</div>
+
+
+<!-- ========== 12 ========== -->
+<div class="panel" id="s12">
+<h2><span class="num">12</span>正则是什么，用在哪</h2>
+
+<p><b>正则表达式</b>（Regular Expression，简称 regex）是"描述文本规律的一段模式"。</p>
+
+<div class="analogy">
+<b>类比</b>：正则像"筛子的孔"。孔的大小形状决定能筛出什么——<code>\d</code> 是"数字孔"，只让数字过去；<code>[a-z]</code> 是"小写字母孔"。
+</div>
+
+<p>前端每天都在用：</p>
+
+<table>
+  <tr><th>场景</th><th>正则</th></tr>
+  <tr><td>校验手机号</td><td><code>/^1[3-9]\d{9}$/</code></td></tr>
+  <tr><td>校验邮箱</td><td><code>/^[\w.-]+@[\w-]+(\.[\w-]+)+$/</code></td></tr>
+  <tr><td>把 <code>2026-12-13</code> 转成 <code>2026/12/13</code></td><td><code>/-/g</code></td></tr>
+  <tr><td>从文本里抠出所有数字</td><td><code>/\d+/g</code></td></tr>
+</table>
+
+<p><b>你在第 29 天写过的 <code>pattern="1[3-9]\d{9}"</code>，就是一条正则</b>——那是 HTML 属性里的正则。</p>
+</div>
+
+
+<!-- ========== 13 ========== -->
+<div class="panel" id="s13">
+<h2><span class="num">13</span>两种写法：字面量 vs new RegExp</h2>
+
+<pre><code><span class="c">// 写法一：字面量（斜杠包起来）</span>
+<span class="k">const</span> re1 = <span class="s">/\d+/</span>;
+
+<span class="c">// 写法二：构造函数（字符串里写模式）</span>
+<span class="k">const</span> re2 = <span class="k">new</span> <span class="f">RegExp</span>(<span class="s">"\\d+"</span>);</code></pre>
+
+<table>
+  <tr><th></th><th>字面量 <code>/abc/</code></th><th>构造函数 <code>new RegExp("abc")</code></th></tr>
+  <tr><td>推荐度</td><td>✓ 默认用这个</td><td>只在"模式要动态生成"时用</td></tr>
+  <tr><td>反斜杠</td><td>写一次 <code>\d</code></td><td>要写两次 <code>"\\d"</code>（字符串会先吃一层）</td></tr>
+  <tr><td>什么时候必须用</td><td>—</td><td>模式来自变量，比如按用户输入搜索</td></tr>
+</table>
+
+<pre><code><span class="c">// 动态场景：用户输入关键字去搜</span>
+<span class="k">const</span> keyword = <span class="s">"活动"</span>;
+<span class="k">const</span> re = <span class="k">new</span> <span class="f">RegExp</span>(keyword, <span class="s">"g"</span>);
+<span class="s">"校园活动报名"</span>.<span class="f">replace</span>(re, <span class="s">"**"</span>);</code></pre>
+
+<div class="out">实测输出
+校园**报名</div>
+
+<div class="warn">
+<b>为什么要写两次反斜杠</b>：字符串里 <code>\</code> 是转义符，<code>"\d"</code> 里的 <code>\d</code> 会被当成普通 d。<br>
+所以要写 <code>"\\d"</code>，字符串解析后才是 <code>\d</code>，正则才能收到。这也是为什么推荐字面量——少一层转义，少一层错。
+</div>
+</div>
+
+
+<!-- ========== 14 ========== -->
+<div class="panel" id="s14">
+<h2><span class="num">14</span>test：只问有没有</h2>
+
+<p>最常用的方法，返回 <code>true</code> / <code>false</code>。</p>
+
+<pre><code><span class="s">/\d+/</span>.<span class="f">test</span>(<span class="s">"abc123"</span>);      <span class="c">// 字符串里有没有连续数字？</span>
+<span class="s">/\d+/</span>.<span class="f">test</span>(<span class="s">"abc"</span>);</code></pre>
+
+<div class="out">实测输出
+true
+false</div>
+
+<p><b>注意调用方向</b>：是 <code>正则.test(字符串)</code>，不是 <code>字符串.test(正则)</code>。</p>
+
+<div class="warn">
+<b>只想知道"合不合格"就用 test</b>：手机号校验、邮箱校验、密码强度判断，全是 <code>test</code>。<br>
+不需要知道匹配到的具体内容，就别用 match——test 更快，也不会踩第 21 节那个 g 标志的坑。
+</div>
+</div>
+
+
+<!-- ========== 15 ========== -->
+<div class="panel" id="s15">
+<h2><span class="num">15</span>match：把匹配到的内容取出来</h2>
+
+<pre><code><span class="s">"abc123"</span>.<span class="f">match</span>(<span class="s">/\d+/</span>);          <span class="c">// 不加 g：返回第一个匹配 + 位置信息</span>
+<span class="s">"a1b22c333"</span>.<span class="f">match</span>(<span class="s">/\d+/g</span>);      <span class="c">// 加 g：返回所有匹配</span></code></pre>
+
+<div class="out">实测输出
+"abc123".match(/\d+/)      → [ "123" ]
+"a1b22c333".match(/\d+/g)  → [ "1", "22", "333" ]</div>
+
+<table>
+  <tr><th></th><th>不加 g</th><th>加 g</th></tr>
+  <tr><td>返回</td><td>数组：[匹配内容, index, input, groups]</td><td>数组：所有匹配内容</td></tr>
+  <tr><td>找不到</td><td><code>null</code></td><td><code>null</code></td></tr>
+  <tr><td>分组能不能用</td><td>能（<code>[1]</code> 是第一个分组）</td><td>不能（只剩字符串）</td></tr>
+</table>
+
+<div class="danger">
+<b>找不到时返回 <code>null</code>，不是空数组</b>。<br>
+所以 <code>str.match(re).length</code> 在没匹配时会直接报错：<code>Cannot read properties of null</code>。<br>
+必须先判断：<code>const m = str.match(re); if (m) { ... }</code>
+</div>
+</div>
+
+
+<!-- ========== 16 ========== -->
+<div class="panel" id="s16">
+<h2><span class="num">16</span>replace 与分组 $1</h2>
+
+<h3>普通替换</h3>
+
+<pre><code><span class="s">"2026-12-13"</span>.<span class="f">replace</span>(<span class="s">/-/g</span>, <span class="s">"/"</span>);</code></pre>
+
+<div class="out">实测输出
+2026/12/13          ← 不加 g 只会换掉第一个</div>
+
+<h3>用括号分组，在替换里引用</h3>
+
+<pre><code><span class="s">"张三"</span>.<span class="f">replace</span>(<span class="s">/(.)(.)/</span>, <span class="s">"$2$1"</span>);</code></pre>
+
+<div class="out">实测输出
+三张</div>
+
+<p><b><code>(.)</code> 是一个分组，<code>$1</code> 是第一个括号的内容，<code>$2</code> 是第二个。</b></p>
+
+<pre><code><span class="c">// 日期格式转换：2026-12-13 → 12/13/2026</span>
+<span class="s">"2026-12-13"</span>.<span class="f">replace</span>(<span class="s">/(\d{4})-(\d{2})-(\d{2})/</span>, <span class="s">"$2/$3/$1"</span>);</code></pre>
+
+<div class="out">实测输出
+12/13/2026</div>
+
+<div class="analogy">
+<b>类比</b>：分组像"用括号圈出几段重点"，<code>$1 $2 $3</code> 是按圈的顺序取用。你可以打乱顺序重新拼。
+</div>
+</div>
+
+
+<!-- ========== 17 ========== -->
+<div class="panel" id="s17">
+<h2><span class="num">17</span>split：按模式切开</h2>
+
+<pre><code><span class="s">"a1b2c3"</span>.<span class="f">split</span>(<span class="s">/\d/</span>);          <span class="c">// 按"任意一个数字"切</span></code></pre>
+
+<div class="out">实测输出
+[ "a", "b", "c", "" ]          ← 注意最后那个空字符串</div>
+
+<p><b>为什么多一个空串</b>：字符串以数字结尾，最后一段"数字之后的内容"就是空的。这在处理用户输入时要留意。</p>
+
+<p>对比一下普通分隔符：</p>
+
+<pre><code><span class="s">"a,b,c"</span>.<span class="f">split</span>(<span class="s">","</span>);          <span class="c">// ["a", "b", "c"]</span>
+<span class="s">"a1b2c3"</span>.<span class="f">split</span>(<span class="s">/\d/</span>);        <span class="c">// 正则也能当分隔符</span></code></pre>
+
+<p><b>什么时候用</b>：一串"用空格/逗号/分号混着分隔"的输入，用正则一次切开：</p>
+
+<pre><code><span class="s">"张三, 李四;王五  赵六"</span>.<span class="f">split</span>(<span class="s">/[,;\s]+/</span>);</code></pre>
+
+<div class="out">实测输出
+[ "张三", "李四", "王五", "赵六" ]</div>
+</div>
+
+
+<!-- ========== 18 ========== -->
+<div class="panel" id="s18">
+<h2><span class="num">18</span>字符类与量词</h2>
+
+<h3>字符类：一个位置允许出现什么</h3>
+
+<table>
+  <tr><th>写法</th><th>含义</th><th>例子</th></tr>
+  <tr><td><code>\d</code></td><td>一个数字 0–9</td><td><code>/\d/</code> 匹配 "a1"</td></tr>
+  <tr><td><code>\w</code></td><td>字母、数字、下划线</td><td><code>/\w+/</code> 匹配 "ab_1"</td></tr>
+  <tr><td><code>\s</code></td><td>空白（空格、换行、Tab）</td><td><code>/\s/</code> 匹配 "a b"</td></tr>
+  <tr><td><code>.</code></td><td>除换行外任意一个字符</td><td><code>/a.c/</code> 匹配 "abc"</td></tr>
+  <tr><td><code>[abc]</code></td><td>a 或 b 或 c</td><td><code>/[135]/</code> 匹配 "1"</td></tr>
+  <tr><td><code>[3-9]</code></td><td>3 到 9 之间任一个</td><td>手机号第二位</td></tr>
+  <tr><td><code>[^abc]</code></td><td>不是 a b c 的任意字符</td><td>取反</td></tr>
+</table>
+
+<h3>量词：前面那个东西出现几次</h3>
+
+<table>
+  <tr><th>写法</th><th>含义</th></tr>
+  <tr><td><code>*</code></td><td>0 次或多次</td></tr>
+  <tr><td><code>+</code></td><td>1 次或多次</td></tr>
+  <tr><td><code>?</code></td><td>0 次或 1 次（可有可无）</td></tr>
+  <tr><td><code>{3}</code></td><td>正好 3 次</td></tr>
+  <tr><td><code>{3,}</code></td><td>至少 3 次</td></tr>
+  <tr><td><code>{3,5}</code></td><td>3 到 5 次</td></tr>
+</table>
+
+<h3>锚点：限死开头和结尾</h3>
+
+<table>
+  <tr><th>写法</th><th>含义</th></tr>
+  <tr><td><code>^</code></td><td>必须从开头开始</td></tr>
+  <tr><td><code>$</code></td><td>必须在结尾结束</td></tr>
+  <tr><td><code>^...$</code></td><td>整个字符串必须完全符合</td></tr>
+</table>
+
+<div class="danger">
+<b>校验收尾一定要加 $</b>。<br>
+<code>/1[3-9]\d{9}/</code> 会认为 "137273375239999" 合格——因为它只是"包含"这个模式，不要求长度是 11。<br>
+加上 <code>^...$</code> 才是"整个字符串就是 11 位手机号"。
+</div>
+</div>
+
+
+<!-- ========== 19 ========== -->
+<div class="panel" id="s19">
+<h2><span class="num">19</span>贪婪与懒惰<span class="tag hot">难点</span></h2>
+
+<p>量词默认是<b>贪婪</b>的：能匹配多少就匹配多少。在量词后面加 <code>?</code> 变成<b>懒惰</b>：能少就少。</p>
+
+<pre><code><span class="s">"&lt;a&gt;&lt;b&gt;"</span>.<span class="f">match</span>(<span class="s">/&lt;.+&gt;/</span>)[<span class="n">0</span>];      <span class="c">// 贪婪</span>
+<span class="s">"&lt;a&gt;&lt;b&gt;"</span>.<span class="f">match</span>(<span class="s">/&lt;.+?&gt;/</span>)[<span class="n">0</span>];     <span class="c">// 懒惰（+ 后面加 ?）</span></code></pre>
+
+<div class="out">实测输出
+/<.+>/    → "<a><b>"      ← 一口气吃到最后一个 >
+/<.+?>/   → "<a>"         ← 吃到第一个 > 就停</div>
+
+<div class="analogy">
+<b>类比</b>：贪婪像"进超市把所有能拿的都塞进购物车"；懒惰像"只拿清单上的第一件就走"。<br>
+加 <code>?</code> 的写法有点反直觉——它在这里不是"可有可无"，而是"别贪多"。
+</div>
+
+<p><b>什么时候必须用懒惰</b>：解析成对的符号（HTML 标签、引号、括号）。抓一个 <code>&lt;div&gt;</code> 的时候，贪婪会把整段 HTML 都吞掉。</p>
+</div>
+
+
+<!-- ========== 20 ========== -->
+<div class="panel" id="s20">
+<h2><span class="num">20</span>三个实战正则</h2>
+
+<h3>手机号</h3>
+
+<pre><code><span class="k">const</span> phone = <span class="s">/^1[3-9]\d{9}$/</span>;</code></pre>
+
+<p>拆开读：<code>^</code> 开头 → <code>1</code> 必须是 1 → <code>[3-9]</code> 第二位 3 到 9 → <code>\d{9}</code> 再 9 个数字 → <code>$</code> 结尾。合计 11 位。</p>
+
+<div class="out">实测输出
+13727337523   → true
+12727337523   → false      ← 第二位是 2，不是 3-9
+1372733752    → false      ← 只有 10 位</div>
+
+<h3>邮箱（简化版，够日常用）</h3>
+
+<pre><code><span class="k">const</span> email = <span class="s">/^[\w.-]+@[\w-]+(\.[\w-]+)+$/</span>;</code></pre>
+
+<div class="out">实测输出
+a@b.com    → true
+a@b        → false      ← 没有顶级域名</div>
+
+<div class="warn">
+<b>别追求"完美邮箱正则"</b>。真正严格的邮箱规则复杂到没人能记住，而且会误杀合法地址。<br>
+工程上的做法：前端用这条粗校验挡住明显错误，<b>最终以后端和邮件验证为准</b>。
+</div>
+
+<h3>日期 YYYY-MM-DD</h3>
+
+<pre><code><span class="k">const</span> dateRe = <span class="s">/^(\d{4})-(\d{2})-(\d{2})$/</span>;
+<span class="s">"2026-12-13"</span>.<span class="f">match</span>(dateRe);</code></pre>
+
+<div class="out">实测输出
+[ "2026-12-13", "2026", "12", "13" ]
+  ↑ 整体匹配    ↑ $1     ↑ $2   ↑ $3   ← 三个分组，直接拆出年月日</div>
+
+<p><b>配合 <code>slice(1)</code> 就能直接拿到 [年, 月, 日]</b>：</p>
+
+<pre><code><span class="k">const</span> [, y, m, d] = <span class="s">"2026-12-13"</span>.<span class="f">match</span>(dateRe);
+<span class="k">new</span> <span class="f">Date</span>(<span class="f">Number</span>(y), <span class="f">Number</span>(m) - <span class="n">1</span>, <span class="f">Number</span>(d));   <span class="c">// 本地时间，避开第 11 节的坑</span></code></pre>
+</div>
+
+
+<!-- ========== 21 ========== -->
+<div class="panel" id="s21">
+<h2><span class="num">21</span>坑四：g 标志的 lastIndex<span class="tag hot">必踩</span></h2>
+
+<p>带 <code>g</code> 的正则对象会<b>记住上次匹配到哪</b>，下一次从那里继续找。</p>
+
+<pre><code><span class="k">const</span> re = <span class="s">/\d/g</span>;
+re.<span class="f">test</span>(<span class="s">"a1b2"</span>);
+re.<span class="f">test</span>(<span class="s">"a1b2"</span>);
+re.<span class="f">test</span>(<span class="s">"a1b2"</span>);</code></pre>
+
+<div class="out">实测输出
+第一次 → true   | lastIndex = 2
+第二次 → true   | lastIndex = 4
+第三次 → false  | lastIndex = 0    ← 找完了，重置
+再换字符串 test("c3") → true | lastIndex = 2   ← 从上次的位置继续，不是从头</div>
+
+<p><b>后果</b>：同一个带 g 的正则对象反复 test，结果会来回变。</p>
+
+<pre><code><span class="k">const</span> re = <span class="s">/\d/g</span>;
+<span class="f">console</span>.<span class="f">log</span>(re.<span class="f">test</span>(<span class="s">"a1"</span>));   <span class="c">// true</span>
+<span class="f">console</span>.<span class="f">log</span>(re.<span class="f">test</span>(<span class="s">"a2"</span>));   <span class="c">// 你以为还是 true？</span></code></pre>
+
+<div class="danger">
+<b>校验场景千万不要给正则加 g</b>。<br>
+<code>/^1[3-9]\d{9}$/g.test(phone)</code> 在第二次调用同一个对象时可能返回 false，看起来像"时好时坏"。<br><br>
+<b>规则</b>：<br>
+· <code>test</code> 做校验 → <b>不加 g</b><br>
+· <code>match</code> 取全部 → 写 <code>/.../g</code>，但每次用字面量新建，别复用对象
+</div>
+</div>
+
+
+<!-- ========== 22 ========== -->
+<div class="panel" id="s22">
+<h2><span class="num">22</span>今天的坑清单</h2>
+
+<table>
+  <tr><th>#</th><th>坑</th><th>现象 / 修法</th></tr>
+  <tr>
+    <td>1</td><td><code>getMonth()</code> 从 0 开始</td>
+    <td>显示月份少 1，要 <code>+1</code></td>
+  </tr>
+  <tr>
+    <td>2</td><td><code>getDay()</code> 0 是周日</td>
+    <td>别当成周一</td>
+  </tr>
+  <tr>
+    <td>3</td><td><code>setDate</code> 改的是原对象</td>
+    <td>想留原值要 <code>new Date(d.getTime())</code> 复制</td>
+  </tr>
+  <tr>
+    <td>4</td><td>两个 Date 用 <code>===</code> 比</td>
+    <td>永远 false，要比 <code>getTime()</code></td>
+  </tr>
+  <tr>
+    <td>5</td><td><code>"2026-12-13"</code> 被当 UTC</td>
+    <td>显示成 08:00；用 <code>new Date(y, m-1, d)</code> 或斜杠写法</td>
+  </tr>
+  <tr>
+    <td>6</td><td><code>toISOString</code> 拿来显示</td>
+    <td>差 8 小时；显示用 <code>toLocaleString</code></td>
+  </tr>
+  <tr>
+    <td>7</td><td><code>match</code> 没匹配返回 <code>null</code></td>
+    <td>直接 <code>.length</code> 会崩</td>
+  </tr>
+  <tr>
+    <td>8</td><td>校验正则忘了 <code>^ $</code></td>
+    <td>长度超了也判合格</td>
+  </tr>
+  <tr>
+    <td>9</td><td>校验正则加了 <code>g</code></td>
+    <td>结果时真时假（lastIndex）</td>
+  </tr>
+  <tr>
+    <td>10</td><td><code>new RegExp("\d")</code></td>
+    <td>要写 <code>"\\d"</code>，推荐用字面量</td>
+  </tr>
+</table>
+</div>
+
+
+<!-- ========== 23 ========== -->
+<div class="panel" id="s23">
+<h2><span class="num">23</span>练习</h2>
+
+<p>写到 <code>02-javascript/practice/day32.html</code>，用 <code>&lt;script type="module"&gt;</code>，把结果打印到控制台和页面上。</p>
+
+<h3>第 1 题 · 格式化今天的日期</h3>
+<p>输出三种格式：<code>2026-12-13</code>（自己拼 + padStart）、<code>2026年12月13日</code>、<code>周日</code>（用 getDay 查表）。</p>
+<p><b>验收</b>：月份显示 12 而不是 11；星期几对得上真实日期。</p>
+
+<h3>第 2 题 · 活动倒计时</h3>
+<p>给定一个活动时间（自己写死一个未来日期），算出"还有 X 天 Y 小时"，不足 1 天显示"即将开始"。</p>
+<p><b>验收</b>：把活动时间改成昨天，显示"已结束"；改成 3 小时后，显示"还有 0 天 3 小时"。</p>
+
+<h3>第 3 题 · 三个校验函数</h3>
+<p>写 <code>isPhone(s)</code>、<code>isEmail(s)</code>、<code>isDate(s)</code>，用正则实现，返回 <code>true</code>/<code>false</code>。
+再写一个输入框，边打字边显示"合格 / 不合格"。</p>
+<p><b>验收</b>：手机号 <code>13727337523</code> 合格、<code>1372733752</code> 不合格、<code>137273375231</code>（12 位）也不合格。
+<b>这一条专门验证你有没有加 <code>^ $</code>。</b></p>
+
+<h3>第 4 题 · 从文本里提取</h3>
+<p>给一段文本：<code>"张三 13700001111，李四 13800002222，王五 13900003333"</code>，
+用一条正则把三个手机号全部提取出来，放进数组。</p>
+<p><b>验收</b>：数组长度 3；用 <code>match</code> 而不是循环 split。</p>
+
+<h3>第 5 题 · 格式化函数（综合）</h3>
+<p>写 <code>formatDate(input, pattern)</code>，<code>input</code> 可以是时间戳、Date 对象或 <code>"2026-12-13"</code> 字符串，
+<code>pattern</code> 支持 <code>YYYY</code> <code>MM</code> <code>DD</code> <code>HH</code> <code>mm</code> <code>ss</code> 占位符，
+用 <code>replace</code> + 正则替换。</p>
+<p><b>验收</b>：<code>formatDate(Date.now(), "YYYY/MM/DD HH:mm")</code> 输出类似 <code>2026/12/13 21:30</code>；
+传字符串 <code>"2026-12-13"</code> 时不能出现 08:00 的时区偏差。</p>
+
+<h3>第 6 题 · 踩坑复现</h3>
+<p>把你今天踩的坑逐个造出来，把实际结果和预期写进注释：</p>
+<ul>
+  <li>月份不加 1 会怎样</li>
+  <li>两个 Date 用 === 比较</li>
+  <li><code>new Date("2026-12-13")</code> 与 <code>new Date("2026/12/13")</code> 的 ISO 差</li>
+  <li>带 g 的正则连续 test 三次</li>
+  <li>手机号正则不加 <code>^ $</code> 时，12 位为什么也合格</li>
+</ul>
+
+<div class="kicker">前 3 题必须先过；第 4–6 题是今天的深水区。做完发我。</div>
+</div>
+
+</main>
+</body>
+</html>
