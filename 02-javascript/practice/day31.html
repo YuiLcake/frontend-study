@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>待办清单</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      #newTodo {
+        width: 68%;
+        padding: 8px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      #newTodo.invalid {
+        border-color: #c0392b;
+        background: #fdeeec;
+      }
+      #addBtn {
+        padding: 8px 14px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      #error {
+        color: #c0392b;
+        font-size: 13px;
+        min-height: 20px;
+        margin: 6px 0;
+      }
+      #count {
+        color: #666;
+        font-size: 13px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 10px;
+        border-bottom: 1px solid #eee;
+      }
+      li span {
+        flex: 1;
+        cursor: pointer;
+      }
+      li.done span {
+        text-decoration: line-through;
+        color: #999;
+      }
+      li button {
+        border: none;
+        background: #eee;
+        border-radius: 5px;
+        cursor: pointer;
+        padding: 3px 9px;
+      }
+      li button:hover {
+        background: #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>待办清单</h2>
+
+    <input
+      id="newTodo"
+      type="text"
+      placeholder="输入待办，回车添加"
+      maxlength="50"
+    />
+    <button id="addBtn">添加</button>
+    <div id="error"></div>
+    <div id="count"></div>
+
+    <ul id="list"></ul>
+
+    <select id="role">
+      <option value="student">学生</option>
+      <option value="admin">管理员</option>
+    </select>
+
+    <div id="admin-zone"></div>
+
+    <script type="module" src="./day31/main.js"></script>
+  </body>
+</html>
