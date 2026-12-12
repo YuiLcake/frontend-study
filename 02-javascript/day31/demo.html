@@ -1,292 +1,443 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>第 31 天 · class 演示</title>
-<style>
-  :root {
-    --bg: #f6f7f9; --panel: #fff; --line: #e3e7ec;
-    --text: #1c1f24; --muted: #5f6772; --accent: #1f6feb;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 28px 18px 70px; background: var(--bg); color: var(--text);
-    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 15px; line-height: 1.75;
-  }
-  main { max-width: 800px; margin: 0 auto; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  .lead { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
-  .demo { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
-  .demo h3 { font-size: 15.5px; margin: 0 0 4px; }
-  .demo .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-  button {
-    font: inherit; font-size: 14px; padding: 6px 14px; margin: 0 6px 6px 0;
-    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 7px; cursor: pointer;
-  }
-  button:hover { background: #eaf1fb; border-color: var(--accent); }
-  pre {
-    background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px;
-    font-family: Consolas, monospace; font-size: 13px; margin: 8px 0 0;
-    white-space: pre-wrap; word-break: break-word; min-height: 22px;
-  }
-  .bad { color: #ff9b8f; }
-</style>
-</head>
-<body>
-<main>
-  <h1>第 31 天 · class 演示</h1>
-  <p class="lead">点按钮看结果。打开 F12 控制台能看到更完整的过程。</p>
-
-  <div class="demo">
-    <h3>① 造实例，看它自己身上有什么</h3>
-    <p class="hint">new 出来的对象，属性都在自己身上，方法不在</p>
-    <button data-act="new">new Activity(...)</button>
-    <pre id="o1">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>② 方法到底在哪儿：实例 vs prototype</h3>
-    <p class="hint">hasOwnProperty 判断在自己身上；getOwnPropertyDescriptor 看是否可枚举</p>
-    <button data-act="proto">检查 join 的位置</button>
-    <pre id="o2">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>③ 类字段 vs constructor 里赋值</h3>
-    <p class="hint">类字段在 constructor 之前就挂上去了</p>
-    <button data-act="fields">看一个用了类字段的实例</button>
-    <pre id="o3">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>④ 继承：extends + super</h3>
-    <p class="hint">子类拿到父类属性，再加自己的</p>
-    <button data-act="extend">new Meeting(...)</button>
-    <pre id="o4">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑤ 方法重写 + super.method()</h3>
-    <p class="hint">同名方法会覆盖；想保留父类逻辑就用 super</p>
-    <button data-act="override">父类 vs 子类同名方法</button>
-    <pre id="o5">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑥ 静态成员：属于类，不属于实例</h3>
-    <p class="hint">每 new 一个 Activity.count 就 +1</p>
-    <button data-act="static1">再 new 两个，看 count</button>
-    <button data-act="static2">对比 Activity.count 与 实例.count</button>
-    <pre id="o6">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑦ 私有字段 #：外面拿不到</h3>
-    <p class="hint">类内部能读，外部用 a["#secret"] 也偷不到</p>
-    <button data-act="private">读私有字段（通过方法）</button>
-    <button data-act="steal">试着偷：a["#secret"] / in / keys</button>
-    <pre id="o7">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑧ getter / setter：像属性一样用</h3>
-    <p class="hint">a.full 不加括号；赋值会走 setter</p>
-    <button data-act="getter">读 a.full</button>
-    <button data-act="setter">a.full = true 再读</button>
-    <pre id="o8">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑨ 三种典型报错</h3>
-    <p class="hint">这些只能靠 catch 才看得到原文</p>
-    <button data-act="nonew">忘写 new</button>
-    <button data-act="nosuper">super 之前用 this</button>
-    <button data-act="arrow">用箭头函数 new</button>
-    <pre id="o9">点一下试试</pre>
-  </div>
-
-</main>
-
-<script type="module">
-  const $ = (id) => document.getElementById(id);
-  const show = (id, text, bad) => {
-    const el = $(id);
-    el.textContent = text;
-    el.classList.toggle("bad", !!bad);
-  };
-
-  class Activity {
-    #secret = 42;
-    static count = 0;
-
-    constructor({ title, capacity = 0 }) {
-      this.title = title;
-      this.capacity = capacity;
-      this.enrolled = 0;
-      Activity.count++;
-    }
-
-    join() { return "join 被调用了"; }
-    describe() { return "普通活动：" + this.title; }
-
-    get secret() { return this.#secret; }
-    get full() { return this.enrolled >= this.capacity; }
-    set full(v) { if (v) this.enrolled = this.capacity; }
-
-    static create(o) { return new Activity(o); }
-  }
-
-  class Meeting extends Activity {
-    constructor(o) {
-      super(o);
-      this.room = o.room;
-    }
-    join() { return "会议版 / " + super.join(); }
-    describe() { return "会议 —— " + super.describe(); }
-  }
-
-  class WithFields {
-    status = "草稿";
-    tags = [];
-    constructor({ title }) {
-      this.title = title;
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    const act = btn.dataset.act;
-
-    if (act === "new") {
-      const a = new Activity({ title: "活动1", capacity: 10 });
-      show("o1",
-        "a.title    = " + a.title + "\n" +
-        "a.capacity = " + a.capacity + "\n" +
-        "a.enrolled = " + a.enrolled + "\n\n" +
-        "Object.keys(a) = " + JSON.stringify(Object.keys(a)));
-    }
-
-    if (act === "proto") {
-      const a = new Activity({ title: "x" });
-      const d = Object.getOwnPropertyDescriptor(Activity.prototype, "join");
-      show("o2",
-        "a.hasOwnProperty('join')        = " + a.hasOwnProperty("join") + "\n" +
-        "typeof Activity.prototype.join  = " + typeof Activity.prototype.join + "\n" +
-        "prototype 上 join 可枚举吗        = " + d.enumerable + "\n\n" +
-        "→ 方法只有一份，所有实例共用");
-    }
-
-    if (act === "fields") {
-      const w = new WithFields({ title: "带类字段的活动" });
-      show("o3",
-        "w.title  = " + w.title + "   ← constructor 给的\n" +
-        "w.status = " + w.status + "     ← 类字段给的\n" +
-        "w.tags   = " + JSON.stringify(w.tags) + "     ← 类字段给的\n\n" +
-        "Object.keys(w) = " + JSON.stringify(Object.keys(w)));
-    }
-
-    if (act === "extend") {
-      const m = new Meeting({ title: "班会", capacity: 30, room: "A101" });
-      show("o4",
-        "m.title  = " + m.title + "   ← 父类给的\n" +
-        "m.room   = " + m.room + "  ← 子类加的\n" +
-        "m instanceof Activity = " + (m instanceof Activity) + "\n" +
-        "m instanceof Meeting  = " + (m instanceof Meeting));
-    }
-
-    if (act === "override") {
-      const a = new Activity({ title: "普通" });
-      const m = new Meeting({ title: "会议", room: "B202" });
-      show("o5",
-        "Activity 的 describe() → " + a.describe() + "\n" +
-        "Meeting  的 describe() → " + m.describe() + "\n\n" +
-        "Meeting.join() → " + m.join());
-    }
-
-    if (act === "static1") {
-      const before = Activity.count;
-      new Activity({ title: "活动A" });
-      new Activity({ title: "活动B" });
-      show("o6",
-        "new 之前 count = " + before + "\n" +
-        "又 new 了两个\n" +
-        "现在 Activity.count = " + Activity.count);
-    }
-
-    if (act === "static2") {
-      const a = new Activity({ title: "x" });
-      show("o6",
-        "Activity.count = " + Activity.count + "   ← 类上有\n" +
-        "a.count        = " + a.count + "  ← 实例上没有\n" +
-        "Activity.create({title:'工厂'}).title = " + Activity.create({ title: "工厂" }).title);
-    }
-
-    if (act === "private") {
-      const a = new Activity({ title: "x" });
-      show("o7", "a.secret（getter） = " + a.secret + "\n私有字段 #secret 只能通过类内部方法读到");
-    }
-
-    if (act === "steal") {
-      const a = new Activity({ title: "x" });
-      show("o7",
-        "a['#secret']   = " + a["#secret"] + "\n" +
-        "'#secret' in a = " + ("#secret" in a) + "\n" +
-        "Object.keys(a) = " + JSON.stringify(Object.keys(a)) + "\n\n" +
-        "→ 偷不到。注意：写成 a.#secret 不是 undefined，而是【语法错误】，整份代码都不执行", true);
-    }
-
-    if (act === "getter") {
-      const a = new Activity({ title: "x", capacity: 2 });
-      show("o8",
-        "capacity = " + a.capacity + "，enrolled = " + a.enrolled + "\n" +
-        "a.full = " + a.full + "   ← 注意没写括号");
-    }
-
-    if (act === "setter") {
-      const a = new Activity({ title: "x", capacity: 2 });
-      a.full = true;
-      show("o8",
-        "执行 a.full = true 之后：\n" +
-        "enrolled = " + a.enrolled + "\n" +
-        "a.full   = " + a.full + "   ← 满了");
-    }
-
-    if (act === "nonew") {
-      try {
-        Activity({ title: "忘了 new" });
-        show("o9", "没报错？（不应该）");
-      } catch (err) {
-        show("o9", err.name + ": " + err.message, true);
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>第 31 天 · class 演示</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: #fff;
+        --line: #e3e7ec;
+        --text: #1c1f24;
+        --muted: #5f6772;
+        --accent: #1f6feb;
       }
-    }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 28px 18px 70px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.75;
+      }
+      main {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0 0 20px;
+      }
+      .demo {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .demo h3 {
+        font-size: 15.5px;
+        margin: 0 0 4px;
+      }
+      .demo .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 10px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 6px 14px;
+        margin: 0 6px 6px 0;
+        border: 1px solid #cfd6df;
+        background: #f7f9fc;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eaf1fb;
+        border-color: var(--accent);
+      }
+      pre {
+        background: #0f1a14;
+        color: #b9f0cb;
+        padding: 10px 13px;
+        border-radius: 7px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        margin: 8px 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 22px;
+      }
+      .bad {
+        color: #ff9b8f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>第 31 天 · class 演示</h1>
+      <p class="lead">点按钮看结果。打开 F12 控制台能看到更完整的过程。</p>
 
-    if (act === "nosuper") {
-      class Bad extends Activity {
-        constructor(o) {
-          this.x = 1;          // 先用了 this
-          super(o);
+      <div class="demo">
+        <h3>① 造实例，看它自己身上有什么</h3>
+        <p class="hint">new 出来的对象，属性都在自己身上，方法不在</p>
+        <button data-act="new">new Activity(...)</button>
+        <pre id="o1">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>② 方法到底在哪儿：实例 vs prototype</h3>
+        <p class="hint">
+          hasOwnProperty 判断在自己身上；getOwnPropertyDescriptor 看是否可枚举
+        </p>
+        <button data-act="proto">检查 join 的位置</button>
+        <pre id="o2">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>③ 类字段 vs constructor 里赋值</h3>
+        <p class="hint">类字段在 constructor 之前就挂上去了</p>
+        <button data-act="fields">看一个用了类字段的实例</button>
+        <pre id="o3">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>④ 继承：extends + super</h3>
+        <p class="hint">子类拿到父类属性，再加自己的</p>
+        <button data-act="extend">new Meeting(...)</button>
+        <pre id="o4">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>⑤ 方法重写 + super.method()</h3>
+        <p class="hint">同名方法会覆盖；想保留父类逻辑就用 super</p>
+        <button data-act="override">父类 vs 子类同名方法</button>
+        <pre id="o5">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>⑥ 静态成员：属于类，不属于实例</h3>
+        <p class="hint">每 new 一个 Activity.count 就 +1</p>
+        <button data-act="static1">再 new 两个，看 count</button>
+        <button data-act="static2">对比 Activity.count 与 实例.count</button>
+        <pre id="o6">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>⑦ 私有字段 #：外面拿不到</h3>
+        <p class="hint">类内部能读，外部用 a["#secret"] 也偷不到</p>
+        <button data-act="private">读私有字段（通过方法）</button>
+        <button data-act="steal">试着偷：a["#secret"] / in / keys</button>
+        <pre id="o7">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>⑧ getter / setter：像属性一样用</h3>
+        <p class="hint">a.full 不加括号；赋值会走 setter</p>
+        <button data-act="getter">读 a.full</button>
+        <button data-act="setter">a.full = true 再读</button>
+        <pre id="o8">点一下试试</pre>
+      </div>
+
+      <div class="demo">
+        <h3>⑨ 三种典型报错</h3>
+        <p class="hint">这些只能靠 catch 才看得到原文</p>
+        <button data-act="nonew">忘写 new</button>
+        <button data-act="nosuper">super 之前用 this</button>
+        <button data-act="arrow">用箭头函数 new</button>
+        <pre id="o9">点一下试试</pre>
+      </div>
+    </main>
+
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const show = (id, text, bad) => {
+        const el = $(id);
+        el.textContent = text;
+        el.classList.toggle("bad", !!bad);
+      };
+
+      class Activity {
+        #secret = 42;
+        static count = 0;
+
+        constructor({ title, capacity = 0 }) {
+          this.title = title;
+          this.capacity = capacity;
+          this.enrolled = 0;
+          Activity.count++;
+        }
+
+        join() {
+          return "join 被调用了";
+        }
+        describe() {
+          return "普通活动：" + this.title;
+        }
+
+        get secret() {
+          return this.#secret;
+        }
+        get full() {
+          return this.enrolled >= this.capacity;
+        }
+        set full(v) {
+          if (v) this.enrolled = this.capacity;
+        }
+
+        static create(o) {
+          return new Activity(o);
         }
       }
-      try {
-        new Bad({ title: "x" });
-        show("o9", "没报错？（不应该）");
-      } catch (err) {
-        show("o9", err.name + ": " + err.message, true);
-      }
-    }
 
-    if (act === "arrow") {
-      try {
-        const f = () => {};
-        new f();
-      } catch (err) {
-        show("o9", err.name + ": " + err.message, true);
+      class Meeting extends Activity {
+        constructor(o) {
+          super(o);
+          this.room = o.room;
+        }
+        join() {
+          return "会议版 / " + super.join();
+        }
+        describe() {
+          return "会议 —— " + super.describe();
+        }
       }
-    }
-  });
-</script>
-</body>
+
+      class WithFields {
+        status = "草稿";
+        tags = [];
+        constructor({ title }) {
+          this.title = title;
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const act = btn.dataset.act;
+
+        if (act === "new") {
+          const a = new Activity({ title: "活动1", capacity: 10 });
+          show(
+            "o1",
+            "a.title    = " +
+              a.title +
+              "\n" +
+              "a.capacity = " +
+              a.capacity +
+              "\n" +
+              "a.enrolled = " +
+              a.enrolled +
+              "\n\n" +
+              "Object.keys(a) = " +
+              JSON.stringify(Object.keys(a)),
+          );
+        }
+
+        if (act === "proto") {
+          const a = new Activity({ title: "x" });
+          const d = Object.getOwnPropertyDescriptor(Activity.prototype, "join");
+          show(
+            "o2",
+            "a.hasOwnProperty('join')        = " +
+              a.hasOwnProperty("join") +
+              "\n" +
+              "typeof Activity.prototype.join  = " +
+              typeof Activity.prototype.join +
+              "\n" +
+              "prototype 上 join 可枚举吗        = " +
+              d.enumerable +
+              "\n\n" +
+              "→ 方法只有一份，所有实例共用",
+          );
+        }
+
+        if (act === "fields") {
+          const w = new WithFields({ title: "带类字段的活动" });
+          show(
+            "o3",
+            "w.title  = " +
+              w.title +
+              "   ← constructor 给的\n" +
+              "w.status = " +
+              w.status +
+              "     ← 类字段给的\n" +
+              "w.tags   = " +
+              JSON.stringify(w.tags) +
+              "     ← 类字段给的\n\n" +
+              "Object.keys(w) = " +
+              JSON.stringify(Object.keys(w)),
+          );
+        }
+
+        if (act === "extend") {
+          const m = new Meeting({ title: "班会", capacity: 30, room: "A101" });
+          show(
+            "o4",
+            "m.title  = " +
+              m.title +
+              "   ← 父类给的\n" +
+              "m.room   = " +
+              m.room +
+              "  ← 子类加的\n" +
+              "m instanceof Activity = " +
+              (m instanceof Activity) +
+              "\n" +
+              "m instanceof Meeting  = " +
+              (m instanceof Meeting),
+          );
+        }
+
+        if (act === "override") {
+          const a = new Activity({ title: "普通" });
+          const m = new Meeting({ title: "会议", room: "B202" });
+          show(
+            "o5",
+            "Activity 的 describe() → " +
+              a.describe() +
+              "\n" +
+              "Meeting  的 describe() → " +
+              m.describe() +
+              "\n\n" +
+              "Meeting.join() → " +
+              m.join(),
+          );
+        }
+
+        if (act === "static1") {
+          const before = Activity.count;
+          new Activity({ title: "活动A" });
+          new Activity({ title: "活动B" });
+          show(
+            "o6",
+            "new 之前 count = " +
+              before +
+              "\n" +
+              "又 new 了两个\n" +
+              "现在 Activity.count = " +
+              Activity.count,
+          );
+        }
+
+        if (act === "static2") {
+          const a = new Activity({ title: "x" });
+          show(
+            "o6",
+            "Activity.count = " +
+              Activity.count +
+              "   ← 类上有\n" +
+              "a.count        = " +
+              a.count +
+              "  ← 实例上没有\n" +
+              "Activity.create({title:'工厂'}).title = " +
+              Activity.create({ title: "工厂" }).title,
+          );
+        }
+
+        if (act === "private") {
+          const a = new Activity({ title: "x" });
+          show(
+            "o7",
+            "a.secret（getter） = " +
+              a.secret +
+              "\n私有字段 #secret 只能通过类内部方法读到",
+          );
+        }
+
+        if (act === "steal") {
+          const a = new Activity({ title: "x" });
+          show(
+            "o7",
+            "a['#secret']   = " +
+              a["#secret"] +
+              "\n" +
+              "'#secret' in a = " +
+              ("#secret" in a) +
+              "\n" +
+              "Object.keys(a) = " +
+              JSON.stringify(Object.keys(a)) +
+              "\n\n" +
+              "→ 偷不到。注意：写成 a.#secret 不是 undefined，而是【语法错误】，整份代码都不执行",
+            true,
+          );
+        }
+
+        if (act === "getter") {
+          const a = new Activity({ title: "x", capacity: 2 });
+          show(
+            "o8",
+            "capacity = " +
+              a.capacity +
+              "，enrolled = " +
+              a.enrolled +
+              "\n" +
+              "a.full = " +
+              a.full +
+              "   ← 注意没写括号",
+          );
+        }
+
+        if (act === "setter") {
+          const a = new Activity({ title: "x", capacity: 2 });
+          a.full = true;
+          show(
+            "o8",
+            "执行 a.full = true 之后：\n" +
+              "enrolled = " +
+              a.enrolled +
+              "\n" +
+              "a.full   = " +
+              a.full +
+              "   ← 满了",
+          );
+        }
+
+        if (act === "nonew") {
+          try {
+            Activity({ title: "忘了 new" });
+            show("o9", "没报错？（不应该）");
+          } catch (err) {
+            show("o9", err.name + ": " + err.message, true);
+          }
+        }
+
+        if (act === "nosuper") {
+          class Bad extends Activity {
+            constructor(o) {
+              this.x = 1; // 先用了 this
+              super(o);
+            }
+          }
+          try {
+            new Bad({ title: "x" });
+            show("o9", "没报错？（不应该）");
+          } catch (err) {
+            show("o9", err.name + ": " + err.message, true);
+          }
+        }
+
+        if (act === "arrow") {
+          try {
+            const f = () => {};
+            new f();
+          } catch (err) {
+            show("o9", err.name + ": " + err.message, true);
+          }
+        }
+      });
+    </script>
+  </body>
 </html>
