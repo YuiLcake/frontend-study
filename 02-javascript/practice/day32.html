@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>day32</title>
+  </head>
+  <body>
+    <div class="demo">
+      <div class="row">
+        <div>
+          <input
+            type="text"
+            id="in-phone"
+            placeholder="手机号"
+            value="13727337523"
+          />
+          <div class="verdict" id="v-phone"></div>
+        </div>
+        <div>
+          <input type="text" id="in-email" placeholder="邮箱" value="a@b.com" />
+          <div class="verdict" id="v-email"></div>
+        </div>
+        <div>
+          <input
+            type="text"
+            id="in-date"
+            placeholder="日期 YYYY-MM-DD"
+            value="2026-12-13"
+          />
+          <div class="verdict" id="v-date"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module">
+      /*
+        输出三种格式：2026-12-13（自己拼 + padStart）、2026年12月13日、周日（用 getDay 查表）。
+        验收：月份显示 12 而不是 11；星期几对得上真实日期。
+        */
+      const day = new Date(2026, 11, 13);
+      const pad = (n) => String(n).padStart(2, "0");
+
+      const daypush1 =
+        day.getFullYear() +
+        "-" +
+        pad(day.getMonth() + 1) +
+        "-" +
+        pad(day.getDate());
+      console.log(daypush1);
+
+      const daypush2 =
+        day.getFullYear() +
+        "年" +
+        pad(day.getMonth() + 1) +
+        "月" +
+        pad(day.getDate()) +
+        "日";
+      console.log(daypush2);
+
+      const day1 = day.getDay();
+      switch (day1) {
+        case 0:
+          console.log("周日");
+          break;
+        case 1:
+          console.log("周一");
+          break;
+        case 2:
+          console.log("周二");
+          break;
+        case 3:
+          console.log("周三");
+          break;
+        case 4:
+          console.log("周四");
+          break;
+        case 5:
+          console.log("周五");
+          break;
+        case 6:
+          console.log("周六");
+          break;
+      }
+
+      /*给定一个活动时间（自己写死一个未来日期），算出"还有 X 天 Y 小时"，不足 1 天显示"即将开始"。
+      验收：把活动时间改成昨天，显示"已结束"；改成 3 小时后，显示"还有 0 天 3 小时"。*/
+
+      const target = new Date(2026, 11, 25);
+      const rest = target - Date.now();
+      //console.log(rest);测试用
+      if (rest <= 0) {
+        console.log("结束啦");
+      } else if (rest < 86400000) {
+        console.log("即将开始，还有" + Math.floor(rest / 3600000) + "小时");
+      } else {
+        const days = Math.floor(rest / 86400000);
+        const hours = Math.floor((rest % 86400000) / 3600000);
+        console.log("还有" + days + "天" + hours + "小时");
+      }
+
+      const $ = (id) => document.getElementById(id);
+
+      const PHONE = /^1[3-9]\d{9}$/;
+      const EMAIL = /^[\w.-]+@[\w-]+(\.[\w-]+)+$/;
+      const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+      const isPhone = (s) => {
+        const v = s.replace(/[\s-]/g, ""); // 先去掉空格和短横线
+        return PHONE.test(v);
+      };
+      const isEmail = (s) => EMAIL.test(s);
+      const isDate = (s) => {
+        if (!DATE.test(s)) return false;
+        const [, y, m, d] = s.match(DATE);
+        const dt = new Date(+y, +m - 1, +d);
+
+        return (
+          dt.getFullYear() === +y &&
+          dt.getMonth() === +m - 1 &&
+          dt.getDate() === +d
+        );
+      };
+
+      function bind(inputId, outId, check) {
+        const input = $(inputId);
+        const out = $(outId);
+        const run = () => {
+          const v = input.value.trim();
+          const ok = check(v);
+          out.textContent = ok ? "✓ 合格" : "✗ 不合格";
+          out.className = "verdict " + (ok ? "ok" : "bad");
+        };
+        input.addEventListener("input", run);
+        run();
+      }
+
+      bind("in-phone", "v-phone", isPhone);
+      bind("in-email", "v-email", isEmail);
+      bind("in-date", "v-date", isDate);
+      /*写 isPhone(s)、isEmail(s)、isDate(s)，用正则实现，
+      返回 true/false。 再写一个输入框，边打字边显示"合格 / 不合格"。
+      验收：手机号 13727337523 合格、1372733752 不合格、137273375231（12 位）也不合格。 
+      这一条专门验证你有没有加 ^ $。*/
+
+      const content = "张三 13700001111，李四 13800002222，王五 13900003333";
+      const contentNum = content.match(/1[3-9]\d{9}/g);
+      console.log(contentNum);
+
+      function toDate(input) {
+        if (input instanceof Date) return input; // 已经是 Date
+        if (typeof input === "number") return new Date(input); // 时间戳
+        const m = input.match(/^(\d{4})-(\d{2})-(\d{2})$/); // "2026-12-13"
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]); // 拆开重建，避开 UTC 坑
+        return new Date(input); // 其他交给浏览器
+      }
+      const pad1 = (n) => String(n).padStart(2, "0");
+
+      function formatDate(input, pattern) {
+        const dt = toDate(input);
+
+        const YYYY = String(dt.getFullYear()); // 年不用补零
+        const MM = pad1(dt.getMonth() + 1); // 月要 +1，再补零
+        const DD = pad1(dt.getDate());
+        const HH = pad1(dt.getHours());
+        const mm = pad1(dt.getMinutes()); // 小写 mm 是分
+        const ss = pad1(dt.getSeconds());
+
+        return pattern
+          .replace(/YYYY/g, YYYY) // ← 示范：把示范这两行看懂
+          .replace(/MM/g, MM) // ← 示范
+          .replace(/DD/g, DD) // ← TODO 你补
+          .replace(/HH/g, HH) // ← TODO 你补
+          .replace(/mm/g, mm) // ← TODO 你补
+          .replace(/ss/g, ss); // ← TODO 你补
+      }
+      console.log(formatDate(Date.now(), "YYYY/MM/DD HH:mm"));
+      console.log(formatDate("2026-12-13", "YYYY年MM月DD日"));
+    </script>
+  </body>
+</html>

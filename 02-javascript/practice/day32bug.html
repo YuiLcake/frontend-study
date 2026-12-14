@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Day32 踩坑复现</title>
+  </head>
+  <body>
+    <script type="module">
+      // ① 月份不加 1 —— new Date(2026, 11, 13) 其实是 12 月
+      console.log(
+        "① getMonth() =",
+        new Date(2026, 11, 13).getMonth(),
+        " ← 不加 1 拼出来是 11月",
+      );
+      // 预期：12
+      // 实际：11
+      // ② 两个 Date 用 === 比较
+      const a = new Date(2026, 11, 13),
+        b = new Date(2026, 11, 13);
+      console.log(
+        "② a === b →",
+        a === b,
+        "| a.getTime() === b.getTime() →",
+        a.getTime() === b.getTime(),
+      );
+      // 预期：false | true
+      // 实际：a === b → false | a.getTime() === b.getTime() → true
+      // ③ 短横线 vs 斜杠，字符串解析的时区差
+      console.log("③ 短横线:", new Date("2026-12-13").toISOString());
+      console.log("③ 斜杠  :", new Date("2026/12/13").toISOString());
+      // 预期：两个时间相等
+      // 实际：两个时间差了八小时，new Date("2026-12-13")比new Date("2026/12/13")多八小时
+      // ④ 带 g 的正则连续 test 三次
+      const re = /\d/g;
+      console.log("④", re.test("a1b2"), re.test("a1b2"), re.test("a1b2"));
+      // 预期：true true false
+      // 实际：true true false
+      // ⑤ 手机号正则不加 ^ $，12 位也合格
+      console.log(
+        "⑤",
+        /^1[3-9]\d{9}$/.test("137273375231"),
+        /1[3-9]\d{9}/.test("137273375231"),
+        "137273375231".match(/1[3-9]\d{9}/)[0],
+      );
+      // 预期：
+      // 实际：要加上$保证是十一位的
+    </script>
+  </body>
+</html>

@@ -1,340 +1,587 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>第 32 天 · Date 与正则演示</title>
-<style>
-  :root {
-    --bg: #f6f7f9; --panel: #fff; --line: #e3e7ec;
-    --text: #1c1f24; --muted: #5f6772; --accent: #1f6feb;
-    --ok: #1a7f4b; --bad: #c0392b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 28px 18px 70px; background: var(--bg); color: var(--text);
-    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 15px; line-height: 1.75;
-  }
-  main { max-width: 800px; margin: 0 auto; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  .lead { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
-  .demo { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
-  .demo h3 { font-size: 15.5px; margin: 0 0 4px; }
-  .demo .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
-  button {
-    font: inherit; font-size: 14px; padding: 6px 14px; margin: 0 6px 6px 0;
-    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 7px; cursor: pointer;
-  }
-  button:hover { background: #eaf1fb; border-color: var(--accent); }
-  pre {
-    background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px;
-    font-family: Consolas, monospace; font-size: 13px; margin: 8px 0 0;
-    white-space: pre-wrap; word-break: break-word; min-height: 22px;
-  }
-  input[type="text"] {
-    font: inherit; font-size: 15px; padding: 7px 11px; width: 100%;
-    border: 1px solid #cfd6df; border-radius: 7px; margin-bottom: 8px;
-  }
-  .verdict { font-size: 14px; font-weight: 700; margin-top: 4px; }
-  .verdict.ok { color: var(--ok); }
-  .verdict.bad { color: var(--bad); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .row > div { flex: 1 1 240px; }
-  .row input { width: 100%; }
-</style>
-</head>
-<body>
-<main>
-  <h1>第 32 天 · Date 与正则演示</h1>
-  <p class="lead">点按钮看结果。时间类的结果会随打开时刻变化，这是正常的。</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>第 32 天 · Date 与正则演示</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: #fff;
+        --line: #e3e7ec;
+        --text: #1c1f24;
+        --muted: #5f6772;
+        --accent: #1f6feb;
+        --ok: #1a7f4b;
+        --bad: #c0392b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 28px 18px 70px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.75;
+      }
+      main {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0 0 20px;
+      }
+      .demo {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .demo h3 {
+        font-size: 15.5px;
+        margin: 0 0 4px;
+      }
+      .demo .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 10px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 6px 14px;
+        margin: 0 6px 6px 0;
+        border: 1px solid #cfd6df;
+        background: #f7f9fc;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eaf1fb;
+        border-color: var(--accent);
+      }
+      pre {
+        background: #0f1a14;
+        color: #b9f0cb;
+        padding: 10px 13px;
+        border-radius: 7px;
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        margin: 8px 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 22px;
+      }
+      input[type="text"] {
+        font: inherit;
+        font-size: 15px;
+        padding: 7px 11px;
+        width: 100%;
+        border: 1px solid #cfd6df;
+        border-radius: 7px;
+        margin-bottom: 8px;
+      }
+      .verdict {
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .verdict.ok {
+        color: var(--ok);
+      }
+      .verdict.bad {
+        color: var(--bad);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .row > div {
+        flex: 1 1 240px;
+      }
+      .row input {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>第 32 天 · Date 与正则演示</h1>
+      <p class="lead">
+        点按钮看结果。时间类的结果会随打开时刻变化，这是正常的。
+      </p>
 
-  <div class="demo">
-    <h3>① 四种创建方式，注意时区差异</h3>
-    <p class="hint">重点看最后两种：字符串写法不同，结果差 8 小时</p>
-    <button data-act="create">创建四个 Date</button>
-    <pre id="o1">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>② 月份从 0 开始</h3>
-    <p class="hint">new Date(2026, 11, 13) 其实是 12 月</p>
-    <button data-act="month">对比 getMonth 与真实月份</button>
-    <pre id="o2">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>③ 取值：把当前时间拆成零件</h3>
-    <p class="hint">顺便看 getDay 的 0 是周日</p>
-    <button data-act="parts">拆解现在这一刻</button>
-    <pre id="o3">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>④ 时间戳三种拿法</h3>
-    <p class="hint">Date.now() / getTime() / +date 结果相同</p>
-    <button data-act="ts">对比三种写法</button>
-    <pre id="o4">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑤ 格式化：自己拼 vs 现成方法</h3>
-    <p class="hint">注意 toISOString 差 8 小时</p>
-    <button data-act="fmt">三种格式对比</button>
-    <pre id="o5">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑥ 加减天数</h3>
-    <p class="hint">setDate 会自动处理跨月跨年</p>
-    <button data-act="add7">从今天 +7 天</button>
-    <button data-act="cross">12 月 28 日 +5 天（跨年）</button>
-    <pre id="o6">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑦ 两个日期相差几天</h3>
-    <p class="hint">(b - a) / 86400000</p>
-    <button data-act="diff">算 12-13 到 12-20</button>
-    <button data-act="diffnow">算距今天还有几天</button>
-    <pre id="o7">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑧ Date 比较的两个坑</h3>
-    <p class="hint">赋值不复制、=== 永远 false</p>
-    <button data-act="mutate">改 c 之后 saved 变了吗</button>
-    <button data-act="equal">两个相同日期的 ===</button>
-    <pre id="o8">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑨ 字符串解析的时区坑</h3>
-    <p class="hint">短横线按 UTC，斜杠按本地</p>
-    <button data-act="tz">对比两种写法的 ISO</button>
-    <pre id="o9">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑩ 四个正则方法</h3>
-    <p class="hint">test / match / replace / split</p>
-    <button data-act="methods">一次看四个</button>
-    <pre id="o10">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑪ 贪婪与懒惰</h3>
-    <p class="hint">量词后面加 ? 变成"能少就少"</p>
-    <button data-act="greedy">对比 &lt;.+&gt; 与 &lt;.+?&gt;</button>
-    <pre id="o11">点一下试试</pre>
-  </div>
-
-  <div class="demo">
-    <h3>⑫ 三个校验器（边打字边校验）</h3>
-    <p class="hint">试试点手机号里少一位、或者多打一位</p>
-    <div class="row">
-      <div>
-        <input type="text" id="in-phone" placeholder="手机号" value="13727337523">
-        <div class="verdict" id="v-phone"></div>
+      <div class="demo">
+        <h3>① 四种创建方式，注意时区差异</h3>
+        <p class="hint">重点看最后两种：字符串写法不同，结果差 8 小时</p>
+        <button data-act="create">创建四个 Date</button>
+        <pre id="o1">点一下试试</pre>
       </div>
-      <div>
-        <input type="text" id="in-email" placeholder="邮箱" value="a@b.com">
-        <div class="verdict" id="v-email"></div>
+
+      <div class="demo">
+        <h3>② 月份从 0 开始</h3>
+        <p class="hint">new Date(2026, 11, 13) 其实是 12 月</p>
+        <button data-act="month">对比 getMonth 与真实月份</button>
+        <pre id="o2">点一下试试</pre>
       </div>
-      <div>
-        <input type="text" id="in-date" placeholder="日期 YYYY-MM-DD" value="2026-12-13">
-        <div class="verdict" id="v-date"></div>
+
+      <div class="demo">
+        <h3>③ 取值：把当前时间拆成零件</h3>
+        <p class="hint">顺便看 getDay 的 0 是周日</p>
+        <button data-act="parts">拆解现在这一刻</button>
+        <pre id="o3">点一下试试</pre>
       </div>
-    </div>
-  </div>
 
-  <div class="demo">
-    <h3>⑬ g 标志的 lastIndex 坑</h3>
-    <p class="hint">同一个带 g 的正则连续 test，结果会变</p>
-    <button data-act="lastindex">连续 test 三次</button>
-    <pre id="o13">点一下试试</pre>
-  </div>
+      <div class="demo">
+        <h3>④ 时间戳三种拿法</h3>
+        <p class="hint">Date.now() / getTime() / +date 结果相同</p>
+        <button data-act="ts">对比三种写法</button>
+        <pre id="o4">点一下试试</pre>
+      </div>
 
-</main>
+      <div class="demo">
+        <h3>⑤ 格式化：自己拼 vs 现成方法</h3>
+        <p class="hint">注意 toISOString 差 8 小时</p>
+        <button data-act="fmt">三种格式对比</button>
+        <pre id="o5">点一下试试</pre>
+      </div>
 
-<script type="module">
-  const $ = (id) => document.getElementById(id);
-  const show = (id, text) => { $(id).textContent = text; };
-  const pad = (n) => String(n).padStart(2, "0");
-  const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      <div class="demo">
+        <h3>⑥ 加减天数</h3>
+        <p class="hint">setDate 会自动处理跨月跨年</p>
+        <button data-act="add7">从今天 +7 天</button>
+        <button data-act="cross">12 月 28 日 +5 天（跨年）</button>
+        <pre id="o6">点一下试试</pre>
+      </div>
 
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    const act = btn.dataset.act;
+      <div class="demo">
+        <h3>⑦ 两个日期相差几天</h3>
+        <p class="hint">(b - a) / 86400000</p>
+        <button data-act="diff">算 12-13 到 12-20</button>
+        <button data-act="diffnow">算距今天还有几天</button>
+        <pre id="o7">点一下试试</pre>
+      </div>
 
-    if (act === "create") {
-      show("o1",
-        "new Date()             → " + new Date().toString() + "\n" +
-        "new Date(0)            → " + new Date(0).toISOString() + "\n" +
-        'new Date(2026, 11, 13) → ' + new Date(2026, 11, 13).toString() + "\n" +
-        'new Date("2026-12-13") → ' + new Date("2026-12-13").toString() + "\n" +
-        'new Date("2026/12/13") → ' + new Date("2026/12/13").toString());
-    }
+      <div class="demo">
+        <h3>⑧ Date 比较的两个坑</h3>
+        <p class="hint">赋值不复制、=== 永远 false</p>
+        <button data-act="mutate">改 c 之后 saved 变了吗</button>
+        <button data-act="equal">两个相同日期的 ===</button>
+        <pre id="o8">点一下试试</pre>
+      </div>
 
-    if (act === "month") {
-      const d = new Date(2026, 11, 13);
-      show("o2",
-        "new Date(2026, 11, 13) 实际是 → " + d.toLocaleDateString("zh-CN") + "\n" +
-        "d.getMonth()          → " + d.getMonth() + "     ← 0 起，12 月是 11\n" +
-        "d.getMonth() + 1      → " + (d.getMonth() + 1) + "    ← 给人看要 +1\n\n" +
-        "顺带：getDay() = " + d.getDay() + " → " + WEEK[d.getDay()] + "（0 是周日）");
-    }
+      <div class="demo">
+        <h3>⑨ 字符串解析的时区坑</h3>
+        <p class="hint">短横线按 UTC，斜杠按本地</p>
+        <button data-act="tz">对比两种写法的 ISO</button>
+        <pre id="o9">点一下试试</pre>
+      </div>
 
-    if (act === "parts") {
-      const n = new Date();
-      show("o3",
-        "年 getFullYear()  " + n.getFullYear() + "\n" +
-        "月 getMonth()     " + n.getMonth() + "   （+1 = " + (n.getMonth() + 1) + "）\n" +
-        "日 getDate()      " + n.getDate() + "\n" +
-        "周 getDay()       " + n.getDay() + "   （" + WEEK[n.getDay()] + "）\n" +
-        "时 getHours()     " + n.getHours() + "\n" +
-        "分 getMinutes()   " + n.getMinutes() + "\n" +
-        "秒 getSeconds()   " + n.getSeconds() + "\n" +
-        "毫秒 getMilliseconds() " + n.getMilliseconds());
-    }
+      <div class="demo">
+        <h3>⑩ 四个正则方法</h3>
+        <p class="hint">test / match / replace / split</p>
+        <button data-act="methods">一次看四个</button>
+        <pre id="o10">点一下试试</pre>
+      </div>
 
-    if (act === "ts") {
-      const d = new Date();
-      show("o4",
-        "Date.now()   → " + Date.now() + "\n" +
-        "d.getTime()  → " + d.getTime() + "\n" +
-        "+d           → " + (+d) + "\n\n" +
-        "三个相同？ " + (Date.now() === d.getTime() && d.getTime() === +d) +
-        "（同一毫秒内成立）");
-    }
+      <div class="demo">
+        <h3>⑪ 贪婪与懒惰</h3>
+        <p class="hint">量词后面加 ? 变成"能少就少"</p>
+        <button data-act="greedy">对比 &lt;.+&gt; 与 &lt;.+?&gt;</button>
+        <pre id="o11">点一下试试</pre>
+      </div>
 
-    if (act === "fmt") {
-      const d = new Date(2026, 11, 13, 14, 5, 9);
-      const manual = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
-                   + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-      show("o5",
-        "本地时刻        → " + d.toString() + "\n\n" +
-        "自己拼            → " + manual + "\n" +
-        "toISOString()     → " + d.toISOString() + "   ← UTC，差 8 小时\n" +
-        'toLocaleString()  → ' + d.toLocaleString("zh-CN") + "\n" +
-        'toLocaleDateString → ' + d.toLocaleDateString("zh-CN"));
-    }
+      <div class="demo">
+        <h3>⑫ 三个校验器（边打字边校验）</h3>
+        <p class="hint">试试点手机号里少一位、或者多打一位</p>
+        <div class="row">
+          <div>
+            <input
+              type="text"
+              id="in-phone"
+              placeholder="手机号"
+              value="13727337523"
+            />
+            <div class="verdict" id="v-phone"></div>
+          </div>
+          <div>
+            <input
+              type="text"
+              id="in-email"
+              placeholder="邮箱"
+              value="a@b.com"
+            />
+            <div class="verdict" id="v-email"></div>
+          </div>
+          <div>
+            <input
+              type="text"
+              id="in-date"
+              placeholder="日期 YYYY-MM-DD"
+              value="2026-12-13"
+            />
+            <div class="verdict" id="v-date"></div>
+          </div>
+        </div>
+      </div>
 
-    if (act === "add7") {
-      const c = new Date();
-      const before = c.toLocaleDateString("zh-CN");
-      c.setDate(c.getDate() + 7);
-      show("o6", "今天 " + before + "\n+7 天 → " + c.toLocaleDateString("zh-CN") + "（" + WEEK[c.getDay()] + "）");
-    }
+      <div class="demo">
+        <h3>⑬ g 标志的 lastIndex 坑</h3>
+        <p class="hint">同一个带 g 的正则连续 test，结果会变</p>
+        <button data-act="lastindex">连续 test 三次</button>
+        <pre id="o13">点一下试试</pre>
+      </div>
+    </main>
 
-    if (act === "cross") {
-      const a = new Date(2026, 11, 28);
-      show("o6", "12 月 28 日");
-      a.setDate(a.getDate() + 5);
-      show("o6", "2026-12-28 + 5 天 → " + a.toLocaleDateString("zh-CN") + "（自动跨年）");
-    }
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const show = (id, text) => {
+        $(id).textContent = text;
+      };
+      const pad = (n) => String(n).padStart(2, "0");
+      const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
-    if (act === "diff") {
-      const a = new Date(2026, 11, 13);
-      const b = new Date(2026, 11, 20);
-      show("o7", "12-13 → 12-20\n(b - a) / 86400000 = " + (b - a) / 86400000 + " 天");
-    }
+      document.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const act = btn.dataset.act;
 
-    if (act === "diffnow") {
-      const target = new Date(2026, 11, 20);
-      const days = Math.ceil((target - Date.now()) / 86400000);
-      show("o7", "目标：2026-12-20\n距今天：" + days + " 天（Math.ceil 向上取整）");
-    }
+        if (act === "create") {
+          show(
+            "o1",
+            "new Date()             → " +
+              new Date().toString() +
+              "\n" +
+              "new Date(0)            → " +
+              new Date(0).toISOString() +
+              "\n" +
+              "new Date(2026, 11, 13) → " +
+              new Date(2026, 11, 13).toString() +
+              "\n" +
+              'new Date("2026-12-13") → ' +
+              new Date("2026-12-13").toString() +
+              "\n" +
+              'new Date("2026/12/13") → ' +
+              new Date("2026/12/13").toString(),
+          );
+        }
 
-    if (act === "mutate") {
-      const c = new Date(2026, 11, 13);
-      const saved = c;
-      c.setDate(c.getDate() + 7);
-      show("o8",
-        "const saved = c;  c.setDate(+7);\n\n" +
-        "c     = " + c.toLocaleDateString("zh-CN") + "\n" +
-        "saved = " + saved.toLocaleDateString("zh-CN") + "   ← 跟着变了，因为是同一个对象\n\n" +
-        "想留原值：const saved = new Date(c.getTime())");
-    }
+        if (act === "month") {
+          const d = new Date(2026, 11, 13);
+          show(
+            "o2",
+            "new Date(2026, 11, 13) 实际是 → " +
+              d.toLocaleDateString("zh-CN") +
+              "\n" +
+              "d.getMonth()          → " +
+              d.getMonth() +
+              "     ← 0 起，12 月是 11\n" +
+              "d.getMonth() + 1      → " +
+              (d.getMonth() + 1) +
+              "    ← 给人看要 +1\n\n" +
+              "顺带：getDay() = " +
+              d.getDay() +
+              " → " +
+              WEEK[d.getDay()] +
+              "（0 是周日）",
+          );
+        }
 
-    if (act === "equal") {
-      const x = new Date(2026, 11, 13);
-      const y = new Date(2026, 11, 13);
-      show("o8",
-        "x === y                     → " + (x === y) + "\n" +
-        "x.getTime() === y.getTime() → " + (x.getTime() === y.getTime()) + "\n" +
-        "x == y                      → " + (x == y) + "\n\n" +
-        "对象比的是「是不是同一个」，不是「内容一样」");
-    }
+        if (act === "parts") {
+          const n = new Date();
+          show(
+            "o3",
+            "年 getFullYear()  " +
+              n.getFullYear() +
+              "\n" +
+              "月 getMonth()     " +
+              n.getMonth() +
+              "   （+1 = " +
+              (n.getMonth() + 1) +
+              "）\n" +
+              "日 getDate()      " +
+              n.getDate() +
+              "\n" +
+              "周 getDay()       " +
+              n.getDay() +
+              "   （" +
+              WEEK[n.getDay()] +
+              "）\n" +
+              "时 getHours()     " +
+              n.getHours() +
+              "\n" +
+              "分 getMinutes()   " +
+              n.getMinutes() +
+              "\n" +
+              "秒 getSeconds()   " +
+              n.getSeconds() +
+              "\n" +
+              "毫秒 getMilliseconds() " +
+              n.getMilliseconds(),
+          );
+        }
 
-    if (act === "tz") {
-      const a = new Date("2026-12-13");
-      const b = new Date("2026/12/13");
-      show("o9",
-        'new Date("2026-12-13")  → ISO ' + a.toISOString() + "\n" +
-        "   本地显示 → " + a.toString().slice(0, 24) + "\n\n" +
-        'new Date("2026/12/13")  → ISO ' + b.toISOString() + "\n" +
-        "   本地显示 → " + b.toString().slice(0, 24) + "\n\n" +
-        "短横线按 UTC 解析，斜杠按本地 —— 差 8 小时");
-    }
+        if (act === "ts") {
+          const d = new Date();
+          show(
+            "o4",
+            "Date.now()   → " +
+              Date.now() +
+              "\n" +
+              "d.getTime()  → " +
+              d.getTime() +
+              "\n" +
+              "+d           → " +
+              +d +
+              "\n\n" +
+              "三个相同？ " +
+              (Date.now() === d.getTime() && d.getTime() === +d) +
+              "（同一毫秒内成立）",
+          );
+        }
 
-    if (act === "methods") {
-      const s = "a1b22c333";
-      show("o10",
-        '/\\d+/.test("abc123")          → ' + /\d+/.test("abc123") + "\n" +
-        's.match(/\\d+/)   （不加 g）    → ' + JSON.stringify(s.match(/\d+/)) + "\n" +
-        's.match(/\\d+/g)  （加 g）      → ' + JSON.stringify(s.match(/\d+/g)) + "\n" +
-        '"2026-12-13".replace(/-/g,"/") → ' + "2026-12-13".replace(/-/g, "/") + "\n" +
-        '"张三".replace(/(.)(.)/,"$2$1")→ ' + "张三".replace(/(.)(.)/, "$2$1") + "\n" +
-        '"a1b2c3".split(/\\d/)          → ' + JSON.stringify("a1b2c3".split(/\d/)) + "\n\n" +
-        '没匹配时 match 返回 → ' + JSON.stringify("abc".match(/\d/)) + "（不是空数组）");
-    }
+        if (act === "fmt") {
+          const d = new Date(2026, 11, 13, 14, 5, 9);
+          const manual =
+            d.getFullYear() +
+            "-" +
+            pad(d.getMonth() + 1) +
+            "-" +
+            pad(d.getDate()) +
+            " " +
+            pad(d.getHours()) +
+            ":" +
+            pad(d.getMinutes());
+          show(
+            "o5",
+            "本地时刻        → " +
+              d.toString() +
+              "\n\n" +
+              "自己拼            → " +
+              manual +
+              "\n" +
+              "toISOString()     → " +
+              d.toISOString() +
+              "   ← UTC，差 8 小时\n" +
+              "toLocaleString()  → " +
+              d.toLocaleString("zh-CN") +
+              "\n" +
+              "toLocaleDateString → " +
+              d.toLocaleDateString("zh-CN"),
+          );
+        }
 
-    if (act === "greedy") {
-      const t = "<a><b>";
-      show("o11",
-        '文本：' + t + "\n\n" +
-        "/<.+>/   贪婪 → " + JSON.stringify(t.match(/<.+>/)[0]) + "\n" +
-        "/<.+?>/  懒惰 → " + JSON.stringify(t.match(/<.+?>/)[0]) + "\n\n" +
-        "量词后面加 ? = 能少就少");
-    }
+        if (act === "add7") {
+          const c = new Date();
+          const before = c.toLocaleDateString("zh-CN");
+          c.setDate(c.getDate() + 7);
+          show(
+            "o6",
+            "今天 " +
+              before +
+              "\n+7 天 → " +
+              c.toLocaleDateString("zh-CN") +
+              "（" +
+              WEEK[c.getDay()] +
+              "）",
+          );
+        }
 
-    if (act === "lastindex") {
-      const re = /\d/g;
-      const r1 = re.test("a1b2"), i1 = re.lastIndex;
-      const r2 = re.test("a1b2"), i2 = re.lastIndex;
-      const r3 = re.test("a1b2"), i3 = re.lastIndex;
-      show("o13",
-        "const re = /\\d/g;   re.test('a1b2') 连续三次\n\n" +
-        "第1次 → " + r1 + "  lastIndex = " + i1 + "\n" +
-        "第2次 → " + r2 + "  lastIndex = " + i2 + "\n" +
-        "第3次 → " + r3 + "  lastIndex = " + i3 + "   ← 找完重置\n\n" +
-        "结论：校验用 test 时不要加 g");
-    }
-  });
+        if (act === "cross") {
+          const a = new Date(2026, 11, 28);
+          show("o6", "12 月 28 日");
+          a.setDate(a.getDate() + 5);
+          show(
+            "o6",
+            "2026-12-28 + 5 天 → " +
+              a.toLocaleDateString("zh-CN") +
+              "（自动跨年）",
+          );
+        }
 
-  // ⑫ 实时校验
-  const PHONE = /^1[3-9]\d{9}$/;
-  const EMAIL = /^[\w.-]+@[\w-]+(\.[\w-]+)+$/;
-  const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+        if (act === "diff") {
+          const a = new Date(2026, 11, 13);
+          const b = new Date(2026, 11, 20);
+          show(
+            "o7",
+            "12-13 → 12-20\n(b - a) / 86400000 = " + (b - a) / 86400000 + " 天",
+          );
+        }
 
-  function bind(inputId, outId, re, label) {
-    const input = $(inputId);
-    const out = $(outId);
-    const run = () => {
-      const v = input.value.trim();
-      const ok = re.test(v);
-      out.textContent = ok ? "✓ 合格" : "✗ 不合格";
-      out.className = "verdict " + (ok ? "ok" : "bad");
-    };
-    input.addEventListener("input", run);
-    run();
-  }
+        if (act === "diffnow") {
+          const target = new Date(2026, 11, 20);
+          const days = Math.ceil((target - Date.now()) / 86400000);
+          show(
+            "o7",
+            "目标：2026-12-20\n距今天：" + days + " 天（Math.ceil 向上取整）",
+          );
+        }
 
-  bind("in-phone", "v-phone", PHONE, "手机号");
-  bind("in-email", "v-email", EMAIL, "邮箱");
-  bind("in-date", "v-date", DATE, "日期");
-</script>
-</body>
+        if (act === "mutate") {
+          const c = new Date(2026, 11, 13);
+          const saved = c;
+          c.setDate(c.getDate() + 7);
+          show(
+            "o8",
+            "const saved = c;  c.setDate(+7);\n\n" +
+              "c     = " +
+              c.toLocaleDateString("zh-CN") +
+              "\n" +
+              "saved = " +
+              saved.toLocaleDateString("zh-CN") +
+              "   ← 跟着变了，因为是同一个对象\n\n" +
+              "想留原值：const saved = new Date(c.getTime())",
+          );
+        }
+
+        if (act === "equal") {
+          const x = new Date(2026, 11, 13);
+          const y = new Date(2026, 11, 13);
+          show(
+            "o8",
+            "x === y                     → " +
+              (x === y) +
+              "\n" +
+              "x.getTime() === y.getTime() → " +
+              (x.getTime() === y.getTime()) +
+              "\n" +
+              "x == y                      → " +
+              (x == y) +
+              "\n\n" +
+              "对象比的是「是不是同一个」，不是「内容一样」",
+          );
+        }
+
+        if (act === "tz") {
+          const a = new Date("2026-12-13");
+          const b = new Date("2026/12/13");
+          show(
+            "o9",
+            'new Date("2026-12-13")  → ISO ' +
+              a.toISOString() +
+              "\n" +
+              "   本地显示 → " +
+              a.toString().slice(0, 24) +
+              "\n\n" +
+              'new Date("2026/12/13")  → ISO ' +
+              b.toISOString() +
+              "\n" +
+              "   本地显示 → " +
+              b.toString().slice(0, 24) +
+              "\n\n" +
+              "短横线按 UTC 解析，斜杠按本地 —— 差 8 小时",
+          );
+        }
+
+        if (act === "methods") {
+          const s = "a1b22c333";
+          show(
+            "o10",
+            '/\\d+/.test("abc123")          → ' +
+              /\d+/.test("abc123") +
+              "\n" +
+              "s.match(/\\d+/)   （不加 g）    → " +
+              JSON.stringify(s.match(/\d+/)) +
+              "\n" +
+              "s.match(/\\d+/g)  （加 g）      → " +
+              JSON.stringify(s.match(/\d+/g)) +
+              "\n" +
+              '"2026-12-13".replace(/-/g,"/") → ' +
+              "2026-12-13".replace(/-/g, "/") +
+              "\n" +
+              '"张三".replace(/(.)(.)/,"$2$1")→ ' +
+              "张三".replace(/(.)(.)/, "$2$1") +
+              "\n" +
+              '"a1b2c3".split(/\\d/)          → ' +
+              JSON.stringify("a1b2c3".split(/\d/)) +
+              "\n\n" +
+              "没匹配时 match 返回 → " +
+              JSON.stringify("abc".match(/\d/)) +
+              "（不是空数组）",
+          );
+        }
+
+        if (act === "greedy") {
+          const t = "<a><b>";
+          show(
+            "o11",
+            "文本：" +
+              t +
+              "\n\n" +
+              "/<.+>/   贪婪 → " +
+              JSON.stringify(t.match(/<.+>/)[0]) +
+              "\n" +
+              "/<.+?>/  懒惰 → " +
+              JSON.stringify(t.match(/<.+?>/)[0]) +
+              "\n\n" +
+              "量词后面加 ? = 能少就少",
+          );
+        }
+
+        if (act === "lastindex") {
+          const re = /\d/g;
+          const r1 = re.test("a1b2"),
+            i1 = re.lastIndex;
+          const r2 = re.test("a1b2"),
+            i2 = re.lastIndex;
+          const r3 = re.test("a1b2"),
+            i3 = re.lastIndex;
+          show(
+            "o13",
+            "const re = /\\d/g;   re.test('a1b2') 连续三次\n\n" +
+              "第1次 → " +
+              r1 +
+              "  lastIndex = " +
+              i1 +
+              "\n" +
+              "第2次 → " +
+              r2 +
+              "  lastIndex = " +
+              i2 +
+              "\n" +
+              "第3次 → " +
+              r3 +
+              "  lastIndex = " +
+              i3 +
+              "   ← 找完重置\n\n" +
+              "结论：校验用 test 时不要加 g",
+          );
+        }
+      });
+
+      // ⑫ 实时校验
+      const PHONE = /^1[3-9]\d{9}$/;
+      const EMAIL = /^[\w.-]+@[\w-]+(\.[\w-]+)+$/;
+      const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+      function bind(inputId, outId, re, label) {
+        const input = $(inputId);
+        const out = $(outId);
+        const run = () => {
+          const v = input.value.trim();
+          const ok = re.test(v);
+          out.textContent = ok ? "✓ 合格" : "✗ 不合格";
+          out.className = "verdict " + (ok ? "ok" : "bad");
+        };
+        input.addEventListener("input", run);
+        run();
+      }
+
+      bind("in-phone", "v-phone", PHONE, "手机号");
+      bind("in-email", "v-email", EMAIL, "邮箱");
+      bind("in-date", "v-date", DATE, "日期");
+    </script>
+  </body>
 </html>
