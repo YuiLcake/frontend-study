@@ -1,0 +1,232 @@
+{
+  "title": "W8 学习摘要",
+  "blocks": [
+    {"type": "page_break"},
+    {"type": "heading", "text": "第 30 天 · 2026-12-10（ES Module）", "level": 2},
+
+    {"type": "heading", "text": "一、今天的错误与疑问", "level": 3},
+    {"type": "table",
+     "header": ["错误 / 疑问", "发生了什么", "以后怎么办"],
+     "rows": [
+       ["storage 里加了前缀，main 又传带前缀的 key",
+        "main.js 里 STORAGE_KEY = \"todo-list\"，调 save(\"list\") 的地方又传 \"todo-list\"。storage 内部统一加 \"todo-\" 前缀，结果写进了 todo-list、读的却是 todo-todo-list。刷新后列表空了，但数据其实还在 localStorage 里。",
+        "前缀只允许一个地方知道。调用方永远传原始名字（\"list\"），加前缀是模块内部的事。"],
+       ["a.js 写成 async，main 里 a() 紧接着 b()，b 读到 0",
+        "async 函数一碰到 await 就让出控制权，b 在 a 还没跑完就执行了。import 顺序不等于执行顺序。",
+        "import 只建立引用，调用顺序靠自己写。要保证先后用 await 或 .then 串起来。"],
+       ["return 写在 for 循环里",
+        "第一轮就 return 出去了，只 inc 了一次，题目要 3 次。",
+        "return 会立刻结束整个函数；循环里想提前结束用 break。"],
+
+
+       ["以为 this.enrolled 必须由参数传进来",
+        "不理解构造函数里的 this.enrolled = 0 是在\"这个对象上新建一个属性\"，参数是外面给的，this.xxx 是自己建的。",
+        "参数 = 外部给的值；this.xxx = 对象自己的属性。两者是两回事。"],
+       ["不理解\"自己身上没有 join 却能调用\"",
+        "实例上没有 join，但顺着原型链能找到 prototype 上的 join。",
+        "查找顺序：实例自己 → 原型对象 → 原型链往上，直到 null。"],
+       ["以为 appendChild 是复制",
+        "同一个元素插到第二个容器，第一个容器里它就没了。appendChild 是\"移动\"。",
+        "要复制用 el.cloneNode(true)。"],
+       ["改完代码功能没变，以为改错了",
+        "浏览器缓存了旧的 js 文件，跑的还是旧版本。",
+        "F12 → Network 勾 Disable cache，或者 Ctrl+F5 强刷。看 Network 状态码不是 200，现象都不作数。"]
+     ]},
+
+    {"type": "heading", "text": "二、新词与生词", "level": 3},
+    {"type": "table",
+     "header": ["英文", "中文", "用大白话说"],
+     "rows": [
+       ["module", "模块", "一个文件就是一个独立的小世界，自己的变量别人看不到"],
+       ["export", "导出", "把东西挂牌拿出来，别的文件才能 import"],
+       ["import", "导入", "从别的模块把东西取过来用"],
+       ["default export", "默认导出", "一个模块只能有一份的\"主菜\"，导入时不用写花括号，名字还能自己起"],
+       ["named export", "命名导出", "可以有很多个，导入时要写花括号点名（不是解构）"],
+       ["import * as ns", "命名空间导入", "把整个模块装进一个对象里，默认导出在里面叫 ns.default"],
+       ["live binding", "实时绑定", "import 拿到的是\"活的连接\"不是复印件，对方改了这边读到新值；但不能反过来给它赋值"],
+       ["dynamic import", "动态导入", "import() 返回 Promise，可以写在 if 里、函数里，用的时候才去取"],
+       ["CommonJS", "Node 老式模块规范", "用 require 的旧写法，和 ES Module 是两套东西"],
+       ["tree-shaking", "摇树优化", "打包时把没用到的导出摇掉，减小体积（ESM 静态结构才做得到）"],
+       ["prototype", "原型对象", "所有实例共享的\"方法仓库\"，实例自己没有方法也能调"],
+       ["constructor", "构造函数", "用 new 造对象时跑的那个函数，负责初始化"],
+       ["localStorage", "浏览器本地存储", "同一个网址下的小仓库，关掉浏览器数据还在"],
+       ["PREFIX", "前缀", "给 localStorage 的 key 统一加的门牌号，防撞名"]
+     ]},
+
+    {"type": "heading", "text": "三、今天学到的新知识", "level": 3},
+    {"type": "bullet_list", "items": [
+      "传统 script 标签共享同一个全局作用域：同名函数互相覆盖，同名 let 直接报错，依赖顺序全靠手写。",
+      "ES Module 用 <script type=\"module\"> 给每个文件独立作用域，export / import 是唯一的合法通道。模块默认是严格模式。",
+      "命名导出可以很多个，导入用花括号点名；默认导出只有一个，导入不写花括号、名字自己起。",
+      "import * as ns 把整个模块收成一个对象，默认导出在 ns.default 里；改名用 as。",
+      "模块只执行一次：同一个 URL 不管被 import 多少次，只求值一次。模块顶层变量相当于单例 —— 这是后面 Pinia 的原理。",
+      "live binding：import 拿到的是活引用，对方改了这边能读到新值；但外部要给它赋值会报 Assignment to constant variable。",
+      "动态 import() 返回 Promise，能写在 if / 函数里，用于条件加载和懒加载。",
+      "file:// 直接打开带 module 的页面会被 CORS 拦住，要看模块必须起 http 服务。",
+      "构造函数 new 做四件事：造空对象 → 原型指向 prototype → 用该对象当 this 执行函数体 → 返回它。",
+      "this.xxx 不是参数，是在对象上新建属性；prototype 是共享方法仓库；appendChild 是移动不是复制。",
+      "createElement(\"div\") 的参数是标签名，造出来的元素在内存里，appendChild 之后才看得见。"
+    ]},
+
+    {"type": "heading", "text": "四、今天的产出", "level": 3},
+    {"type": "bullet_list", "items": [
+      "02-javascript/day30/index.html：第 30 天课件（15 节、39 个代码块、6 张表）",
+      "02-javascript/day30/demo.html：13 个可点演示（命名导出、默认导出、命名空间、执行一次、live binding、副作用导入、动态 import、两类错误复现）",
+      "02-javascript/day30/demo/*.js：6 个真实模块文件",
+      "02-javascript/practice/day30/storage.js + main.js + day30.html：待办清单改成模块化，存储交给通用模块",
+      "02-javascript/practice/day30-pitfall/：五个坑各一个独立文件 + 索引页",
+      "02-javascript/practice/day30/counter.js、a.js、b.js、activity.js、admin.js：模块计数器、Activity 构造函数、动态 import"
+    ]},
+
+    {"type": "heading", "text": "五、明天要做的", "level": 3},
+    {"type": "paragraph", "text": "第 31 天 class：把今天的「构造函数 + prototype + new」用 class 语法重写一遍，并补 extends / super / static / 私有字段。"},
+
+    {"type": "page_break"},
+    {"type": "heading", "text": "第 31 天 · 2026-12-12（class 与面向对象）", "level": 2},
+
+    {"type": "heading", "text": "一、今天的错误与疑问", "level": 3},
+    {"type": "table",
+     "header": ["错误 / 疑问", "发生了什么", "以后怎么办"],
+     "rows": [
+       ["构造函数收位置参数，却用对象调用",
+        "constructor(title, capacity) 收的是两个位置参数，却用 new Activity({title, capacity}) 传了一个对象。结果 title 接住整个对象、capacity 是 undefined，join 里拼出 \"[object Object]，undefined\"。",
+        "改写法时先对齐\"参数长什么样\"，再看函数体。"],
+       ["get full() 里调用定义在 join() 内部的函数",
+        "ReferenceError: enrolledCount is not defined —— 函数内部定义的函数，只有那一个函数看得见。",
+        "函数内定义的函数只在那一个函数的作用域里。要复用就提到外面或写成方法。"],
+       ["在普通函数里写 this.#enrolled，报 TypeError",
+        "那个函数是裸调用的，this 是 undefined，不存在 this.#enrolled。",
+        "this 只在 obj.method()、new X()、箭头函数继承外层时才指向对象。"],
+       ["用 for 循环去\"数报名人数\"",
+        "每调一次 join 就一路加到 capacity，等于看一眼就已经报满。join 的语义是\"报名一次 +1\"。",
+        "判断满没满一个比较就够了（this.#enrolled >= this.capacity），不需要循环。"],
+       ["把 static 理解成\"在 constructor 里赋值\"",
+        "写了 Activity.options = this.title，每次 new 就覆盖一次。",
+        "static 成员永远写在类体里，不写在任何方法内。"],
+       ["static create 的条件顺序写反",
+        "先访问 options.title 后判断 !options，短路求值救不了，传空参时报 TypeError 而不是预期的\"title不能为空\"。",
+        "防御性判断由外到内：先判存在 → 再判类型 → 最后判内容。"],
+       ["fetch 遇到 404 不会报错",
+        "fetch 只有在网络断了才 reject，HTTP 404/500 照样算成功，错误被静静吞掉。",
+        "必须自己 if (!res.ok) throw ...，写 try/catch 才有意义。"]
+     ]},
+
+    {"type": "heading", "text": "二、新词与生词", "level": 3},
+    {"type": "table",
+     "header": ["英文", "中文", "用大白话说"],
+     "rows": [
+       ["class", "类", "造对象的模具；本质还是构造函数 + prototype 的语法糖，typeof 出来仍是 function"],
+       ["constructor", "构造函数", "只在 new 的时候执行一次，负责初始化数据"],
+       ["class field", "类字段", "直接写在类体里的变量，new 时自动挂到实例上（在 constructor 之前）"],
+       ["extends", "继承", "子类自动拥有父类的属性和方法"],
+       ["super", "父类", "constructor 里 super(...) 调父类构造函数；方法里 super.foo() 调父类同名方法"],
+       ["static", "静态成员", "属于类本身，不属于实例；必须 Activity.count 而不是 a.count"],
+       ["private field", "私有字段", "#xxx，类外面访问是语法错误，整份模块都不执行"],
+       ["getter / setter", "读取器 / 设置器", "把计算伪装成属性，读 a.full 不加括号；只有 getter 时赋值会抛 TypeError"],
+       ["factory method", "工厂方法", "static create() 这种专门负责造对象的静态方法"],
+       ["instanceof", "是不是某个类的实例", "e instanceof ApiError 返回 true/false"],
+       ["ApiError", "接口错误类", "自己定义的错误类型，继承 Error，能带上状态码"],
+       ["res.ok", "响应是否成功", "fetch 返回的对象自带的布尔值，2xx 才是 true"]
+     ]},
+
+    {"type": "heading", "text": "三、今天学到的新知识", "level": 3},
+    {"type": "bullet_list", "items": [
+      "class 是语法糖：typeof 出来仍是 \"function\"，本质是「构造函数 + prototype」的另一种写法。",
+      "constructor 只在 new 时执行一次；方法、getter、setter 与它是并列成员，被调用/访问时才执行。",
+      "实例方法自动进 prototype，且默认不可枚举（手写 prototype.xxx 是可枚举的）。",
+      "类字段在 constructor 之前自动挂到实例上，适合固定初值；需要外部传值的放 constructor。",
+      "继承用 extends；super 两种身份——constructor 里调父类构造函数，方法里调父类同名方法。子类 constructor 中 super() 之前不能用 this。",
+      "static 属于类本身，实例上取不到；私有字段 #xxx 类外访问是语法错误；getter 只有读的能力时赋值会抛 TypeError。",
+      "三条限制：必须用 new 调用；class 不提升（先 new 后声明报 Cannot access before initialization）；类内部自动严格模式。",
+      "闭包：每次调用 bind() 都生成一套独立的变量和独立的 run 函数，三个 run 互不相同，各挂在自己的 input 上——不是\"三个 bind 同时监控\"。"
+    ]},
+
+    {"type": "heading", "text": "四、今天的产出", "level": 3},
+    {"type": "bullet_list", "items": [
+      "02-javascript/day31/index.html：第 31 天课件（16 节、26 个代码块、6 张表、16 处实测输出）",
+      "02-javascript/day31/demo.html：14 个可点演示（实例属性、prototype 位置、类字段、继承、重写、静态成员、私有字段、getter/setter、三种典型报错）",
+      "02-javascript/practice/day31.html + day31/activity.js + day31/main.js：练习第 1–5 题",
+      "Activity 改写为 class（默认导出）+ STATUS（命名导出）+ Meeting 子类；#enrolled 私有字段 + get/set + join()",
+      "static create() 工厂方法（参数非法抛错）；ApiError extends Error + request() 封装 fetch"
+    ]},
+
+    {"type": "heading", "text": "五、明天要做的", "level": 3},
+    {"type": "paragraph", "text": "Day 32：Date 与正则入门（new Date / 取值 / 时间戳 / 格式化；正则字面量与 RegExp、test / match / replace / split、常用元字符、锚点与 g 标志）。"},
+
+    {"type": "page_break"},
+    {"type": "heading", "text": "第 32 天 · 2026-12-14（Date 与正则）", "level": 2},
+
+    {"type": "heading", "text": "一、今天的错误与疑问", "level": 3},
+    {"type": "table",
+     "header": ["错误 / 疑问", "发生了什么", "以后怎么办"],
+     "rows": [
+       ["new Date(\"2026,12,13\") 加了引号",
+        "这个格式规范里没定义，Chrome 能解析，Firefox/Safari 不保证。去掉引号写 new Date(2026, 12, 13) 会变成 2027-01-13（月从 0 起）。",
+        "给数字要减 1 月：new Date(2026, 11, 13)；给字符串用斜杠 \"2026/12/13\"。"],
+       ["倒计时用 Math.ceil 算天数，又用 24 - getHours() 算小时",
+        "两段时间重复计算，算出 285 小时而实际只有 260.7 小时，多出 24 小时。",
+        "先算一次 rest = target - Date.now()，再 Math.floor(rest / 86400000) 和 (rest % 86400000) / 3600000。"],
+       ["re.test is not a function",
+        "把 bind 的调用处改成传 isPhone（函数），但函数体还写着 re.test(v)。函数没有 .test，正则有。",
+        "参数名只是代号；函数直接 check(v) 调用。改参数含义要参数名和函数体一起改。"],
+       ["第 4 题提取手机号，照着校验的正则写",
+        "校验用的 /^1[3-9]\\d{9}$/ 加了锚点，在长文本里 ^ 直接匹配失败返回 null。",
+        "校验加锚点，搜索不加；提取全部要加 g。"],
+       ["return pattern 后面换行接 .replace，以为 return 的是 pattern",
+        "下一行以点开头，JS 不会断句，整句是 return pattern.replace(...).replace(...)，返回最后一个字符串。",
+        "链式调用每一步返回新字符串，下一步接着处理它。"],
+       ["/YYYY/ 里的 YYYY 和第二个参数 YYYY 分不清",
+        "正则里的是字面文本（找字母 Y-Y-Y-Y），第二个参数是变量（值是 \"2026\"），同名纯属巧合。",
+        "把变量改名成 year 结果一样，名字只是巧合。"],
+       ["第 6 题 ③ 把 8 小时写成 3 小时；⑤ 把 $ 写成 %",
+        "结论靠眼睛看 toISOString 心算，算错了。",
+        "拿 getTime() 相减算：28800000 毫秒 = 8 小时。锚点是美元符 $。"]
+     ]},
+
+    {"type": "heading", "text": "二、新词与生词", "level": 3},
+    {"type": "table",
+     "header": ["英文", "中文", "用大白话说"],
+     "rows": [
+       ["Date", "日期对象", "把\"某一刻\"包成一个对象，能取年月日时分秒"],
+       ["timestamp", "时间戳", "从 1970-01-01 UTC 起过了多少毫秒，纯数字、跟时区无关"],
+       ["getTime()", "取时间戳", "Date 对象转成 13 位数字"],
+       ["toISOString()", "转国际标准格式", "总是 UTC，比本地差 8 小时，只给机器用"],
+       ["toLocaleString()", "转本地格式", "按中文习惯显示，给人看"],
+       ["padStart", "前面补字", "\"9\".padStart(2, \"0\") → \"09\""],
+       ["regular expression", "正则表达式", "描述文本规律的一段模式，像筛子的孔"],
+       ["test", "测试", "只问有没有，返回 true/false"],
+       ["match", "匹配", "把匹配到的内容取出来，加 g 取全部"],
+       ["replace", "替换", "把模式换成别的，配合 $1 能重排分组"],
+       ["split", "切分", "按模式把字符串切开成数组"],
+       ["anchor", "锚点", "^ 开头、$ 结尾，限死整个字符串"],
+       ["quantifier", "量词", "* + ? {n} {n,m}，控制前面那个东西出现几次"],
+       ["greedy / lazy", "贪婪 / 懒惰", "能多吃就多吃，加 ? 变成能少吃就少吃"],
+       ["lastIndex", "上次匹配到的位置", "带 g 的正则会记住它，导致 test 连着调结果会变"]
+     ]},
+
+    {"type": "heading", "text": "三、今天学到的新知识", "level": 3},
+    {"type": "bullet_list", "items": [
+      "月份从 0 开始（12 月 = 11），getDay() 0 是周日。",
+      "setDate 等设值方法改的是原对象；想留原值要 new Date(d.getTime()) 复制。",
+      "两个 Date 用 === 比永远是 false（比的是\"是不是同一个对象\"），要比 getTime()。",
+      "new Date(\"2026-12-13\") 按 UTC 解析（本地显示 08:00），new Date(\"2026/12/13\") 按本地；差 8 小时。",
+      "两个 Date 相减自动转时间戳；(b - a) / 86400000 = 相差天数。",
+      "正则字面量 /abc/ 与构造函数 new RegExp(\"abc\")；后者反斜杠要写两次。",
+      "字符类 \\d \\w \\s . [abc] [^abc]，量词 * + ? {n} {n,m}，锚点 ^ $，贪婪与懒惰。",
+      "test 做校验不要加 g；match 没匹配返回 null 不是空数组；replace 不加 g 只换第一个。",
+      "贪婪 vs 懒惰实测：\"<a><b>\" 用 /<.+>/ 得 \"<a><b>\"，用 /<.+?>/ 得 \"<a>\"。",
+      "正则只能验\"长得像\"，2026-13-01 也能通过；要验真实性得用 Date 写进去再读出来比对。"
+    ]},
+
+    {"type": "heading", "text": "四、今天的产出", "level": 3},
+    {"type": "bullet_list", "items": [
+      "02-javascript/day32/index.html：第 32 天课件（23 节、37 个代码块、11 张表、27 处实测输出）",
+      "02-javascript/day32/demo.html：15 个演示按钮 + 3 个实时校验输入框，全部点过验证",
+      "02-javascript/practice/day32.html：第 1–5 题（日期格式化、活动倒计时、三个校验函数 + bind、提取手机号、formatDate）",
+      "02-javascript/practice/day32bug.html：第 6 题，五个坑复现"
+    ]},
+
+    {"type": "heading", "text": "五、明天要做的", "level": 3},
+    {"type": "paragraph", "text": "W9 第 2 天（12-15）：Vue 3 第一讲；同时系统开发第一天（装 MySQL、建库、FastAPI 骨架）。"}
+  ]
+}

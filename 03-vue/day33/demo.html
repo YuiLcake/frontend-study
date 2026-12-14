@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第 33 天 · Vue 第一讲 演示</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --line: #e3e7ec;
+    --text: #1c1f24; --muted: #5f6772; --accent: #42b883;
+    --accent-dark: #2f8f63; --ok: #1a7f4b; --bad: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 18px 70px; background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.75;
+  }
+  main { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .demo { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .demo h3 { font-size: 15.5px; margin: 0 0 4px; }
+  .demo .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  button {
+    font: inherit; font-size: 14px; padding: 6px 14px; margin: 0 6px 6px 0;
+    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 7px; cursor: pointer;
+  }
+  button:hover { background: #eaf7f0; border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type="text"], select {
+    font: inherit; font-size: 14px; padding: 5px 9px; border: 1px solid #cfd6df;
+    border-radius: 6px; margin: 0 8px 6px 0;
+  }
+  pre {
+    background: #0f1a14; color: #b9f0cb; padding: 10px 13px; border-radius: 7px;
+    font-family: Consolas, monospace; font-size: 13px; margin: 8px 0 0;
+    white-space: pre-wrap; word-break: break-word; min-height: 22px;
+  }
+  .box { padding: 6px 12px; border-radius: 7px; margin: 6px 0; display: inline-block; }
+  .if-box { background: #e7f5ec; border: 1px solid var(--ok); }
+  .show-box { background: #fff3e0; border: 1px solid #d99b00; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .big { font-size: 22px; font-weight: 700; color: var(--accent-dark); }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  li.done { text-decoration: line-through; color: var(--muted); }
+  .active { background: #e7f5ec; border-color: var(--accent); }
+  .chip { display: inline-block; padding: 4px 10px; border: 1px solid #cfd6df; border-radius: 16px; margin: 0 6px 6px 0; }
+  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; }
+  .inner { padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; display: inline-block; }
+  a.link { color: var(--accent-dark); }
+</style>
+</head>
+<body>
+<main>
+  <h1>第 33 天 · Vue 第一讲 演示</h1>
+  <p class="lead">点按钮看结果。所有状态都住在 JS 里，界面只是它的镜子。</p>
+
+  <div id="demo">
+
+    <div class="demo">
+      <h3>① 声明式：只改数据，界面自己变</h3>
+      <p class="hint">点按钮只做了 count++，没有一行 querySelector / textContent</p>
+      <div class="row">
+        <button @click="count++">数据 +1</button>
+        <button @click="count--">数据 -1</button>
+        <span>模板里写 <code>{{ count }}</code> →</span>
+        <span class="big">{{ count }}</span>
+      </div>
+      <pre>{{ naturalInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>② 插值 {{ }} 里能写什么</h3>
+      <p class="hint">只能写表达式（有一个值），不能写语句（if / for / 赋值）</p>
+      <button @click="runExpr">看结果</button>
+      <pre>{{ exprInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>③ v-bind：绑属性，简写 :</h3>
+      <p class="hint">:class 可以写对象（键是类名，值是开关）</p>
+      <button @click="active = !active">切换 class</button>
+      <button @click="locked = !locked">切换 disabled</button>
+      <div :class="['chip', { active: active }]">:class 对象写法</div>
+      <button :disabled="locked">保存（:disabled="locked"）</button>
+      <pre>{{ bindInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>④ v-if 与 v-show 的区别</h3>
+      <p class="hint">一个真的从 DOM 里删掉，一个只是 display:none</p>
+      <button @click="toggleBox">切换显示</button>
+      <button @click="checkDom">检查 DOM</button>
+      <div>
+        <div v-if="show" class="box if-box">v-if 的盒子</div>
+        <div v-show="show" class="box show-box">v-show 的盒子</div>
+      </div>
+      <pre>{{ domInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>⑤ v-for：列表渲染 + key</h3>
+      <p class="hint">点完成切换样式，点删除从数组里移除</p>
+      <div class="row">
+        <input type="text" v-model="newText" placeholder="新待办" @keyup.enter="addTodo">
+        <button @click="addTodo">添加</button>
+      </div>
+      <ul>
+        <li v-for="item in todos" :key="item.id" :class="{ done: item.done }">
+          <span @click="item.done = !item.done">{{ item.id }}. {{ item.text }}</span>
+          <button @click="removeTodo(item.id)">删除</button>
+        </li>
+      </ul>
+      <pre>{{ forInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>⑥ v-on 修饰符：.prevent 与 .stop</h3>
+      <p class="hint">没加修饰符的链接会跳走；加了 .prevent 只执行方法</p>
+      <a class="link" href="https://vuejs.org" target="_blank" @click.prevent="log('链接被点了，但没跳转（.prevent）')">带 .prevent 的链接</a>
+      <div class="outer" @click="log('外层 div 收到了点击（冒泡）')">
+        <div class="inner" @click.stop="log('内层被点了，外层不会收到（.stop）')">点我：.stop</div>
+      </div>
+      <pre>{{ logInfo }}</pre>
+    </div>
+
+    <div class="demo">
+      <h3>⑦ v-model：双向绑定</h3>
+      <p class="hint">输入框里的字和 JS 里的变量是同一份</p>
+      <div class="row">
+        <input type="text" v-model="name" placeholder="输入名字">
+        <span>→ 模板读数：<b>{{ name }}</b></span>
+        <span>长度：{{ name.length }}</span>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" v-model="agree"> 同意（checkbox）</label>
+        <select v-model="city">
+          <option value="佛山">佛山</option>
+          <option value="广州">广州</option>
+          <option value="深圳">深圳</option>
+        </select>
+        <span>选中：{{ city }}</span>
+      </div>
+      <pre>{{ modelInfo }}</pre>
+    </div>
+
+  </div>
+
+  <div id="demo8">
+    <div class="demo">
+      <h3>⑧ computed 与方法的区别</h3>
+      <p class="hint">随机数每次调用都不一样。点 tick 看谁变了、谁没变</p>
+      <div>
+        <button @click="base++">base +1（computed 的依赖）</button>
+        <button @click="tick++">刷新其它数据 tick +1（与 base 无关）</button>
+      </div>
+      <div>base = {{ base }}，tick = {{ tick }}</div>
+      <div>computed 随机数：<b>{{ cachedRandom }}</b></div>
+      <div>方法随机数：<b>{{ uncachedRandom() }}</b></div>
+      <pre>点 tick +1（与 base 无关）：
+  computed 的值不变   ← 有缓存，依赖没变就不重算
+  方法的值每次都变     ← 每次重新渲染都从头执行
+
+点 base +1（改了依赖）：
+  computed 的值才会变</pre>
+    </div>
+  </div>
+</main>
+
+<script src="../lib/vue.global.js"></script>
+<script>
+  const { createApp, ref, computed, nextTick } = Vue;
+
+  createApp({
+    setup() {
+      /* ---------- ① ---------- */
+      const count = ref(0);
+      const naturalInfo = ref('点「数据 +1」看 count 变化；页面上的数字是 {{ count }} 渲染出来的，没有手动改 DOM。');
+
+      /* ---------- ② ---------- */
+      const exprInfo = ref('点一下看结果');
+      function runExpr() {
+        exprInfo.value = [
+          '1 + 1                → ' + (1 + 1),
+          '"拼" + "接"           → ' + ('拼' + '接'),
+          'count > 0 ? "正" : "非正" → ' + (count.value > 0 ? '正' : '非正'),
+          '"abc".toUpperCase()  → ' + 'abc'.toUpperCase(),
+          'count                → ' + count.value
+        ].join('\n');
+      }
+
+      /* ---------- ③ ---------- */
+      const active = ref(true);
+      const locked = ref(false);
+      const bindInfo = computed(() =>
+        'active = ' + active.value + ' → class 列表里有 active 吗：' + active.value +
+        '\nlocked = ' + locked.value + ' → 保存按钮 disabled=' + locked.value
+      );
+
+      /* ---------- ④ ---------- */
+      const show = ref(true);
+      const domInfo = ref('点「检查 DOM」看两种指令在 DOM 里留下了什么');
+      function toggleBox() { show.value = !show.value; }
+      async function checkDom() {
+        await nextTick();
+        const ifCount = document.querySelectorAll('.if-box').length;
+        const showCount = document.querySelectorAll('.show-box').length;
+        const showDisplay = showCount ? getComputedStyle(document.querySelector('.show-box')).display : '(元素不存在)';
+        domInfo.value = 'show = ' + show.value + '\n' +
+          'v-if 盒子在 DOM 里的数量：' + ifCount + '\n' +
+          'v-show 盒子在 DOM 里的数量：' + showCount + '，display: ' + showDisplay;
+      }
+
+      /* ---------- ⑤ ---------- */
+      const newText = ref('');
+      const todos = ref([
+        { id: 1, text: '背 Vue 指令', done: false },
+        { id: 2, text: '写 v-for 练习', done: false },
+        { id: 3, text: '做待办清单', done: true }
+      ]);
+      const forInfo = computed(() => 'todos 数组长度：' + todos.value.length + '，每一项都有 id 作 key');
+      function addTodo() {
+        const t = newText.value.trim();
+        if (!t) return;
+        const nextId = todos.value.length ? Math.max(...todos.value.map(x => x.id)) + 1 : 1;
+        todos.value.push({ id: nextId, text: t, done: false });
+        newText.value = '';
+      }
+      function removeTodo(id) {
+        todos.value = todos.value.filter(x => x.id !== id);
+      }
+
+      /* ---------- ⑥ ---------- */
+      const logInfo = ref('点上面的链接或盒子看日志');
+      function log(msg) {
+        logInfo.value = msg + '\n' + logInfo.value;
+      }
+
+      /* ---------- ⑦ ---------- */
+      const name = ref('麦俊熙');
+      const agree = ref(false);
+      const city = ref('佛山');
+      const modelInfo = computed(() =>
+        'name = ' + JSON.stringify(name.value) + '  ← 输入框改一个字它就变\n' +
+        'agree = ' + agree.value + '\n' +
+        'city = ' + JSON.stringify(city.value)
+      );
+
+      /* ---------- ⑨ ---------- */
+      const refInfo = ref('点「在 JS 里读 count」看看');
+      function readRef() {
+        refInfo.value =
+          '在 JS 里：count 是一个 ref 对象\n' +
+          '  typeof count      → ' + typeof count + '\n' +
+          '  count.value       → ' + count.value + '\n' +
+          '模板里写 {{ count }} 会自动取 .value，所以不用写 .value';
+      }
+
+      return {
+        count, naturalInfo, exprInfo, runExpr,
+        active, locked, bindInfo,
+        show, domInfo, toggleBox, checkDom,
+        newText, todos, forInfo, addTodo, removeTodo,
+        logInfo, log,
+        name, agree, city, modelInfo,
+        refInfo, readRef
+      };
+    }
+  }).mount('#demo');
+  /* ---------- ⑧ 独立的 app：避免别的 demo 的重渲染干扰 ---------- */
+  createApp({
+    setup() {
+      const base = ref(10);
+      const tick = ref(0);
+      const cachedRandom = computed(() => {
+        base.value;                 // 读一下 base，建立依赖
+        return Math.random().toFixed(4);
+      });
+      function uncachedRandom() {
+        return Math.random().toFixed(4);
+      }
+      return { base, tick, cachedRandom, uncachedRandom };
+    }
+  }).mount('#demo8');
+</script>
+</body>
+</html>
