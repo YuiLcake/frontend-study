@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>09 computed</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
+    margin: 30px auto; padding: 0 16px; line-height: 1.85; color: #1c1f24; font-size: 15px; }
+  h1 { font-size: 21px; }
+  h3 { font-size: 16px; margin-top: 22px; }
+  code { background: #eef1f5; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
+  pre { background: #1e2430; color: #dfe6f0; padding: 12px 14px; border-radius: 8px;
+    overflow: auto; font-size: 12.8px; line-height: 1.7; }
+  button { font: inherit; font-size: 14px; padding: 5px 12px; margin: 4px 6px 4px 0;
+    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #eaf7f0; border-color: #42b883; }
+  input, select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid #cfd6df; border-radius: 5px; }
+  .box { border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: inline-block; }
+  .on { background: #e7f5ec; border-color: #42b883; }
+  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; margin: 8px 0; }
+  .inner { padding: 6px 10px; background: #fff; border: 1px solid #ccc; border-radius: 5px; display: inline-block; }
+  a { color: #2f8f63; }
+</style>
+</head>
+<body>
+<h1>⑨ computed：从别的数据"算"出来的值</h1>
+<div id="app">
+  <p>姓：<input v-model="first"> 名：<input v-model="last"></p>
+  <p>全名（computed）：<b>{{ fullName }}</b></p>
+  <p>名字字符数（computed）：<b>{{ nameLength }}</b></p>
+  <hr>
+  <p>列表：{{ items.join("、") }}</p>
+  <p>过滤后（字里有"佛"的）：{{ filtered.join("、") }}</p>
+  <p>过滤后有几条（computed）：{{ filteredCount }}</p>
+</div>
+<pre>const fullName = computed(() => first.value + " " + last.value);
+
+模板里用：{{ fullName }}     ← 不带括号
+
+特点：依赖没变就不重新算（有缓存）
+方法：每次重新渲染都重算一遍</pre>
+<script src="../../lib/vue.global.js"></script>
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    const first = ref("麦");
+    const last = ref("俊熙");
+
+    const fullName = computed(() => first.value + " " + last.value);
+    const nameLength = computed(() => fullName.value.length);
+
+    const items = ref(["佛山", "广州", "深圳", "珠海"]);
+    const filtered = computed(() => items.value.filter(x => x.includes("佛")));
+    const filteredCount = computed(() => filtered.value.length);
+
+    return { first, last, fullName, nameLength, items, filtered, filteredCount };
+  }
+}).mount("#app");
+</script>
+</body>
+</html>

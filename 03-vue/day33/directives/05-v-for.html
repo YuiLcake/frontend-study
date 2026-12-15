@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>05 v-for</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
+    margin: 30px auto; padding: 0 16px; line-height: 1.85; color: #1c1f24; font-size: 15px; }
+  h1 { font-size: 21px; }
+  h3 { font-size: 16px; margin-top: 22px; }
+  code { background: #eef1f5; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
+  pre { background: #1e2430; color: #dfe6f0; padding: 12px 14px; border-radius: 8px;
+    overflow: auto; font-size: 12.8px; line-height: 1.7; }
+  button { font: inherit; font-size: 14px; padding: 5px 12px; margin: 4px 6px 4px 0;
+    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #eaf7f0; border-color: #42b883; }
+  input, select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid #cfd6df; border-radius: 5px; }
+  .box { border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: inline-block; }
+  .on { background: #e7f5ec; border-color: #42b883; }
+  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; margin: 8px 0; }
+  .inner { padding: 6px 10px; background: #fff; border: 1px solid #ccc; border-radius: 5px; display: inline-block; }
+  a { color: #2f8f63; }
+</style>
+</head>
+<body>
+<h1>⑤ v-for：把数组里的每一项渲染出来</h1>
+<div id="app">
+  <input v-model="newText" placeholder="新待办" @keyup.enter="add">
+  <button @click="add">添加</button>
+
+  <ul>
+    <li v-for="(item, i) in list" :key="item.id">
+      {{ i + 1 }}. {{ item.text }}
+      <button @click="remove(item.id)">删</button>
+    </li>
+  </ul>
+
+  <p>一共 {{ list.length }} 条</p>
+</div>
+<pre>v-for="(item, i) in list"  → item 是每一项，i 是下标
+:key="item.id"             → 告诉 Vue「怎么认出来是哪一条」
+
+为什么要 key：删一条时，Vue 靠 key 判断"哪些还是原来那个"，
+没有 key 或写 :key="i" 会把内容串行。</pre>
+<script src="../../lib/vue.global.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+  setup() {
+    const newText = ref("");
+    const list = ref([
+      { id: 1, text: "背 Vue 指令" },
+      { id: 2, text: "写 v-for 练习" }
+    ]);
+
+    function add() {
+      if (!newText.value.trim()) return;
+      list.value.push({ id: Date.now(), text: newText.value.trim() });
+      newText.value = "";
+    }
+    function remove(id) {
+      list.value = list.value.filter(x => x.id !== id);
+    }
+    return { newText, list, add, remove };
+  }
+}).mount("#app");
+</script>
+</body>
+</html>

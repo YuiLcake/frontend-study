@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>03 v-if</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
+    margin: 30px auto; padding: 0 16px; line-height: 1.85; color: #1c1f24; font-size: 15px; }
+  h1 { font-size: 21px; }
+  h3 { font-size: 16px; margin-top: 22px; }
+  code { background: #eef1f5; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
+  pre { background: #1e2430; color: #dfe6f0; padding: 12px 14px; border-radius: 8px;
+    overflow: auto; font-size: 12.8px; line-height: 1.7; }
+  button { font: inherit; font-size: 14px; padding: 5px 12px; margin: 4px 6px 4px 0;
+    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #eaf7f0; border-color: #42b883; }
+  input, select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid #cfd6df; border-radius: 5px; }
+  .box { border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: inline-block; }
+  .on { background: #e7f5ec; border-color: #42b883; }
+  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; margin: 8px 0; }
+  .inner { padding: 6px 10px; background: #fff; border: 1px solid #ccc; border-radius: 5px; display: inline-block; }
+  a { color: #2f8f63; }
+</style>
+</head>
+<body>
+<h1>③ v-if：条件成立才创建这块元素</h1>
+<div id="app">
+  <button @click="show = !show">切换 show（现在是 {{ show }}）</button>
+
+  <p v-if="show" class="box">show 是 true，所以我在 DOM 里（v-if）</p>
+  <p v-else class="box">show 是 false，我被创建出来了（v-else）</p>
+
+  <h3>多分支（v-if / v-else-if / v-else）</h3>
+  <p>分数：{{ score }}
+    <button @click="score = score + 10">+10</button>
+    <button @click="score = score - 10">-10</button>
+  </p>
+  <p>
+    <span v-if="score >= 90">优秀</span>
+    <span v-else-if="score >= 60">及格</span>
+    <span v-else>不及格</span>
+  </p>
+</div>
+<pre>v-if="show"          → show 为真才创建这个元素
+v-else-if="score>=60" → 上一条不成立时才看它
+v-else               → 前面都不成立时创建它
+
+切到 false 时：元素从 DOM 里【删掉】，不是藏起来</pre>
+<script src="../../lib/vue.global.js"></script>
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+  setup() {
+    const show = ref(true);
+    const score = ref(75);
+    return { show, score };
+  }
+}).mount("#app");
+</script>
+</body>
+</html>

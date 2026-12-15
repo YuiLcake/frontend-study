@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Day33 指令逐个看</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
+    margin: 30px auto; padding: 0 16px; line-height: 1.9; color: #1c1f24; }
+  a { color: #2f8f63; }
+  li { margin: 6px 0; }
+  .note { background: #eef8f2; border-left: 4px solid #42b883; padding: 10px 14px; border-radius: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+<h1>Day 33 · 每个 v- 指令一个单独文件</h1>
+<p>每个文件都是<strong>能单独打开、单独运行</strong>的完整 HTML：一个指令 + 一小段真实功能 + 底部一段代码要点。</p>
+<div class="note">看不懂课件里的指令时，先看对应的那个小文件，再回来看课件。</div>
+<ol>
+  <li><a href="01-插值.html">① 插值 {{ }}</a> — 把数据显示到页面上；能写表达式不能写语句</li>
+  <li><a href="02-v-bind.html">② v-bind / :</a> — 把 属性 绑到数据上（链接地址、disabled、class）</li>
+  <li><a href="03-v-if.html">③ v-if / v-else-if / v-else</a> — 条件成立才创建元素；false 时元素被删掉</li>
+  <li><a href="04-v-show.html">④ v-show</a> — 只是藏起来（display:none），元素还在 DOM 里</li>
+  <li><a href="05-v-for.html">⑤ v-for</a> — 把数组渲染成列表；key 的作用</li>
+  <li><a href="06-v-on.html">⑥ v-on / @</a> — 监听事件；.prevent、.stop、.enter 修饰符</li>
+  <li><a href="07-v-model.html">⑦ v-model</a> — 输入框和变量是同一份（文本框/多行/勾选/下拉）</li>
+  <li><a href="08-v-text-html.html">⑧ v-text / v-html</a> — 整块设内容：纯文字 vs 当 HTML 解析</li>
+  <li><a href="09-computed.html">⑨ computed（不是指令）</a> — 从别的数据算出来的值，有缓存</li>
+</ol>
+</body>
+</html>
