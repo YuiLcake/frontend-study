@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>homework</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", system-ui, sans-serif;
+        max-width: 720px;
+        margin: 30px auto;
+        padding: 0 16px;
+        line-height: 1.85;
+        color: #1c1f24;
+        font-size: 15px;
+      }
+
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 5px 12px;
+        margin: 4px 6px 4px 0;
+        border: 1px solid #cfd6df;
+        background: #f7f9fc;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eaf7f0;
+        border-color: #42b883;
+      }
+      input,
+      select {
+        font: inherit;
+        font-size: 14px;
+        padding: 4px 8px;
+        border: 1px solid #cfd6df;
+        border-radius: 5px;
+      }
+      .box {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin: 8px 0;
+        display: inline-block;
+      }
+      .on {
+        background: #e7f5ec;
+        border-color: #42b883;
+      }
+      .outer {
+        padding: 10px;
+        background: #eef2f7;
+        border-radius: 8px;
+        margin: 8px 0;
+      }
+      .inner {
+        padding: 6px 10px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        display: inline-block;
+      }
+      .countShow {
+        color: #1c1f24;
+      }
+      .done {
+        text-decoration: line-through;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="countShow">{{count}}</div>
+      <button @click="count =count +1">点这里加一</button>
+      <hr />
+      <input type="text" v-model="firstName" /><input
+        type="text"
+        v-model="lastName"
+      />
+      <p>全名是:{{fullName}}</p>
+
+      <hr />
+      <input v-model="keyword" placeholder="搜名字" />
+
+      <ul>
+        <li v-for="n in filtered" :key="n">{{ n }}</li>
+      </ul>
+
+      <hr />
+      <button @click="show = !show">点我试试，现在是{{show}}</button>
+      <p v-if="show" class="box" id="ifBox">我出来啦</p>
+      <hr />
+      <button @click="show2 = !show2">点我试试，现在是{{show2}}</button>
+      <p v-show="show2" class="box" id="showBox">我出来啦</p>
+      <button @click="checkDom">检查 DOM</button>
+      <p>
+        v-if 元素数量：{{ ifCount }}；v-show 元素数量：{{ showCount
+        }}，display：{{ showDisplay }}
+      </p>
+      <hr />
+
+      <input v-model="newText" placeholder="新待办" @keyup.enter="add" />
+      <button @click="add">添加</button>
+
+      <ul>
+        <li
+          v-for="(item, i) in list"
+          :key="item.id"
+          @click="item.done = !item.done"
+          :class="{ done: item.done }"
+        >
+          {{ i + 1 }}. {{ item.text }}
+          <button @click.stop="remove(item.id)">删</button>
+        </li>
+      </ul>
+      <p>还剩 {{ left }} 条没做</p>
+    </div>
+    <script src="../lib/vue.global.js"></script>
+    <script>
+      const { createApp, ref, computed, nextTick } = Vue;
+
+      createApp({
+        setup() {
+          const count = ref(1);
+          const firstName = ref("");
+          const lastName = ref("");
+          const fullName = computed(
+            () => firstName.value + " " + lastName.value,
+          );
+          const show = ref(false);
+          const show2 = ref(false);
+          const newText = ref("");
+          const ifCount = ref(0);
+          const showCount = ref(0);
+          const showDisplay = ref("");
+          async function checkDom() {
+            await nextTick(); // 等 Vue 改完 DOM
+            const ifEl = document.getElementById("ifBox");
+            const showEl = document.getElementById("showBox");
+            ifCount.value = ifEl ? 1 : 0;
+            showCount.value = showEl ? 1 : 0;
+            showDisplay.value = showEl
+              ? getComputedStyle(showEl).display
+              : "(不存在)";
+          }
+
+          const keyword = ref("");
+          const names = ref(["麦俊熙", "张三", "张小明", "李四", "王晓明"]);
+
+          const filtered = computed(() =>
+            names.value.filter((n) => n.includes(keyword.value)),
+          );
+          const left = computed(() => list.value.filter((t) => !t.done).length);
+          const list = ref([
+            { id: 1, text: "学习单词", done: false },
+            { id: 2, text: "编程练习", done: false },
+          ]);
+
+          function add() {
+            if (!newText.value.trim()) return;
+            list.value.push({
+              id: Date.now(),
+              text: newText.value.trim(),
+              done: false,
+            });
+            newText.value = "";
+          }
+          function remove(id) {
+            list.value = list.value.filter((x) => x.id !== id);
+          }
+          return {
+            count,
+            firstName,
+            lastName,
+            fullName,
+            keyword,
+            filtered,
+            show,
+            show2,
+            ifCount,
+            showCount,
+            showDisplay,
+            checkDom,
+            add,
+            remove,
+            list,
+            newText,
+            left,
+          };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

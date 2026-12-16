@@ -1,65 +1,140 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<title>07 v-model</title>
-<style>
-  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
-    margin: 30px auto; padding: 0 16px; line-height: 1.85; color: #1c1f24; font-size: 15px; }
-  h1 { font-size: 21px; }
-  h3 { font-size: 16px; margin-top: 22px; }
-  code { background: #eef1f5; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
-  pre { background: #1e2430; color: #dfe6f0; padding: 12px 14px; border-radius: 8px;
-    overflow: auto; font-size: 12.8px; line-height: 1.7; }
-  button { font: inherit; font-size: 14px; padding: 5px 12px; margin: 4px 6px 4px 0;
-    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 6px; cursor: pointer; }
-  button:hover { background: #eaf7f0; border-color: #42b883; }
-  input, select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid #cfd6df; border-radius: 5px; }
-  .box { border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: inline-block; }
-  .on { background: #e7f5ec; border-color: #42b883; }
-  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; margin: 8px 0; }
-  .inner { padding: 6px 10px; background: #fff; border: 1px solid #ccc; border-radius: 5px; display: inline-block; }
-  a { color: #2f8f63; }
-</style>
-</head>
-<body>
-<h1>⑦ v-model：输入框和变量是<b>同一份</b></h1>
-<div id="app">
-  <p>文本框：<input v-model="name"> → {{ name }}（长度 {{ name.length }}）</p>
+  <head>
+    <meta charset="UTF-8" />
+    <title>07 v-model</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", system-ui, sans-serif;
+        max-width: 720px;
+        margin: 30px auto;
+        padding: 0 16px;
+        line-height: 1.85;
+        color: #1c1f24;
+        font-size: 15px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 16px;
+        margin-top: 22px;
+      }
+      code {
+        background: #eef1f5;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13.5px;
+      }
+      pre {
+        background: #1e2430;
+        color: #dfe6f0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        overflow: auto;
+        font-size: 12.8px;
+        line-height: 1.7;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 5px 12px;
+        margin: 4px 6px 4px 0;
+        border: 1px solid #cfd6df;
+        background: #f7f9fc;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eaf7f0;
+        border-color: #42b883;
+      }
+      input,
+      select {
+        font: inherit;
+        font-size: 14px;
+        padding: 4px 8px;
+        border: 1px solid #cfd6df;
+        border-radius: 5px;
+      }
+      .box {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin: 8px 0;
+        display: inline-block;
+      }
+      .on {
+        background: #e7f5ec;
+        border-color: #42b883;
+      }
+      .outer {
+        padding: 10px;
+        background: #eef2f7;
+        border-radius: 8px;
+        margin: 8px 0;
+      }
+      .inner {
+        padding: 6px 10px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        display: inline-block;
+      }
+      a {
+        color: #2f8f63;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>⑦ v-model：输入框和变量是<b>同一份</b></h1>
+    <div id="app">
+      <p>
+        文本框：<input v-model="name" /> → {{ name }}（长度 {{ name.length }}）
+      </p>
 
-  <p>多行文字：<br><textarea v-model="note" rows="2" cols="30"></textarea><br>→ {{ note }}</p>
+      <p>
+        多行文字：<br /><textarea v-model="note" rows="2" cols="30"></textarea
+        ><br />→ {{ note }}
+      </p>
 
-  <p><label><input type="checkbox" v-model="agree"> 同意</label> → {{ agree }}</p>
+      <p>
+        <label><input type="checkbox" v-model="agree" /> 同意</label> → {{ agree
+        }}
+      </p>
 
-  <p>下拉框：
-    <select v-model="city">
-      <option>佛山</option>
-      <option>广州</option>
-      <option>深圳</option>
-    </select>
-    → {{ city }}
-  </p>
+      <p>
+        下拉框：
+        <select v-model="city">
+          <option>佛山</option>
+          <option>广州</option>
+          <option>深圳</option>
+        </select>
+        → {{ city }}
+      </p>
 
-  <p><button :disabled="!agree">同意才能点</button></p>
-</div>
-<pre>v-model="name"  ←→ 等价于下面这两行合起来：
+      <p><button :disabled="!agree">同意才能点</button></p>
+    </div>
+    <pre>
+v-model="name"  ←→ 等价于下面这两行合起来：
    :value="name"                          （把值显示出来）
    @input="name = $event.target.value"    （把输入写回去）
 
-所以叫"双向"：数据 → 界面，界面 → 数据。</pre>
-<script src="../../lib/vue.global.js"></script>
-<script>
-const { createApp, ref } = Vue;
+所以叫"双向"：数据 → 界面，界面 → 数据。</pre
+    >
+    <script src="../../lib/vue.global.js"></script>
+    <script>
+      const { createApp, ref } = Vue;
 
-createApp({
-  setup() {
-    const name = ref("麦俊熙");
-    const note = ref("");
-    const agree = ref(false);
-    const city = ref("佛山");
-    return { name, note, agree, city };
-  }
-}).mount("#app");
-</script>
-</body>
+      createApp({
+        setup() {
+          const name = ref("麦俊熙");
+          const note = ref("");
+          const agree = ref(false);
+          const city = ref("佛山");
+          return { name, note, agree, city };
+        },
+      }).mount("#app");
+    </script>
+  </body>
 </html>

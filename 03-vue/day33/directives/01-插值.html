@@ -1,59 +1,125 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<title>01 插值 {{ }}</title>
-<style>
-  body { font-family: "Microsoft YaHei", system-ui, sans-serif; max-width: 720px;
-    margin: 30px auto; padding: 0 16px; line-height: 1.85; color: #1c1f24; font-size: 15px; }
-  h1 { font-size: 21px; }
-  h3 { font-size: 16px; margin-top: 22px; }
-  code { background: #eef1f5; padding: 2px 6px; border-radius: 4px; font-size: 13.5px; }
-  pre { background: #1e2430; color: #dfe6f0; padding: 12px 14px; border-radius: 8px;
-    overflow: auto; font-size: 12.8px; line-height: 1.7; }
-  button { font: inherit; font-size: 14px; padding: 5px 12px; margin: 4px 6px 4px 0;
-    border: 1px solid #cfd6df; background: #f7f9fc; border-radius: 6px; cursor: pointer; }
-  button:hover { background: #eaf7f0; border-color: #42b883; }
-  input, select { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid #cfd6df; border-radius: 5px; }
-  .box { border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; margin: 8px 0; display: inline-block; }
-  .on { background: #e7f5ec; border-color: #42b883; }
-  .outer { padding: 10px; background: #eef2f7; border-radius: 8px; margin: 8px 0; }
-  .inner { padding: 6px 10px; background: #fff; border: 1px solid #ccc; border-radius: 5px; display: inline-block; }
-  a { color: #2f8f63; }
-</style>
-</head>
-<body>
-<h1>① 插值 <code>{{ }}</code>：把数据显示到页面上</h1>
-<div id="app">
-  <p>1. 直接显示变量：{{ msg }}</p>
-  <p>2. 做算术：{{ price * 2 }} 元</p>
-  <p>3. 三元表达式：{{ ok ? "是" : "否" }}</p>
-  <p>4. 调用方法：{{ msg.toUpperCase() }}</p>
-  <p>5. v-text（整块设为文字）：<span v-text="msg"></span></p>
-  <hr>
-  <button @click="ok = !ok">切换 ok（看第 3 条）</button>
-  <button @click="msg = msg + '!'">msg 加个感叹号（看 1、4、5 条）</button>
-  <p>你现在看到的页面会自动跟着变 —— 没有一行代码在改 DOM。</p>
-</div>
-<pre>不能写进 {{ }} 的（会编译报错）：
+  <head>
+    <meta charset="UTF-8" />
+    <title>01 插值 {{ }}</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", system-ui, sans-serif;
+        max-width: 720px;
+        margin: 30px auto;
+        padding: 0 16px;
+        line-height: 1.85;
+        color: #1c1f24;
+        font-size: 15px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 16px;
+        margin-top: 22px;
+      }
+      code {
+        background: #eef1f5;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13.5px;
+      }
+      pre {
+        background: #1e2430;
+        color: #dfe6f0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        overflow: auto;
+        font-size: 12.8px;
+        line-height: 1.7;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 5px 12px;
+        margin: 4px 6px 4px 0;
+        border: 1px solid #cfd6df;
+        background: #f7f9fc;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #eaf7f0;
+        border-color: #42b883;
+      }
+      input,
+      select {
+        font: inherit;
+        font-size: 14px;
+        padding: 4px 8px;
+        border: 1px solid #cfd6df;
+        border-radius: 5px;
+      }
+      .box {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin: 8px 0;
+        display: inline-block;
+      }
+      .on {
+        background: #e7f5ec;
+        border-color: #42b883;
+      }
+      .outer {
+        padding: 10px;
+        background: #eef2f7;
+        border-radius: 8px;
+        margin: 8px 0;
+      }
+      .inner {
+        padding: 6px 10px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        display: inline-block;
+      }
+      a {
+        color: #2f8f63;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>① 插值 <code>{{ }}</code>：把数据显示到页面上</h1>
+    <div id="app">
+      <p>1. 直接显示变量：{{ msg }}</p>
+      <p>2. 做算术：{{ price * 2 }} 元</p>
+      <p>3. 三元表达式：{{ ok ? "是" : "否" }}</p>
+      <p>4. 调用方法：{{ msg.toUpperCase() }}</p>
+      <p>5. v-text（整块设为文字）：<span v-text="msg"></span></p>
+      <hr />
+      <button @click="ok = !ok">切换 ok（看第 3 条）</button>
+      <button @click="msg = msg + '!'">msg 加个感叹号（看 1、4、5 条）</button>
+      <p>你现在看到的页面会自动跟着变 —— 没有一行代码在改 DOM。</p>
+    </div>
+    <pre>
+不能写进 {{ }} 的（会编译报错）：
   {{ if (ok) { ... } }}     ✗ 语句
   {{ for (let i=0;i<3;i++) {} }}  ✗ 语句
 
 能写进去的（有返回值）：
   {{ ok ? "是" : "否" }}     ✓ 表达式
-  {{ msg.toUpperCase() }}    ✓ 表达式</pre>
-<script src="../../lib/vue.global.js"></script>
-<script>
-const { createApp, ref } = Vue;
+  {{ msg.toUpperCase() }}    ✓ 表达式
+    </pre>
+    <script src="../../lib/vue.global.js"></script>
+    <script>
+      const { createApp, ref } = Vue;
 
-createApp({
-  setup() {
-    const msg = ref("你好 Vue");     // ref 让这个值"被 Vue 盯着"
-    const price = ref(18);
-    const ok = ref(true);
-    return { msg, price, ok };       // 要交给模板用，必须 return
-  }
-}).mount("#app");
-</script>
-</body>
+      createApp({
+        setup() {
+          const msg = ref("你好 Vue"); // ref 让这个值"被 Vue 盯着"
+          const price = ref(18);
+          const ok = ref(true);
+          return { msg, price, ok }; // 要交给模板用，必须 return
+        },
+      }).mount("#app");
+    </script>
+  </body>
 </html>
