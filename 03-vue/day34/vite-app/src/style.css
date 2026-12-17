@@ -1,0 +1,20 @@
+/* 全局样式：只放"整个应用都要用"的东西 */
+body {
+  margin: 0;
+  padding: 30px 20px;
+  font-family: "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.8;
+  color: #1c1f24;
+  background: #f6f7f9;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 12px;
+  border: 1px solid #cfd6df;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { border-color: #42b883; background: #eaf7f0; }
