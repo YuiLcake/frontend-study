@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第 35 天 · reactive / watch / 生命周期</title>
+<style>
+  :root {
+    --page-bg: #f6f7f9; --panel-bg: #ffffff; --inner-bg: #f2f4f7;
+    --code-bg: #1e2430; --text: #1c1f24; --muted: #5f6772; --line: #e3e7ec;
+    --accent: #2f8f63; --green: #1a7f4b; --red: #c0392b; --amber: #9a6700;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px; background: var(--page-bg); color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size: 15.5px; line-height: 1.85;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
+  .meta { color: var(--muted); font-size: 13.5px; margin-bottom: 26px; }
+  .panel {
+    background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 22px 26px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(16,24,40,.04);
+  }
+  h2 { font-size: 20px; margin: 0 0 14px; padding-bottom: 9px; border-bottom: 2px solid var(--line); }
+  h2 .num {
+    display: inline-block; min-width: 30px; height: 30px; line-height: 30px; text-align: center;
+    background: var(--accent); color: #fff; border-radius: 7px; font-size: 15px; margin-right: 10px; font-weight: 700;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: #111; }
+  h3:first-of-type { margin-top: 6px; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 9px 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+  code {
+    background: var(--inner-bg); padding: 1.5px 6px; border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #b5325c;
+  }
+  pre {
+    background: var(--code-bg); color: #dfe6f0; padding: 15px 17px; border-radius: 8px;
+    overflow-x: auto; margin: 12px 0; font-family: Consolas, "Courier New", monospace;
+    font-size: 13.2px; line-height: 1.72;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .c { color: #7d8b9e; } .k { color: #ff8072; } .s { color: #9ee493; }
+  .n { color: #ffcc66; } .f { color: #7ec8ff; } .t { color: #c792ea; }
+  .analogy { background: #eef8f2; border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0; }
+  .analogy b { color: var(--accent); }
+  .warn { background: #fff6e5; border-left: 4px solid #d99b00; padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0; }
+  .warn b { color: var(--amber); }
+  .danger { background: #fdeeec; border-left: 4px solid var(--red); padding: 12px 16px; border-radius: 0 7px 7px 0; margin: 12px 0; }
+  .danger b { color: var(--red); }
+  .out {
+    background: #0f1a14; color: #b9f0cb; border-left: 4px solid var(--green);
+    padding: 11px 15px; border-radius: 0 7px 7px 0; margin: 10px 0;
+    font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; line-height: 1.7;
+  }
+  .out::before {
+    content: "实测输出"; display: block; color: #6f9d80; font-size: 11.5px;
+    letter-spacing: 1px; margin-bottom: 6px; font-family: "Microsoft YaHei", sans-serif;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--inner-bg); font-weight: 700; }
+  td code { font-size: 12.8px; }
+  .toc { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 24px; margin-bottom: 22px; }
+  .toc ol { margin: 6px 0; padding-left: 22px; }
+  .toc li { margin: 3px 0; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 20px; margin-left: 8px; vertical-align: middle; font-weight: 600; letter-spacing: .5px; }
+  .tag.new { background: #e7f5ec; color: var(--green); }
+  .tag.hot { background: #fdeeec; color: var(--red); }
+  .kicker { display: inline-block; background: var(--inner-bg); color: var(--muted); font-size: 12.5px; padding: 2px 10px; border-radius: 5px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>第 35 天 · reactive / watch / 生命周期</h1>
+<p class="lead">W9 最后一讲。把 ref 的"麻烦"补上（reactive），学会"数据变了就做一件事"（watch），以及组件什么时候会"叫"你（生命周期）。</p>
+<p class="meta">2026-12-21 · W9 第三讲 · 项目目录：<code>03-vue/day35/vite-app/</code></p>
+
+<div class="toc">
+  <b>目录</b>
+  <ol>
+    <li><a href="#s1">昨天 ref 的一点不方便</a></li>
+    <li><a href="#s2">reactive：整个对象变响应式</a> <span class="tag new">新</span></li>
+    <li><a href="#s3">ref 与 reactive 对比</a></li>
+    <li><a href="#s4">什么时候用哪个</a></li>
+    <li><a href="#s5">reactive 的两个坑</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s6">watch：值变了就做一件事</a> <span class="tag new">新</span></li>
+    <li><a href="#s7">watch 的四种常见用法</a></li>
+    <li><a href="#s8">computed 与 watch 的分工</a></li>
+    <li><a href="#s9">生命周期：组件一生会叫你的那几个时刻</a> <span class="tag new">新</span></li>
+    <li><a href="#s10">onMounted / onUpdated / onUnmounted 各能做什么</a></li>
+    <li><a href="#s11">综合实测：localStorage 记住计数</a></li>
+    <li><a href="#s12">常见坑 6 条</a> <span class="tag hot">必踩</span></li>
+    <li><a href="#s13">练习 5 题</a></li>
+    <li><a href="#s14">W9 收尾 &amp; 明天 W10</a></li>
+  </ol>
+</div>
+
+
+<!-- ========== 1 ========== -->
+<div class="panel" id="s1">
+<h2><span class="num">1</span>昨天 ref 的一点不方便</h2>
+
+<p>昨天的 <code>ref</code> 能包任何值。但它包对象时，访问里面每一项都要带 <code>.value</code>：</p>
+
+<pre><code><span class="k">const</span> user = <span class="f">ref</span>({ name: <span class="s">"熙熙"</span>, age: <span class="n">20</span> });
+
+console.<span class="f">log</span>(user.value.name);    <span class="c">// 要写 .value</span>
+user.value.age++;                  <span class="c">// 又是 .value</span></code></pre>
+
+<p>一个对象还好，十个对象就到处是 <code>.value</code>，容易忘也难读。</p>
+
+<div class="analogy">
+<b>类比</b>：<code>ref</code> 像一个"带盖的盒子"，什么东西都装得下，但每次拿都得先揭盖子（<code>.value</code>）。<br>
+<code>reactive</code> 像"直接在房间里摆家具"——房间里的东西你直接摸（<code>state.count</code>），不用每次都揭盖子，但只能摆"家具"（对象/数组），不能摆一个单独的号码牌（数字）。
+</div>
+</div>
+
+
+<!-- ========== 2 ========== -->
+<div class="panel" id="s2">
+<h2><span class="num">2</span>reactive：整个对象变响应式</h2>
+
+<pre><code><span class="k">import</span> { reactive } <span class="k">from</span> <span class="s">"vue"</span>;
+
+<span class="k">const</span> state = <span class="f">reactive</span>({ count: <span class="n">0</span>, name: <span class="s">"熙熙"</span> });
+
+state.count++;        <span class="c">// 直接改，不用 .value</span>
+state.name = <span class="s">"麦俊熙"</span>;</code></pre>
+
+<div class="out">实测（demo 第 ① 块）
+点两次「state.count +1」后：state.count = 2，state.name = 熙熙
+改名字：state.name = 麦俊熙</div>
+
+<p><b>为什么不用 <code>.value</code></b>：<code>reactive</code> 返回的不是一个"盒子"，而是给这个对象包了一层<b>代理</b>（Proxy）——你直接读写属性，代理在中间记账。</p>
+
+<pre><code><span class="c">// 对比：同样是对象</span>
+<span class="k">const</span> a = <span class="f">ref</span>({ count: 0 });        a.value.count++;   <span class="c">// ref 包对象</span>
+<span class="k">const</span> b = <span class="f">reactive</span>({ count: 0 });   b.count++;         <span class="c">// reactive 包对象</span></code></pre>
+</div>
+
+
+<!-- ========== 3 ========== -->
+<div class="panel" id="s3">
+<h2><span class="num">3</span>ref 与 reactive 对比</h2>
+
+<table>
+  <tr><th></th><th><code>ref</code></th><th><code>reactive</code></th></tr>
+  <tr><td>能包什么</td><td>任何类型：数字、字符串、布尔、数组、对象</td><td>只能是对象/数组/Map/Set（不能是数字字符串）</td></tr>
+  <tr><td>怎么读写</td><td><code>count.value</code>（JS 里）；模板里自动拆</td><td><code>state.count</code>，没有 .value</td></tr>
+  <tr><td>整体替换</td><td>可以：<code>count.value = 新值</code></td><td><b>不行</b>：<code>state = 新对象</code> 会丢掉响应式</td></tr>
+  <tr><td>解构</td><td>—</td><td><code>const { count } = state</code> 后 count 变普通值（丢响应式）</td></tr>
+  <tr><td>官方推荐</td><td>默认用它</td><td>一组相关状态、表单对象</td></tr>
+</table>
+
+<p>两种都在模板里自动拆包，所以模板写法 <code>{{ count }}</code> / <code>{{ state.count }}</code> 都是对的。</p>
+</div>
+
+
+<!-- ========== 4 ========== -->
+<div class="panel" id="s4">
+<h2><span class="num">4</span>什么时候用哪个</h2>
+
+<p><b>默认用 <code>ref</code></b>——这是 Vue 3 官方文档给的建议。理由很实际：</p>
+
+<ul>
+  <li><code>ref</code> 什么都能包，不用纠结类型</li>
+  <li><code>ref</code> 可以整个替换（`count.value = 0`、`user.value = 新对象`）</li>
+  <li>解构、传给函数都不丢响应式（`ref` 是一个对象，传的是引用）</li>
+</ul>
+
+<p><b><code>reactive</code> 更顺手的时候</b>：一组"绑在一起"的状态，比如一个表单：</p>
+
+<pre><code><span class="k">const</span> form = <span class="f">reactive</span>({
+  title: <span class="s">""</span>,
+  capacity: <span class="n">0</span>,
+  date: <span class="s">""</span>
+});
+
+<span class="c">// 模板里</span>
+&lt;input v-model=<span class="s">"form.title"</span>&gt;
+&lt;input v-model=<span class="s">"form.capacity"</span> type=<span class="s">"number"</span>&gt;</code></pre>
+
+<p>你毕设的"发布活动"表单就是这样——一个对象装十个字段。</p>
+
+<div class="warn">
+<b>不要混着用</b>：一个值要么 ref 要么 reactive，别一半一半，读代码的人会晕。
+</div>
+</div>
+
+
+<!-- ========== 5 ========== -->
+<div class="panel" id="s5">
+<h2><span class="num">5</span>reactive 的两个坑<span class="tag hot">必踩</span></h2>
+
+<h3>坑 1：解构一下就"断线"</h3>
+
+<pre><code><span class="k">const</span> state = <span class="f">reactive</span>({ count: 0 });
+
+<span class="k">const</span> { count } = state;     <span class="c">// ✗ count 是一个普通的 0，跟 state 没关系了</span>
+count++;                     <span class="c">// 改的是这个局部变量，页面不会变</span></code></pre>
+
+<p>原因：解构拿到的是"当时那个数字的值"，不是"通往 state 的那条线"。</p>
+
+<p><b>要解构就用 <code>toRefs</code></b>（它把每一项都变回 ref，连接还在）：</p>
+
+<pre><code><span class="k">import</span> { toRefs } <span class="k">from</span> <span class="s">"vue"</span>;
+<span class="k">const</span> { count } = <span class="f">toRefs</span>(state);   <span class="c">// 现在 count 是 ref，能接着用</span></code></pre>
+
+<h3>坑 2：整体重新赋值会断线</h3>
+
+<pre><code><span class="k">let</span> state = <span class="f">reactive</span>({ count: 0 });
+state = { count: 1 };        <span class="c">// ✗ 新对象没经过 reactive，响应式丢了</span></code></pre>
+
+<p><b>要用 <code>ref</code> 才能整体替换</b>：</p>
+
+<pre><code><span class="k">const</span> state = <span class="f">ref</span>({ count: 0 });
+state.value = { count: 1 };  <span class="c">// ✓ ref 可以换整个对象</span></code></pre>
+</div>
+
+
+<!-- ========== 6 ========== -->
+<div class="panel" id="s6">
+<h2><span class="num">6</span>watch：值变了就做一件事</h2>
+
+<pre><code><span class="k">import</span> { ref, watch } <span class="k">from</span> <span class="s">"vue"</span>;
+
+<span class="k">const</span> count = <span class="f">ref</span>(<span class="n">0</span>);
+
+<span class="f">watch</span>(count, (newVal, oldVal) =&gt; {
+  console.<span class="f">log</span>(<span class="s">"count 变了"</span>, oldVal, <span class="s">"→"</span>, newVal);
+});</code></pre>
+
+<p><b>三个参数</b>：</p>
+
+<table>
+  <tr><th>参数</th><th>是什么</th></tr>
+  <tr><td>第 1 个</td><td>要监听谁（一个 ref、一个 getter 函数、或数组）</td></tr>
+  <tr><td>第 2 个</td><td>变了以后执行的函数 <code>(newVal, oldVal) =&gt; {}</code></td></tr>
+  <tr><td>第 3 个</td><td>可选的配置：<code>{ immediate: true }</code> 立刻先执行一次</td></tr>
+</table>
+
+<div class="out">实测（demo 第 ③ 块，点两次 state.count +1）
+watch 日志：
+  1 → 2
+  0 → 1      ← 新的在上面（因为用的 unshift）</div>
+
+<div class="analogy">
+<b>类比</b>：<code>watch</code> 像"门口的感应灯"——你（数据）一进门（变化），它就亮（执行回调）。<br>
+<code>computed</code> 像"计算器"——按公式算出结果；它不做事，只给值。
+</div>
+</div>
+
+
+<!-- ========== 7 ========== -->
+<div class="panel" id="s7">
+<h2><span class="num">7</span>watch 的四种常见用法</h2>
+
+<h3>① 监听一个 ref</h3>
+<pre><code><span class="f">watch</span>(count, (n, o) =&gt; { ... });</code></pre>
+
+<h3>② 监听 reactive 对象的某个属性 —— 要写成函数</h3>
+<pre><code><span class="k">const</span> state = <span class="f">reactive</span>({ count: 0 });
+
+<span class="f">watch</span>(() =&gt; state.count, (n, o) =&gt; { ... });   <span class="c">// ← 箭头函数包一下</span></code></pre>
+<p><b>为什么不能直接写 <code>watch(state.count, ...)</code></b>：<code>state.count</code> 取出来就是个普通数字 0，watch 不知道你在看谁。写成函数 <code>() =&gt; state.count</code>，watch 每次调这个函数去读，才知道值变没变。</p>
+
+<h3>③ 同时监听多个</h3>
+<pre><code><span class="f">watch</span>([count, () =&gt; state.count], ([newCount, newStateCount], [oldCount, oldStateCount]) =&gt; { ... });</code></pre>
+
+<h3>④ 一挂上就立刻跑一次</h3>
+<pre><code><span class="f">watch</span>(count, (n, o) =&gt; { ... }, { immediate: <span class="k">true</span> });</code></pre>
+
+<div class="warn">
+<b>watch 回调里不要再改被监听的那个值</b> → 会自己触发自己，循环。<br>
+要改别的数据可以，但别改"你正在听的那个"。
+</div>
+</div>
+
+
+<!-- ========== 8 ========== -->
+<div class="panel" id="s8">
+<h2><span class="num">8</span>computed 与 watch 的分工</h2>
+
+<table>
+  <tr><th></th><th><code>computed</code></th><th><code>watch</code></th></tr>
+  <tr><td>有没有返回值</td><td>有（算出来的值）</td><td>没有</td></tr>
+  <tr><td>干什么用</td><td>从已有数据<b>算出新值</b></td><td>数据变了<b>做一件副作用的事</b></td></tr>
+  <tr><td>典型场景</td><td>全名、总价、过滤后的列表、还剩几条</td><td>存 localStorage、发请求、打日志、开始计时</td></tr>
+  <tr><td>模板里怎么用</td><td>{{ fullName }} 直接用</td><td>不用在模板里写，它自己跑</td></tr>
+</table>
+
+<pre><code><span class="c">// 算出来的 → computed</span>
+<span class="k">const</span> left = <span class="f">computed</span>(() =&gt; list.value.<span class="f">filter</span>(t =&gt; !t.done).<span class="f">length</span>);
+
+<span class="c">// 要做事 → watch</span>
+<span class="f">watch</span>(list, (v) =&gt; {
+  localStorage.<span class="f">setItem</span>(<span class="s">"day35-todos"</span>, <span class="f">JSON</span>.<span class="f">stringify</span>(v));
+}, { deep: <span class="k">true</span> });</code></pre>
+
+<div class="warn">
+<b>watch 一个数组/对象，要加 <code>{ deep: true }</code></b>：它只会发现"整个数组被换掉了"，发现不了"数组里某一项变了"。加了 deep 才会往里面看。
+</div>
+</div>
+
+
+<!-- ========== 9 ========== -->
+<div class="panel" id="s9">
+<h2><span class="num">9</span>生命周期：组件一生会叫你的那几个时刻</h2>
+
+<p>组件不是"一直存在"的——它会被<b>创建</b>（挂载）、被<b>更新</b>、被<b>销毁</b>（卸载）。Vue 在这些时刻会叫你一声，你可以挂上自己的代码。</p>
+
+<table>
+  <tr><th>时刻</th><th>叫什么</th><th>什么时候</th></tr>
+  <tr><td>创建前</td><td><code>onBeforeMount</code></td><td>还没进 DOM</td></tr>
+  <tr><td>创建完</td><td><b><code>onMounted</code></b></td><td>DOM 已经挂上去（可以读 DOM、拿焦点、读 localStorage）</td></tr>
+  <tr><td>更新前</td><td><code>onBeforeUpdate</code></td><td>数据变了、DOM 还没改</td></tr>
+  <tr><td>更新完</td><td><b><code>onUpdated</code></b></td><td>数据变了、DOM 改完了</td></tr>
+  <tr><td>销毁前</td><td><code>onBeforeUnmount</code></td><td>还在，马上要走</td></tr>
+  <tr><td>销毁完</td><td><b><code>onUnmounted</code></b></td><td>已经从页面拿掉（清定时器、清监听）</td></tr>
+</table>
+
+<p>都是函数，从 <code>"vue"</code> 导入，在 <code>&lt;script setup&gt;</code> 里直接调：</p>
+
+<pre><code><span class="k">import</span> { onMounted, onUpdated, onUnmounted } <span class="k">from</span> <span class="s">"vue"</span>;
+
+<span class="f">onMounted</span>(() =&gt; {
+  console.<span class="f">log</span>(<span class="s">"我出现了"</span>);
+});</code></pre>
+
+<div class="out">实测（demo 第 ⑤ 块，子组件 LifeCycle）
+初始显示：
+  setup：组件刚被创建（DOM 还没挂上）
+  onMounted：DOM 已经挂上了
+
+点「隐藏它（销毁）」→ 子组件整个从页面消失
+点「显示它（重新创建）」→ 又回到两行，n 变回 0（重新来一遍生命周期）</div>
+</div>
+
+
+<!-- ========== 10 ========== -->
+<div class="panel" id="s10">
+<h2><span class="num">10</span>onMounted / onUpdated / onUnmounted 各能做什么</h2>
+
+<table>
+  <tr><th>钩子</th><th>典型用途</th></tr>
+  <tr><td><code>onMounted</code></td><td>从 localStorage 读上次的数据、发请求拿列表、让输入框自动获得焦点、初始化定时器、读 DOM 尺寸</td></tr>
+  <tr><td><code>onUpdated</code></td><td>数据变了之后要读新 DOM（比如滚动到底部）；<b>别在里面改状态</b></td></tr>
+  <tr><td><code>onUnmounted</code></td><td><code>clearInterval</code> / <code>clearTimeout</code>、移除 window 上的事件监听、取消订阅、断开 SSE 连接</td></tr>
+</table>
+
+<h3>onUpdated 里改状态 = 无限循环</h3>
+
+<p>我今天写 demo 时就踩了：</p>
+
+<pre><code><span class="f">onUpdated</span>(() =&gt; {
+  log.value.<span class="f">push</span>(<span class="s">"更新完了"</span>);   <span class="c">// ✗ log 是响应式的 → 又触发一次更新</span>
+});</code></pre>
+
+<p>结果：一次点击触发几百次 onUpdated，屏幕上刷满了同一条。</p>
+
+<div class="danger">
+<b>规则：onUpdated 里只能"看"，不能"改响应式数据"。</b><br>
+要记录东西用 <code>console.log</code>，或者用一个普通的 <code>let n = 0</code> 计数器（不是 ref）。
+</div>
+
+<h3>为什么组件会"卸载"</h3>
+
+<p>你在 App.vue 里写 <code>&lt;LifeCycle v-if="showChild" /&gt;</code>——<code>v-if</code> 变 false 时，这个组件被从 DOM 里删掉，它的 <code>onUnmounted</code> 就会执行。路由切换、<code>v-for</code> 删项 也一样。</p>
+</div>
+
+
+<!-- ========== 11 ========== -->
+<div class="panel" id="s11">
+<h2><span class="num">11</span>综合实测：localStorage 记住计数</h2>
+
+<p>把 <code>onMounted</code>（读）和 <code>watch</code>（写）配起来，就是"刷新不丢"：</p>
+
+<pre><code><span class="k">const</span> saved = <span class="f">ref</span>(<span class="n">0</span>);
+
+<span class="c">// 组件挂载时：从 localStorage 读回来</span>
+<span class="f">onMounted</span>(() =&gt; {
+  <span class="k">const</span> s = localStorage.<span class="f">getItem</span>(<span class="s">"day35-count"</span>);
+  <span class="k">if</span> (s !== <span class="k">null</span>) saved.value = <span class="f">Number</span>(s);
+});
+
+<span class="c">// 值一变：写回去</span>
+<span class="f">watch</span>(saved, (v) =&gt; {
+  localStorage.<span class="f">setItem</span>(<span class="s">"day35-count"</span>, <span class="f">String</span>(v));
+});</code></pre>
+
+<div class="out">实测
+点一次「saved +1」→ 页面 saved = 1，localStorage 里 day35-count = "1"
+刷新页面 → onMounted 读回来 → saved 还是 1</div>
+
+<p><b>为什么用 <code>onMounted</code> 而不是直接在 setup 顶层读</b>：在 <code>&lt;script setup&gt;</code> 顶层读也行，但 onMounted 能保证"DOM 已经在了"——要读 DOM 或初始化第三方库（图表、地图）时必须在 onMounted 里做。</p>
+</div>
+
+
+<!-- ========== 12 ========== -->
+<div class="panel" id="s12">
+<h2><span class="num">12</span>常见坑 6 条<span class="tag hot">必踩</span></h2>
+
+<table>
+  <tr><th>#</th><th>坑</th><th>现象 / 办法</th></tr>
+  <tr><td>1</td><td>解构 reactive</td><td><code>const { count } = state</code> → 变成普通值，改它页面不变；要解构用 <code>toRefs(state)</code></td></tr>
+  <tr><td>2</td><td>整体替换 reactive</td><td><code>state = {...}</code> → 响应式丢了；要用 ref 才能整体替换</td></tr>
+  <tr><td>3</td><td><code>watch(state.count)</code></td><td>监听不到（传的是数字 0）；要写 <code>() =&gt; state.count</code></td></tr>
+  <tr><td>4</td><td>监听数组不加 deep</td><td>push 数组项发现不了；加 <code>{ deep: true }</code></td></tr>
+  <tr><td>5</td><td>在 onUpdated 里改状态</td><td>无限循环（实测刷屏）；onUpdated 只读不写</td></tr>
+  <tr><td>6</td><td>忘了在 onUnmounted 清定时器</td><td>组件没了定时器还在跑，报错或内存泄漏</td></tr>
+</table>
+</div>
+
+
+<!-- ========== 13 ========== -->
+<div class="panel" id="s13">
+<h2><span class="num">13</span>练习 5 题</h2>
+
+<p>在 <code>03-vue/day35/vite-app/</code> 里改。改完保存，页面立刻变。</p>
+
+<h3>第 1 题 · 用 reactive 重写一个表单</h3>
+<p>在 App.vue 里把今天的「改名字」那块改成 <code>const form = reactive({ name: "熙熙", age: 20 })</code>，加输入框 <code>v-model="form.name"</code> 和 <code>v-model.number="form.age"</code>，下面显示「我是 {{ form.name }}，{{ form.age }} 岁」。</p>
+<p><b>验收</b>：改输入框显示文字跟着变；发现没有一处 <code>.value</code>。</p>
+
+<h3>第 2 题 · 用 watch 把 Todo 存进 localStorage</h3>
+<p>在 <code>src/components/Todo.vue</code>（从 day34 拷过来，或者新建）里：<code>watch(list, ...)</code> 把列表存到 localStorage（<code>JSON.stringify</code>），<code>onMounted</code> 里读回来。<b>要加 <code>{ deep: true }</code>。</b></p>
+<p><b>验收</b>：加一条待办 → 刷新页面 → 还在。</p>
+
+<h3>第 3 题 · 写一个每秒 +1 的计时器</h3>
+<p>一个新组件 <code>Seconds.vue</code>：<code>onMounted</code> 里 <code>setInterval</code> 每秒加 1，<code>onUnmounted</code> 里 <code>clearInterval</code>。在 App.vue 里用 <code>v-if</code> 控制它显示/隐藏。</p>
+<p><b>验收</b>：显示时数字在走；隐藏后（再显示）从 0 重新开始，Console 里没有「定时器还在跑」的报错。</p>
+
+<h3>第 4 题 · computed 还是 watch</h3>
+<p>下面四件事，各选 computed 还是 watch（写在注释里）：</p>
+<ol>
+  <li>「已完成的待办有几条」</li>
+  <li>「待办列表变了就把整个列表存到 localStorage」</li>
+  <li>「搜索框文字变了，要发请求查接口」</li>
+  <li>「单价 × 数量 = 总价」</li>
+</ol>
+<p><b>验收</b>：1、4 是 computed；2、3 是 watch。讲得出为什么。</p>
+
+<h3>第 5 题 · 用 reactive + watch 写个搜索历史</h3>
+<p>一个搜索框（<code>ref</code>），每次回车把关键字 <code>push</code> 进一个 <code>reactive</code> 的数组（记为 <code>state.history</code>），用 <code>:key</code> 渲染出来，重复的关键字不重复添加。</p>
+<p><b>验收</b>：打「vue 回车」「react 回车」「vue 回车」→ 历史里只有 vue、react 两条。</p>
+
+<div class="kicker">这 5 题做完，W9 的 Vue 基础就齐了（模板语法、指令、ref/reactive、computed、watch、生命周期）。</div>
+</div>
+
+
+<!-- ========== 14 ========== -->
+<div class="panel" id="s14">
+<h2><span class="num">14</span>W9 收尾 &amp; 明天 W10</h2>
+
+<p><b>W9 还剩三件事</b>：</p>
+
+<ol>
+  <li>这 5 道练习</li>
+  <li><b>W9 周复盘</b>（进度.md + 周摘要 docx）：把这一周做过的 Vue 内容汇总，写出"反复出现过的错"</li>
+  <li><b>毕设 D2</b>：数据表设计（六个模块 → 表结构 → 建表 SQL）</li>
+</ol>
+
+<p><b>明天（12-21）进 W10</b>，内容：</p>
+
+<table>
+  <tr><th>学什么</th><th>毕设做什么</th></tr>
+  <tr><td>组件化：props / emit / slot、组件通信</td><td rowspan="2">前端：登录页 + 活动列表页跑通</td></tr>
+  <tr><td>Vue Router</td></tr>
+</table>
+</div>
+
+</main>
+</body>
+</html>
