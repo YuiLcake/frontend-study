@@ -9,11 +9,13 @@
 输出：跟 html 同目录、同名的 .pdf（index.html → index.pdf）
 """
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+ICLOUD_DIR = Path.home() / "iCloudDrive" / "前端课件"
 CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -41,7 +43,11 @@ def default_targets():
 
 def to_pdf(html: Path, browser: str) -> Path:
     html = html.resolve()
-    pdf = html.with_suffix(".pdf")
+    # index.html → 用文件夹名命名（day35/index.html → day35-课件.pdf），好认
+    if html.name.lower() == "index.html":
+        pdf = html.with_name(html.parent.name + "-课件.pdf")
+    else:
+        pdf = html.with_suffix(".pdf")
     url = "file:///" + html.as_posix()
     cmd = [browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
            f"--print-to-pdf={pdf}", url]
@@ -49,6 +55,15 @@ def to_pdf(html: Path, browser: str) -> Path:
     if not pdf.exists():
         raise SystemExit(f"转换失败: {html}\n{r.stderr[-400:]}")
     return pdf
+
+
+def sync_to_icloud(pdf: Path):
+    """装了 iCloud for Windows 的话，顺手复制一份到 iCloudDrive\\前端课件（iPad「文件」App 里就能看到）。"""
+    if not ICLOUD_DIR.exists():
+        return None
+    dst = ICLOUD_DIR / pdf.name
+    shutil.copy2(pdf, dst)
+    return dst
 
 
 def main():
@@ -64,6 +79,9 @@ def main():
         pdf = to_pdf(t, browser)
         kb = pdf.stat().st_size / 1024
         print(f"✓ {pdf.relative_to(REPO)}  ({kb:.0f} KB)")
+        dst = sync_to_icloud(pdf)
+        if dst:
+            print(f"   ↳ 已复制到 iCloud: {dst.name}")
 
 
 if __name__ == "__main__":
