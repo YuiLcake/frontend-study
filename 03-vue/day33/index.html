@@ -129,6 +129,15 @@
     padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--inner-bg);
   }
   .flow i { color: var(--muted); font-style: normal; }
+
+  /* 打印 / 转 PDF 用：面板和小块不要被切到两页之间 */
+  @media print {
+    body { padding: 0; background: #fff; }
+    .panel { break-inside: auto; }
+    pre, table, .out, .analogy, .warn, .danger { break-inside: avoid; page-break-inside: avoid; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
