@@ -1,0 +1,579 @@
+{
+ "title": "W9 学习摘要",
+ "blocks": [
+  {
+   "type": "page_break"
+  },
+  {
+   "type": "heading",
+   "text": "第 33 天 · 2026-12-15 ~ 16（Vue 3 第一讲）",
+   "level": 2
+  },
+  {
+   "type": "heading",
+   "text": "一、今天的错误与疑问",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "错误 / 疑问",
+    "发生了什么",
+    "以后怎么办"
+   ],
+   "rows": [
+    [
+     "看不懂 v- 指令（v-bind / v-if / v-for 一堆）",
+     "课件一个示例里同时出现太多指令，看到第三个就不知道在讲哪个。",
+     "每个指令拆成一个能单独打开的完整小文件：一句说明 + 一块真实功能 + 代码要点；一个一个看就通了。"
+    ],
+    [
+     "msg.toUpperCase() 在哪定义？",
+     "以为是 Vue 提供的；其实是 JS 自带的字符串方法，住在 String.prototype 上。ref 对象本身没有它，是模板自动拆包（unref）成字符串之后才有。",
+     "F12 里看 \"abc\".__proto__；'toUpperCase' in String.prototype 为 true，\"abc\".hasOwnProperty(\"toUpperCase\") 为 false。"
+    ],
+    [
+     "ref 是什么意思？",
+     "以为 ref 是方法或异步函数。它是 reference 的缩写——Vue 把值包成带 .value 的响应式对象（RefImpl）。",
+     "读写成 .value，模板自动拆；读写被劫持才能记账、通知重渲染。不是方法，是对象。"
+    ],
+    [
+     "不知道 done 划线样式怎么加",
+     "只写了 CSS .done { text-decoration: line-through }，勾选后没反应。",
+     "三处缺一不可：数据每项 done: false（初始项和 add 里都写）；li 上 :class=\"{ done: item.done }\"；CSS 写 .done。class=\"done\" 是死的。"
+    ],
+    [
+     "点「删」按钮，勾选状态也跟着变了",
+     "事件冒泡：点删除按钮，事件冒到 li 上又触发 li 的 @click，又切换了一次 done。",
+     "删除按钮写 @click.stop=\"remove(item.id)\"，.stop 阻止冒泡。"
+    ],
+    [
+     "点完按钮立刻读 DOM 拿到旧状态",
+     "Vue 是批量更新，改完数据不会立刻重画，同步读 DOM 读到的还是旧的。",
+     "await nextTick() 之后再读（nextTick 从 vue 解构）；验 v-if 个数与 v-show 的 display 时尤其要等。"
+    ],
+    [
+     "第 2 题 fullName 少了一个空格",
+     "题目要「姓 + 空格 + 名」，拼接时中间没放空格。",
+     "输出对不等于写法对：验收时对照题面的每个字。"
+    ],
+    [
+     "删掉一条后 id 会重新排序吗？",
+     "不会：删一条只是把它从数组拿走，剩下的 id 不变（实测 [1,2] → [2]）。变的是下标 i，每次渲染从头数。",
+     "id = 身份（不变，用来删、当 key）；i = 位置（每次重数，只当显示序号）；:key 一定用 id。"
+    ],
+    [
+     "computed 的缓存怎么验证？",
+     "同一段里点 tick 改别的状态：computed 的值不变、方法的值每次都变。",
+     "用随机数 + 真实依赖验证：点无关按钮 computed 不重算；点它依赖的那个才变。"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "二、新词与生词",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "英文",
+    "中文",
+    "用大白话说"
+   ],
+   "rows": [
+    [
+     "declarative",
+     "声明式",
+     "只写「结果长什么样」，不用一步步操作 DOM"
+    ],
+    [
+     "reactivity",
+     "响应式",
+     "数据变了，界面自己跟着变"
+    ],
+    [
+     "ref",
+     "响应式引用",
+     "把值装进一个盒子：JS 里读写要 .value，模板里自动拆"
+    ],
+    [
+     "unref",
+     "拆包（自动取 .value）",
+     "模板帮你把 ref 里的值拿出来"
+    ],
+    [
+     "template",
+     "模板",
+     "HTML 那一块，描述页面长什么样"
+    ],
+    [
+     "mount",
+     "挂载",
+     "把 Vue 应用接到页面上某个元素里（mount(\"#app\")）"
+    ],
+    [
+     "interpolation",
+     "插值",
+     "{{ }} 把值放进页面；只能写表达式不能写语句"
+    ],
+    [
+     "directive",
+     "指令",
+     "v- 开头的特殊属性：v-if / v-for / v-bind / v-on …"
+    ],
+    [
+     "v-bind（:）",
+     "绑定属性",
+     "把 JS 的值绑到 HTML 属性上；:class 对象写法 { 类名: 开关 }"
+    ],
+    [
+     "v-on（@）",
+     "绑定事件",
+     "绑定点击/回车等事件；修饰符 .stop .prevent .once .enter"
+    ],
+    [
+     "v-model",
+     "双向绑定",
+     "输入框的值和变量互相跟着变（= :value + @input 的语法糖）"
+    ],
+    [
+     "computed",
+     "计算属性",
+     "从别的值算出来的值，有缓存；模板里不带括号"
+    ],
+    [
+     "nextTick",
+     "下一个更新周期",
+     "等 Vue 把 DOM 改完以后的时刻"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "三、今天学到的新知识",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "Vue 三个词：声明式（只描述结果长什么样）、响应式（数据改界面自动变）、组件（界面+数据+行为打包）。",
+    "createApp({ setup() { ... } }).mount(\"#app\")：setup 里写数据与函数，return 出去模板才能用；mount 之后那块 DOM 归 Vue 管。",
+    "插值 {{ }} 只能写表达式（有返回值），不能写语句（if / for / 赋值）——写语句编译报 Unexpected token 'if'。",
+    "属性里不能写 {{ }}，要绑属性用 v-bind 或简写 :；class=\"{{ cls }}\" 会得到字面量。",
+    "ref(值) 把普通值包成响应式对象：JS 里读写要 .value，模板里自动拆包。",
+    "指令：v-bind(:)、v-if / v-else-if / v-else（false 时从 DOM 删除）、v-show（只 display:none）、v-for + :key、v-on(@)、v-model、v-text、v-html（有 XSS 风险）。",
+    "computed 从别的值算出来（有缓存，依赖不变不重算）；方法每次重渲染都执行。",
+    "v-model 写在 div 上不生效（只认 input / textarea / select）。",
+    "ref 对象是对象不是函数：读写被 getter/setter 劫持，才能记账、通知界面重渲染。",
+    "点完按钮立刻读 DOM 是旧值：Vue 批量更新，await nextTick() 后再读。",
+    "删一条不会让 id 重排；:key 用 id 不用下标 i。"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "四、今天的产出",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "03-vue/lib/vue.global.js：Vue 3.5.47 浏览器版（615 KB，离线可用）",
+    "03-vue/day33/index.html：第 33 天课件（17 节、18 个代码块、11 张表、11 处实测输出）",
+    "03-vue/day33/demo.html：9 个演示（声明式、插值、v-bind、v-if/v-show、v-for、v-on 修饰符、v-model、computed 缓存随机数实测、ref 的 .value）",
+    "03-vue/day33/directives/：9 个独立小页面 + index.html（每个 v- 指令一个可单独打开的文件）",
+    "03-vue/practice/day33.html：练习 1–5（计数器、全名 computed、列表过滤、v-if/v-show 对比、Vue 版待办）",
+    "03-vue/day33/day33-课件.pdf：PDF 版"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "五、明天要做的",
+   "level": 3
+  },
+  {
+   "type": "paragraph",
+   "text": "毕设 D1：装 MySQL 8.4.13 → 建 campus_activity 库 → backend/.venv + FastAPI /api/ping；然后 Day 34 Vite 与单文件组件。"
+  },
+  {
+   "type": "page_break"
+  },
+  {
+   "type": "heading",
+   "text": "第 34 天 · 2026-12-17 ~ 20（Vite 与单文件组件）",
+   "level": 2
+  },
+  {
+   "type": "heading",
+   "text": "一、今天的错误与疑问",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "错误 / 疑问",
+    "发生了什么",
+    "以后怎么办"
+   ],
+   "rows": [
+    [
+     "双击 vite-app/index.html 页面全白",
+     "file:// 下 <script src=\"/src/main.js\"> 的 / 变成 C:\\src\\main.js，404，没有 JS 执行。",
+     "Vite 项目不能用 file:// 打开：开发用 npm run dev（localhost:5173），成品用 npm run preview（4173）。"
+    ],
+    [
+     "npm run dev 报 vite:command-lock",
+     "同一个项目已经有别的 Vite 进程在跑（PID 28716）。",
+     "关掉旧进程（Stop-Process -Id <pid> -Force）再起；端口被占 Vite 自动换 5174，看 Local: 那一行。"
+    ],
+    [
+     "ColorBox 点了不变色",
+     "const done = false 写在了 </script> 外面被静默忽略（Vue warn: Property \"done\" was accessed during render but is not defined on instance）；放回 script 后 const 也不行（非响应式 + 不能重新赋值）。",
+     "const done = ref(false) 写在 <script setup> 里；Vue 的警告只走 console.warn。"
+    ],
+    [
+     "class 变成 done 了但样式没变",
+     "CSS 选择器写成了 d .box.done（多打一个 d），浏览器当 <d> 里的元素，永远匹配不上。",
+     "先读 el.className 确认类在不在，再读 getComputedStyle；类对而样式不变就是选择器问题。"
+    ],
+    [
+     "Todo.vue 整个组件不显示",
+     "只 import 了 ref，却用了 computed → ReferenceError: computed is not defined，setup 崩了整块不渲染。",
+     "报 xxx is not defined 先看 import 那一行；模板里用到的 @click 函数也要对一遍 script。"
+    ],
+    [
+     "点删除按钮报 remove is not defined",
+     "模板里写了 @click=\"remove(item.id)\"，script 里没定义 remove；渲染时不报错，点它才报。",
+     "review 时把模板里每个 @click=\"fn\" 跟 script 里的函数对一遍。"
+    ],
+    [
+     ".vue 文件没有颜色也没有补全",
+     "VS Code 不自带 .vue 语言支持；当时装的扩展只有 Prettier / Live Server。",
+     "code --install-extension Vue.volar（Vue - Official 3.4.4）→ Reload Window；之后 v- 有补全、组件能 Ctrl+点击。"
+    ],
+    [
+     "dist/ 是什么、怎么看",
+     "npm run build 出来的成品（index.html + assets/index-<hash>.js + .css），脚本路径是 / 开头，双击也白屏。",
+     "用 npm run preview（4173）看；在 assets 的 js 里 grep 自己写的文字证明代码打进去了；dist 被 .gitignore 忽略。"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "二、新词与生词",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "英文",
+    "中文",
+    "用大白话说"
+   ],
+   "rows": [
+    [
+     "Vite",
+     "构建工具（开发服务器 + 打包）",
+     "npm run dev 起本地服务器、改文件马上热更新；npm run build 打成 dist/"
+    ],
+    [
+     "scaffold",
+     "脚手架",
+     "create-vite 一键生成的项目骨架"
+    ],
+    [
+     "dev server",
+     "开发服务器",
+     "开发时用的本地服务器（localhost:5173）"
+    ],
+    [
+     "HMR",
+     "热更新",
+     "改了文件保存，页面自动变，不用手动刷新"
+    ],
+    [
+     "build",
+     "打包",
+     "把 src 里的多个文件合成 1 个 js + 1 个 css，放到 dist/"
+    ],
+    [
+     "dist",
+     "打包产物目录",
+     "index.html + assets/ 里的哈希文件；不进 git"
+    ],
+    [
+     "preview",
+     "预览成品",
+     "npm run preview 在 4173 端口看 build 的结果"
+    ],
+    [
+     "SFC",
+     "单文件组件（.vue）",
+     "一个文件里装 template + script + style 三段"
+    ],
+    [
+     "<script setup>",
+     "setup 语法糖",
+     "不用写 return，顶层绑定的变量和函数模板直接用；ref 要 import"
+    ],
+    [
+     "scoped",
+     "作用域样式",
+     "只作用于本组件：Vue 给元素加 data-v-xxxx 属性，选择器只匹配带它的元素"
+    ],
+    [
+     "node_modules",
+     "依赖文件夹",
+     "npm install 下载的包，很大（59MB），不进 git"
+    ],
+    [
+     "Vue - Official（Volar）",
+     "VS Code 的 Vue 插件",
+     "给 .vue 文件高亮、补全、跳转、报错"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "三、今天学到的新知识",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "Vite 两个身份：开发服务器（npm run dev → localhost:5173，改文件马上热更新）和打包工具（npm run build → dist/）。",
+    "三条命令：npm create vite@latest 名字 -- --template vue → cd 名字 → npm install → npm run dev。",
+    "node_modules/ 不进 git，package-lock.json 要进。",
+    "单文件组件 .vue 三段：<template>（长相）/ <script setup>（数据与函数）/ <style scoped>（只作用于自己）。",
+    "script setup 不用 return；数据要 import { ref } from \"vue\"。",
+    "<Counter /> 用一次造一个实例，各自有自己的数据（模具 vs 成品）。",
+    "style scoped 原理：元素上多一个 data-v-xxxxxxxx 属性，CSS 选择器同时要求这个属性。",
+    "main.js 只有三行：createApp(App).mount(\"#app\")。",
+    "实测：vue 3.5.47 / vite 8.4.4 / @vitejs/plugin-vue 6.1.1；npm install 36 个包约 59MB；build 15 modules、js 64.43 kB（gzip 25.40 kB）。",
+    "常见坑：组件名大写开头；忘 import ref；script setup 里用 this / 写 return；.vue 放 src 外不处理；file:// 打开白屏；node_modules / dist 不进 git。"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "四、今天的产出",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "03-vue/day34/index.html：第 34 天课件（15 节）",
+    "03-vue/day34/day34-课件.pdf：PDF 版",
+    "03-vue/day34/vite-app/：Vite 8.4.4 + Vue 3.5.47 项目（脚手架精简）",
+    "  src/App.vue、src/components/Counter.vue、ColorBox.vue、Todo.vue",
+    "  第 5 题：npm run build → dist/（index.html + assets/index-9nK4LzNf.js 68,771 B + index-BBLSvyi2.css 976 B）",
+    "安装 VS Code 扩展 Vue.volar（Vue - Official 3.4.4）"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "五、明天要做的",
+   "level": 3
+  },
+  {
+   "type": "paragraph",
+   "text": "Day 35 reactive / watch / 生命周期（W9 最后一讲）；之后 W9 周复盘 + 毕设 D2 表设计。"
+  },
+  {
+   "type": "page_break"
+  },
+  {
+   "type": "heading",
+   "text": "第 35 天 · 2026-12-22（reactive / watch / 生命周期）",
+   "level": 2
+  },
+  {
+   "type": "heading",
+   "text": "一、今天的错误与疑问",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "错误 / 疑问",
+    "发生了什么",
+    "以后怎么办"
+   ],
+   "rows": [
+    [
+     "watch 报 not defined，Todo 整块不显示",
+     "第 2 行 import 只写了 ref, computed；watch 和 onMounted 没 import。",
+     "报 xxx is not defined 先看 import；Vue 不会自动给这些名字，都要从 \"vue\" 导入。"
+    ],
+    [
+     "watch 的回调一直不执行",
+     "第一参写成 () => list：返回的是 ref 盒子本身（永远同一个对象），不是数组 → 永不触发。",
+     "传 ref 直接 watch(list, …)（Vue 自动 .value）；要写函数就 () => list.value。"
+    ],
+    [
+     "watch 回调里的「新值 / 旧值」顺序反了",
+     "写成 (oldList, newList)，Vue 的签名是 (newValue, oldValue)。",
+     "新值在前、旧值在后；deep 监听时新旧是同一个数组（改的就是它本身）。"
+    ],
+    [
+     "push 加一条，localStorage 不更新",
+     "没加第三参 { deep: true }：浅监听只看引用有没有换，push 不改引用。",
+     "watch(source, cb, { deep: true })；整体替换 list.value = … 才会触发浅监听。"
+    ],
+    [
+     "Cannot read properties of null (reading 'filter')",
+     "第一次 getItem 返回 null → JSON.parse(null) 结果是 null → list.value = null → computed 里 list.value.filter 崩；同时这次替换触发 watch，把 \"null\" 写回 localStorage 留下脏数据。",
+     "先 if (readList !== null) 再 JSON.parse 并赋值；脏数据用 localStorage.removeItem(\"todo-list\") 清掉再刷新。"
+    ],
+    [
+     "第 3 题的数字一直是 0",
+     "模板写的是 {{ timer }}（setInterval 返回的编号）不是 {{ s }}；且 timer = setInterval(…) 没写 .value，把 ref 盒子换成数字 → 页面不再重渲染。",
+     "要显示的变量是 s（const s = ref(0)）；timer 只是编号，let timer = null；定时器里 s.value++。"
+    ],
+    [
+     "第 5 题 if (k.trim === \"\") return 不起作用",
+     "k.trim 是函数本身（没加括号），跟 \"\" 比永远是 false；结果空回车也加了一条空历史。",
+     "k 已经 trim 过了：if (k === \"\") return；函数加括号才是调用。"
+    ],
+    [
+     "第 5 题的 watch 越点越多",
+     "watch 写在了 addHistory() 里面，每按一次回车就注册一个新 watcher。",
+     "watch / onMounted 是「登记」：写在 <script setup> 顶层，不要写在事件函数里。"
+    ],
+    [
+     "第 4 题理由说不准",
+     "说「已完成的条数用 computed 是因为要在表格上做删减」，判断依据偏了。",
+     "判据一句话：有返回值 → computed（算出来的值）；没返回值做副作用（存盘 / 发请求 / 打日志）→ watch。"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "二、新词与生词",
+   "level": 3
+  },
+  {
+   "type": "table",
+   "header": [
+    "英文",
+    "中文",
+    "用大白话说"
+   ],
+   "rows": [
+    [
+     "reactive",
+     "响应式对象",
+     "把整个对象包成响应式：state.count 直接用，不用 .value"
+    ],
+    [
+     "watch",
+     "监听",
+     "数据变了就执行回调：watch(source, (新值, 旧值) => {}, { deep })"
+    ],
+    [
+     "deep",
+     "深度监听",
+     "连对象/数组里面的内容变了也要监听（浅监听只看引用换没换）"
+    ],
+    [
+     "getter",
+     "取值函数",
+     "() => state.count：告诉 watch 去看哪个值（不能直接传 state.count 这个数字）"
+    ],
+    [
+     "immediate",
+     "立即执行",
+     "watch 的选项：一开始先执行一次回调"
+    ],
+    [
+     "lifecycle",
+     "生命周期",
+     "组件从创建、更新到销毁的几个时刻"
+    ],
+    [
+     "onMounted",
+     "挂载完成",
+     "DOM 已经出现在页面上：读 localStorage、发请求、开定时器"
+    ],
+    [
+     "onUpdated",
+     "更新完成",
+     "数据变了、DOM 改完：只读不写（改状态会无限循环）"
+    ],
+    [
+     "onUnmounted",
+     "卸载之后",
+     "组件被销毁：clearInterval 清定时器、清监听"
+    ],
+    [
+     "setInterval / clearInterval",
+     "定时器 / 清定时器",
+     "每隔多少毫秒做一次 / 把它停掉（返回值是编号 id）"
+    ],
+    [
+     "JSON.stringify",
+     "转成 JSON 字符串",
+     "localStorage 只存字符串：JSON.stringify(数组) 得到 '[{\"id\":1,…}]'"
+    ],
+    [
+     "JSON.parse",
+     "把 JSON 字符串变回值",
+     "读回来要 JSON.parse(字符串)；JSON.parse(null) 结果是 null"
+    ],
+    [
+     "toRefs",
+     "转成一组 ref",
+     "解构 reactive 会丢响应式：const { count } = toRefs(state) 才能保住连接"
+    ],
+    [
+     "computed",
+     "计算属性",
+     "有返回值（算出来的值）、有缓存；和 watch 的分工看有没有返回值"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "三、今天学到的新知识",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "reactive 不用 .value；两个坑：解构 const { count } = state 会丢响应式（要 toRefs），整体替换 state = {...} 也丢。",
+    "ref 与 reactive 分工：默认 ref；一组绑在一起的状态（表单对象）用 reactive。",
+    "watch(source, (新值, 旧值) => {}, { deep, immediate })：监听 reactive 的属性要写 getter () => state.count；监听数组/对象要加 { deep: true }。",
+    "computed 与 watch 的分工：有返回值 → computed；没返回值、做副作用 → watch。",
+    "生命周期：onMounted（DOM 已挂上）、onUpdated（只读不写，改状态会无限循环）、onUnmounted（清定时器/清监听）；onBeforeMount / onBeforeUpdate / onBeforeUnmount 认得即可。",
+    "watch / onMounted 是「登记」函数：调用一次把回调交出去，之后 Vue 在合适时机调它；不是手动调回调。",
+    "localStorage 记住数据：getItem 拿不到返回 null → if 判 null 再 JSON.parse。",
+    "v-if 销毁组件 → 重新显示时重走一遍生命周期（计时器从 0 开始）；v-show 只是藏着（组件还在）。"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "四、今天的产出",
+   "level": 3
+  },
+  {
+   "type": "bullet_list",
+   "items": [
+    "03-vue/day35/index.html：第 35 天课件（14 节）",
+    "03-vue/day35/day35-课件.pdf：PDF 版（iPad 批注用）",
+    "03-vue/day35/vite-app/src/App.vue：5 段演示 + 第 1 题 reactive 表单 + 第 3 题开关 + 第 4 题辨析注释",
+    "03-vue/day35/vite-app/src/components/LifeCycle.vue：生命周期日志子组件",
+    "03-vue/day35/vite-app/src/components/Todo.vue：第 2 题（watch deep + onMounted 读回 localStorage）",
+    "03-vue/day35/vite-app/src/components/Seconds.vue：第 3 题（setInterval + onUnmounted clearInterval）",
+    "03-vue/day35/vite-app/src/components/SearchHistory.vue：第 5 题（reactive 数组 + 回车去重）"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "五、明天要做的",
+   "level": 3
+  },
+  {
+   "type": "paragraph",
+   "text": "W10：组件化（props / emit / slot、组件通信）+ Vue Router；毕设 D2：数据表设计（六模块 → 表结构 → 建表 SQL）。"
+  }
+ ]
+}
